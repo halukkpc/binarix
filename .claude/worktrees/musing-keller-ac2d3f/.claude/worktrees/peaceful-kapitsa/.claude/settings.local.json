@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:pub.dev)",
+      "Bash(dart run:*)",
+      "Bash(python -c \":*)",
+      "Bash(python -c \"import sys; data = sys.stdin.buffer.read\\(\\); print\\(data.decode\\(''''utf-8'''', errors=''''replace''''\\)\\)\")",
+      "Bash(dart analyze:*)",
+      "Bash(flutter test:*)",
+      "Bash(cp \"C:\\\\projects\\\\binarix\\\\.claude\\\\worktrees\\\\peaceful-kapitsa\\\\lib\\\\features\\\\settings\\\\presentation\\\\pages\\\\settings_page.dart\" \"C:\\\\projects\\\\binarix\\\\lib\\\\features\\\\settings\\\\presentation\\\\pages\\\\settings_page.dart\")",
+      "Bash(cp \"C:\\\\projects\\\\binarix\\\\.claude\\\\worktrees\\\\peaceful-kapitsa\\\\lib\\\\features\\\\achievements\\\\presentation\\\\pages\\\\achievements_page.dart\" \"C:\\\\projects\\\\binarix\\\\lib\\\\features\\\\achievements\\\\presentation\\\\pages\\\\achievements_page.dart\")",
+      "Bash(cp \"C:\\\\projects\\\\binarix\\\\.claude\\\\worktrees\\\\peaceful-kapitsa\\\\lib\\\\features\\\\statistics\\\\presentation\\\\pages\\\\statistics_page.dart\" \"C:\\\\projects\\\\binarix\\\\lib\\\\features\\\\statistics\\\\presentation\\\\pages\\\\statistics_page.dart\")",
+      "Bash(flutter pub:*)",
+      "Bash(cp \"C:\\\\projects\\\\binarix\\\\.claude\\\\worktrees\\\\peaceful-kapitsa\\\\pubspec.yaml\" \"C:\\\\projects\\\\binarix\\\\pubspec.yaml\")",
+      "Bash(flutter gen-l10n:*)",
+      "Bash(cp \"C:\\\\projects\\\\binarix\\\\.claude\\\\worktrees\\\\peaceful-kapitsa\\\\lib\\\\features\\\\tutorial\\\\tutorial_overlay.dart\" \"C:\\\\projects\\\\binarix\\\\lib\\\\features\\\\tutorial\\\\tutorial_overlay.dart\")",
+      "Bash(cp \"C:\\\\projects\\\\binarix\\\\.claude\\\\worktrees\\\\peaceful-kapitsa\\\\lib\\\\l10n\\\\app_tr.arb\" \"C:\\\\projects\\\\binarix\\\\lib\\\\l10n\\\\app_tr.arb\")",
+      "Bash(cp \"C:\\\\projects\\\\binarix\\\\.claude\\\\worktrees\\\\peaceful-kapitsa\\\\lib\\\\l10n\\\\app_en.arb\" \"C:\\\\projects\\\\binarix\\\\lib\\\\l10n\\\\app_en.arb\")"
+    ]
+  }
+}

@@ -1,0 +1,375 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:binarix/generated/l10n/app_localizations.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lottie/lottie.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:screenshot/screenshot.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'package:binarix/app/theme/app_colors.dart';
+import 'package:binarix/core/constants/app_constants.dart';
+import 'package:binarix/core/widgets/atoms/app_button.dart';
+import 'package:binarix/core/constants/enums.dart';
+import 'package:binarix/engine/game_mode.dart';
+import 'package:binarix/engine/plus_constraints.dart';
+import 'package:binarix/features/game/domain/entities/board.dart';
+import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
+import 'package:binarix/features/game/presentation/bloc/game_event.dart';
+import 'package:binarix/features/game/presentation/bloc/game_state.dart';
+import 'package:binarix/features/game/presentation/widgets/board_widget.dart';
+
+/// Oyun kazanma ekranı — tamamlanan oturumun istatistiklerini ve
+/// performansa göre dinamik başlık gösterir.
+class GameWinPage extends StatefulWidget {
+  final GameCompleted    state;
+  final Board            board;
+  final PlusConstraints? constraints;
+  final GameSymbolTheme  symbolTheme;
+  final bool             colorBlindMode;
+
+  const GameWinPage({
+    super.key,
+    required this.state,
+    required this.board,
+    this.constraints,
+    required this.symbolTheme,
+    required this.colorBlindMode,
+  });
+
+  @override
+  State<GameWinPage> createState() => _GameWinPageState();
+}
+
+class _GameWinPageState extends State<GameWinPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _titleCtrl;
+  late final Animation<double>   _titleScale;
+
+  final ScreenshotController _screenshotController = ScreenshotController();
+  bool _isSharing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _titleScale = CurvedAnimation(
+      parent: _titleCtrl,
+      curve: Curves.easeOutBack,
+    );
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) _titleCtrl.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    super.dispose();
+  }
+
+  String _resolveTitle(AppLocalizations l10n) {
+    final s        = widget.state.session;
+    final seconds  = s.elapsed.inSeconds;
+    final isBPlus  = s.gameMode == GameMode.plus;
+
+    if (seconds < 45 && s.errorCount == 0) {
+      return l10n.win_title_lightning;
+    } else if (s.errorCount == 0 && s.hintsUsed == 0) {
+      return l10n.win_title_perfect;
+    } else if (isBPlus && s.errorCount == 0) {
+      return l10n.win_title_symbol_master;
+    } else {
+      return l10n.win_title_default;
+    }
+  }
+
+  Future<void> _shareResult(AppLocalizations l10n) async {
+    if (_isSharing) return;
+    setState(() => _isSharing = true);
+
+    try {
+      final s       = widget.state.session;
+      final elapsed = s.elapsed;
+      final mm      = elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
+      final ss      = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+      final mode    = s.gameMode == GameMode.plus ? 'Binary+' : 'Standard';
+      final title   = _resolveTitle(l10n);
+
+      final image = await _screenshotController.capture(
+        pixelRatio: mounted ? MediaQuery.of(context).devicePixelRatio : 1.5,
+      );
+
+      if (image == null) throw Exception('Capture failed');
+
+      final tempDir = await getTemporaryDirectory();
+      final file    = File('${tempDir.path}/binarix_win_card.png');
+      await file.writeAsBytes(image);
+
+      final baseMessage = l10n.shareMessageWithImage(
+        title,
+        '${s.gridSize}×${s.gridSize}',
+        mode,
+        '$mm:$ss',
+      );
+      final message = s.puzzleId != null
+          ? '$baseMessage\n🔑 ${l10n.infoPanelPuzzleId}: ${s.puzzleId}'
+          : baseMessage;
+
+      await Share.shareXFiles([XFile(file.path)], text: message);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.shareSuccess),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Hata: Paylaşım yapılamadı.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSharing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n    = AppLocalizations.of(context)!;
+    final s       = widget.state.session;
+    final elapsed = s.elapsed;
+    final mm      = elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final ss      = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final title   = _resolveTitle(l10n);
+
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppConstants.spacingL,
+            vertical: AppConstants.spacingXL,
+          ),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 140,
+                child: Lottie.asset(
+                  'assets/animations/confetti.json',
+                  repeat: false,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.star, size: 60, color: Colors.amber),
+                ),
+              ),
+              const SizedBox(height: AppConstants.spacingM),
+
+              // ── Başarı Kartı ──────────────────────────────────────────
+              Screenshot(
+                controller: _screenshotController,
+                child: _buildShareCard(context, l10n, title, mm, ss),
+              ),
+
+              const SizedBox(height: AppConstants.spacingXL),
+
+              // ── Paylaş Butonu ─────────────────────────────────────────
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _isSharing ? null : () => _shareResult(l10n),
+                  icon: _isSharing
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.share_rounded),
+                  label: Text(l10n.shareButton),
+                ),
+              ).animate().fadeIn(delay: 1600.ms),
+
+              const SizedBox(height: AppConstants.spacingM),
+
+              // ── Navigasyon ──────────────────────────────────────────
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label:    l10n.backToMenu,
+                      onTap:    () {
+                        Navigator.pop(context);
+                        Navigator.pop(context);
+                      },
+                      isActive: false,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.playAgain,
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.read<GameBloc>().add(StartGame(
+                          gridSize:   s.gridSize,
+                          difficulty: s.difficulty,
+                          gameMode:   s.gameMode,
+                        ));
+                      },
+                    ),
+                  ),
+                ],
+              ).animate().fadeIn(delay: 2000.ms),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShareCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    String title,
+    String mm,
+    String ss,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end:   Alignment.bottomRight,
+          colors: [
+            isDark ? cs.surfaceContainerHigh : AppColors.primary,
+            isDark ? cs.surfaceContainer     : AppColors.primary.withValues(alpha: 0.85),
+          ],
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          // Watermark
+          Positioned(
+            right: -15,
+            bottom: -10,
+            child: Opacity(
+              opacity: 0.12,
+              child: Row(
+                children: [
+                  Image.asset('assets/icon.png', width: 50, height: 50),
+                  const SizedBox(width: 4),
+                  const Text('Binarix',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900)),
+                ],
+              ),
+            ),
+          ),
+          // Content
+          Padding(
+            padding: const EdgeInsets.all(AppConstants.spacingL),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ScaleTransition(
+                  scale: _titleScale,
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingL),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 260),
+                  child: BoardWidget(
+                    board:          widget.board,
+                    constraints:    widget.constraints,
+                    symbolTheme:    widget.symbolTheme,
+                    colorBlindMode: widget.colorBlindMode,
+                    interactive:    false,
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingL),
+                Container(
+                  padding: const EdgeInsets.all(AppConstants.spacingM),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _StatItem(l10n.time,  '$mm:$ss'),
+                      _StatItem(l10n.score, '${widget.state.score}'),
+                      _StatItem(l10n.hint,  '${widget.state.session.hintsUsed}'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatItem extends StatelessWidget {
+  final String label;
+  final String value;
+  const _StatItem(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(label,
+            style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 11,
+                shadows: [
+                  Shadow(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    blurRadius: 4,
+                  ),
+                ])),
+        Text(value,
+            style: TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                shadows: [
+                  Shadow(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    blurRadius: 6,
+                  ),
+                ])),
+      ],
+    );
+  }
+}

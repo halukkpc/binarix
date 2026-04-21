@@ -1,0 +1,674 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:binarix/generated/l10n/app_localizations.dart';
+
+import 'package:binarix/core/constants/app_constants.dart';
+import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/core/theme/spacing.dart';
+import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
+import 'package:binarix/core/constants/enums.dart';
+import 'package:binarix/core/widgets/atoms/app_button.dart';
+import 'package:binarix/core/widgets/binarix_scaffold.dart';
+import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
+import 'package:binarix/features/tutorial/tutorial_manager.dart';
+import 'package:binarix/features/tutorial/tutorial_overlay.dart';
+import 'package:binarix/features/tutorial/tutorial_plus_overlay.dart';
+import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
+import 'package:binarix/engine/game_mode.dart';
+import 'package:binarix/engine/takuzu_difficulty.dart';
+import 'package:binarix/features/game/domain/entities/board.dart';
+import 'package:binarix/features/game/domain/entities/game_session.dart';
+import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
+import 'package:binarix/features/game/presentation/bloc/game_event.dart';
+import 'package:binarix/features/game/presentation/bloc/game_state.dart';
+import 'package:binarix/features/game/presentation/widgets/board_widget.dart';
+import 'package:binarix/features/game/presentation/pages/game_win_page.dart';
+
+class GamePage extends StatelessWidget {
+  final int      gridSize;
+  final String   difficulty;
+  final int?     seed;
+  final GameMode gameMode;
+
+  const GamePage({
+    super.key,
+    required this.gridSize,
+    required this.difficulty,
+    this.seed,
+    this.gameMode = GameMode.classic,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<GameBloc>(
+      create: (_) => di.sl<GameBloc>()
+        ..add(StartGame(
+          gridSize:   gridSize,
+          difficulty: TakuzuDifficulty.values.byName(difficulty),
+          seed:       seed,
+          gameMode:   gameMode,
+        )),
+      child: const _GameView(),
+    );
+  }
+}
+
+class _GameActionButton extends StatelessWidget {
+  final IconData      icon;
+  final String        label;
+  final VoidCallback? onTap;
+  final int?          count;
+
+  const _GameActionButton({
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.count,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = onTap != null;
+    final color = isActive ? ColorTokens.primary : ColorTokens.onSurfaceVariant.withValues(alpha: 0.38);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(icon, color: color, size: 28),
+                if (count != null && count! > 0)
+                  Positioned(
+                    top: -5,
+                    right: -10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: ColorTokens.primary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '$count',
+                        style: const TextStyle(
+                          color: ColorTokens.onPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: AppTextStyles.labelSmall.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GameView extends StatefulWidget {
+  const _GameView();
+
+  @override
+  State<_GameView> createState() => _GameViewState();
+}
+
+class _GameViewState extends State<_GameView> {
+  /// gridKey: BoardWidget içindeki SizedBox'a atanır — doğru grid boyutu/konumu.
+  final GlobalKey       _gridKey  = GlobalKey();
+  /// rowKeys[0/1]: satır Row widget'larına atanır — keyTarget için.
+  final List<GlobalKey> _rowKeys  = [GlobalKey(), GlobalKey()];
+  bool                  _tutorialShown      = false;
+  /// Klasik mod etkileşimli tutorial overlay'ini göster/gizle.
+  bool                  _showTutorial       = false;
+  /// Binary+ modu etkileşimli tutorial overlay'ini göster/gizle.
+  bool                  _showPlusTutorial   = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<GameBloc, GameState>(
+      listenWhen: (previous, current) {
+        if (current is GameCompleted || current is GameError) return true;
+        if (previous is GameInProgress && current is GameInProgress) {
+          return previous.session.hintStage != current.session.hintStage;
+        }
+        if (current is GameInProgress && !_tutorialShown) return true;
+        return false;
+      },
+      listener: (context, state) {
+        if (state is GameCompleted) {
+          _showCompletionDialog(context, state);
+          _triggerAchievements(context, state);
+        } else if (state is GameError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message)),
+          );
+        } else if (state is GameInProgress && state.session.hintStage == 2) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content:  Text(state.session.activeHint?.message ?? 'Strateji önerisi...'),
+              duration: const Duration(seconds: 4),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+          );
+        } else if (state is GameInProgress && !_tutorialShown) {
+          _tutorialShown = true;
+          _maybeLaunchTutorial(context, state);
+        }
+      },
+      buildWhen: (previous, current) {
+        // Sadece anlamlı durum değişikliklerinde yeniden çiz
+        if (previous is GameInProgress && current is GameInProgress) {
+          return previous.session != current.session;
+        }
+        return true;
+      },
+      builder: (context, state) {
+        final l10n = AppLocalizations.of(context)!;
+
+        return BinarixScaffold(
+          title: l10n.appTitle,
+          actions: [
+            if (state is GameInProgress) ...[
+              IconButton(
+                icon:    const Icon(Icons.info_outline_rounded),
+                tooltip: 'Bilgi',
+                onPressed: () => _showInfoDialog(context, state.session),
+              ),
+            ],
+          ],
+          body: _buildBody(context, state),
+        );
+      },
+    );
+  }
+
+
+
+  Widget _buildBody(BuildContext context, GameState state) {
+    return switch (state) {
+      GameLoading() => const Center(child: CircularProgressIndicator()),
+      GameError()   => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(state.message),
+              const SizedBox(height: AppConstants.spacingM),
+              AppButton(
+                label: AppLocalizations.of(context)!.backToMenu,
+                onTap: () => Navigator.of(context).pop(),
+                size:  ButtonSize.large,
+              ),
+            ],
+          ),
+        ),
+      GameInProgress() || GameCompleted() => _buildGame(context, state),
+      GameInitial() => const SizedBox.shrink(),
+    };
+  }
+
+  Widget _buildGame(BuildContext context, GameState state) {
+    final session = switch (state) {
+      GameInProgress(:final session) => session,
+      GameCompleted(:final session)  => session,
+      _ => null,
+    };
+
+    if (session == null) return const SizedBox.shrink();
+    final board = session.board;
+    final l10n  = AppLocalizations.of(context)!;
+
+    final gameContent = SafeArea(
+      child: Column(
+        children: [
+          // 1. SAYAÇ (Timer): En üstte ve tam ortalanmış
+          const SizedBox(height: Spacing.md),
+          Center(
+            child: TimerWidget(elapsed: session.elapsed),
+          ),
+          
+          // 2. OYUN TAHTASI: Ortada, esnek alan kaplar (overflow'u önler)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.md),
+              child: Center(
+                child: BlocBuilder<SettingsCubit, SettingsState>(
+                  buildWhen: (prev, curr) =>
+                      prev.colorBlindMode    != curr.colorBlindMode ||
+                      prev.activeSymbolTheme != curr.activeSymbolTheme,
+                  builder: (context, settings) => BoardWidget(
+                    board:          board,
+                    interactive:    state is GameInProgress && !_showTutorial && !_showPlusTutorial,
+                    activeHint:     state is GameInProgress ? state.session.activeHint : null,
+                    hintStage:      state is GameInProgress ? state.session.hintStage  : 0,
+                    constraints:    session.constraints,
+                    colorBlindMode: settings.colorBlindMode,
+                    symbolTheme:    settings.activeSymbolTheme,
+                    gridKey:        _gridKey,
+                    rowKeys:        _rowKeys,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 3. BUTONLAR: Alt kısımda yatay sıra
+          if (state is GameInProgress)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.lg),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _GameActionButton(
+                    icon: Icons.lightbulb_outline,
+                    label: l10n.hint,
+                    onTap: () => context.read<GameBloc>().add(const HintRequested()),
+                    count: session.hintsUsed,
+                  ),
+                  _GameActionButton(
+                    icon: Icons.undo_rounded,
+                    label: l10n.undo,
+                    onTap: session.canUndo
+                        ? () => context.read<GameBloc>().add(const UndoRequested())
+                        : null,
+                  ),
+                  _GameActionButton(
+                    icon: Icons.refresh_rounded,
+                    label: l10n.reset,
+                    onTap: () => _confirmReset(context),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+
+    final prefs = di.sl<SharedPreferences>();
+
+    if (_showTutorial) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          gameContent,
+          TutorialOverlay(
+            l10n: AppLocalizations.of(context)!,
+            onFinish: () async {
+              setState(() => _showTutorial = false);
+              await TutorialManager.markCompleted(prefs);
+              if (!mounted) return;
+              // ignore: use_build_context_synchronously
+              context.read<AchievementCubit>().unlockByTitleKey('achievement_1_title');
+            },
+            onSkip: () {
+              setState(() => _showTutorial = false);
+              TutorialManager.markCompleted(prefs);
+            },
+          ),
+        ],
+      );
+    }
+
+    if (_showPlusTutorial) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          gameContent,
+          TutorialPlusOverlay(
+            l10n: AppLocalizations.of(context)!,
+            onFinish: () async {
+              setState(() => _showPlusTutorial = false);
+              await TutorialManager.markPlusCompleted(prefs);
+              if (!mounted) return;
+              // ignore: use_build_context_synchronously
+              context.read<AchievementCubit>().unlockByTitleKey('achievement_41_title');
+            },
+            onSkip: () {
+              setState(() => _showPlusTutorial = false);
+              TutorialManager.markPlusCompleted(prefs);
+            },
+          ),
+        ],
+      );
+    }
+
+    return gameContent;
+  }
+
+  Future<void> _maybeLaunchTutorial(
+      BuildContext context, GameInProgress state) async {
+    final prefs  = di.sl<SharedPreferences>();
+    final isPlus = state.session.gameMode == GameMode.plus;
+
+    if (isPlus) {
+      if (TutorialManager.isPlusCompleted(prefs)) return;
+    } else {
+      if (TutorialManager.isCompleted(prefs)) return;
+    }
+
+    if (isPlus) {
+      // Binary+ tutorialı etkileşimli overlay olarak göster
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _showPlusTutorial = true);
+      });
+    } else {
+      // Klasik tutorialı etkileşimli overlay olarak göster
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _showTutorial = true);
+      });
+    }
+  }
+
+  Future<void> _showInfoDialog(BuildContext context, GameSession session) async {
+    final bloc         = context.read<GameBloc>();
+    bloc.add(const GamePaused());
+
+    final l10n   = AppLocalizations.of(context)!;
+    final cs     = Theme.of(context).colorScheme;
+    final n      = session.gridSize;
+    final isPlus = session.gameMode == GameMode.plus;
+    final board  = session.board;
+
+    // ── İlerleme hesabı ──────────────────────────────
+    int filledCount = 0;
+    for (int r = 0; r < n; r++) {
+      for (int c = 0; c < n; c++) {
+        if (!board.cellAt(r, c).isEmpty) filledCount++;
+      }
+    }
+    final percent = ((filledCount / (n * n)) * 100).round();
+
+    // ── Zorluk etiketi ───────────────────────────────
+    final diffLabel = switch (session.difficulty.name) {
+      'easy'   => l10n.easy,
+      'medium' => l10n.medium,
+      'hard'   => l10n.hard,
+      'expert' => l10n.expert,
+      _        => session.difficulty.name,
+    };
+
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (ctx) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+        child: Dialog(
+          backgroundColor: cs.surface.withValues(alpha: 0.97),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppConstants.spacingL),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Başlık ───────────────────────────────
+                Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded, color: cs.primary, size: 22),
+                    const SizedBox(width: AppConstants.spacingS),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Künye',
+                        style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                          fontWeight:          FontWeight.w700,
+                          color:               cs.primary,
+                          leadingDistribution: TextLeadingDistribution.even,
+                          height:              1.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppConstants.spacingM),
+                const Divider(height: 1),
+                const SizedBox(height: AppConstants.spacingM),
+
+                // ── Bulmaca detayları ─────────────────────
+                _InfoRow(label: l10n.infoPanelSize,       value: '$n × $n'),
+                const SizedBox(height: AppConstants.spacingS),
+                _InfoRow(label: l10n.infoPanelDifficulty, value: diffLabel),
+                const SizedBox(height: AppConstants.spacingS),
+                _InfoRow(
+                  label: l10n.infoPanelMode,
+                  value: isPlus ? 'Binarix+' : l10n.infoPanelModeStandard,
+                ),
+                if (session.puzzleId != null) ...[
+                  const SizedBox(height: AppConstants.spacingS),
+                  _InfoRowCopyable(
+                    label: l10n.infoPanelPuzzleId,
+                    value: session.puzzleId!,
+                    onCopy: () {
+                      final messenger = ScaffoldMessenger.maybeOf(context);
+                      Clipboard.setData(ClipboardData(text: session.puzzleId!));
+                      messenger?.showSnackBar(SnackBar(
+                        content: Text(l10n.puzzleIdCopied),
+                        duration: const Duration(seconds: 2),
+                        behavior: SnackBarBehavior.floating,
+                      ));
+                    },
+                  ),
+                ],
+                const SizedBox(height: AppConstants.spacingS),
+                _InfoRow(
+                  label: l10n.infoPanelProgress(percent),
+                  value: l10n.infoPanelMoves(session.moveCount),
+                ),
+
+                const SizedBox(height: AppConstants.spacingL),
+                AppButton(
+                  label: l10n.infoPanelOk,
+                  onTap: () => Navigator.pop(ctx),
+                  size: ButtonSize.large,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (context.mounted) bloc.add(const GameResumed());
+  }
+  Future<void> _confirmReset(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title:   Text(l10n.reset),
+        content: Text(l10n.reset), 
+        actions: [
+          AppButton(
+            label:    l10n.backToMenu,
+            onTap:    () => Navigator.pop(context, false),
+            isActive: false,
+          ),
+          const SizedBox(width: 8),
+          AppButton(
+            label: l10n.reset,
+            onTap: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      context.read<GameBloc>().add(const BoardReset());
+      context.read<AchievementCubit>().recordReset();
+    }
+  }
+
+  Future<void> _triggerAchievements(
+      BuildContext context, GameCompleted state) async {
+    final cubit = context.read<AchievementCubit>();
+    final s = state.session;
+    final unlocked = await cubit.checkAfterGame(
+      gridSize:   s.gridSize,
+      difficulty: s.difficulty,
+      elapsed:    s.elapsed,
+      hintsUsed:  s.hintsUsed,
+      errorCount: s.errorCount,
+      undoCount:  s.undoCount,
+      gameMode:   s.gameMode,
+    );
+    if (!context.mounted || unlocked.isEmpty) return;
+    // Kısa bir gecikme — tamamlama dialogu açılsın, sonra toast göster
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    for (final _ in unlocked) {
+      if (!context.mounted) break;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '🏆 ${l10n.achievementUnlocked}',
+            style: const TextStyle(
+              fontWeight:          FontWeight.w700,
+              leadingDistribution: TextLeadingDistribution.even,
+            ),
+          ),
+          duration:        const Duration(seconds: 2),
+          behavior:        SnackBarBehavior.floating,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 2200));
+    }
+  }
+
+  void _showCompletionDialog(BuildContext context, GameCompleted state) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: context.read<GameBloc>(),
+          child: GameWinPage(
+            state:          state,
+            board:          state.session.board,
+            constraints:    state.session.constraints,
+            symbolTheme:    context.read<SettingsCubit>().state.activeSymbolTheme,
+            colorBlindMode: context.read<SettingsCubit>().state.colorBlindMode,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  const _InfoRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    const style = TextStyle(
+      leadingDistribution: TextLeadingDistribution.even,
+      height: 1.2,
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label,
+              style: style.copyWith(
+                  fontSize: 14, color: cs.onSurface.withValues(alpha: 0.6))),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(value,
+              style: style.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface)),
+        ),
+      ],
+    );
+  }
+}
+
+class _InfoRowCopyable extends StatelessWidget {
+  final String label;
+  final String value;
+  final VoidCallback onCopy;
+  const _InfoRowCopyable({
+    required this.label,
+    required this.value,
+    required this.onCopy,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.2,
+                leadingDistribution: TextLeadingDistribution.even,
+                color: cs.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                iconSize: 16,
+                icon: Icon(Icons.copy_outlined,
+                    color: cs.onSurface.withValues(alpha: 0.5)),
+                onPressed: onCopy,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+            color: cs.onSurface,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+

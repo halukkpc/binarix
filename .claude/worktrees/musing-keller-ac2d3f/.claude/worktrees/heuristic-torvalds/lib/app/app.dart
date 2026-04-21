@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:binarix/generated/l10n/app_localizations.dart';
+
+import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
+import 'package:binarix/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
+import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
+import 'package:binarix/core/theme/app_theme.dart';
+import 'package:binarix/app/routes.dart';
+
+class BinarixApp extends StatelessWidget {
+  const BinarixApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<SettingsCubit>(
+          create: (_) => di.sl<SettingsCubit>(),
+        ),
+        BlocProvider<AchievementCubit>(
+          create: (_) => di.sl<AchievementCubit>(),
+        ),
+        BlocProvider<GameBloc>(
+          create: (_) => di.sl<GameBloc>(),
+        ),
+        BlocProvider<AuthCubit>(
+          create: (_) => di.sl<AuthCubit>()..initialize(),
+        ),
+      ],
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        buildWhen: (prev, curr) =>
+            prev.themeMode != curr.themeMode || prev.locale != curr.locale,
+        builder: (context, settings) {
+          return MaterialApp(
+            title: 'Binarix',
+            debugShowCheckedModeBanner: false,
+            theme: AppCoreTheme.lightTheme(),
+            darkTheme: AppCoreTheme.darkTheme(),
+            themeMode: settings.themeMode,
+            locale: settings.locale,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('tr'),
+              Locale('en'),
+            ],
+            initialRoute: AppRoutes.splash,
+            routes: AppRoutes.routes,
+          );
+        },
+      ),
+    );
+  }
+}

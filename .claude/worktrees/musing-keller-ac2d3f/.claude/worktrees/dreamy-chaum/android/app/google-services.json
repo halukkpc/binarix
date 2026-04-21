@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "171031874396",
+    "project_id": "binarix-2e9bd",
+    "storage_bucket": "binarix-2e9bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:171031874396:android:af56da6704d1a54ccd4f99",
+        "android_client_info": {
+          "package_name": "com.logiko.binarix"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "171031874396-5q37hit51g2lp71284nl5rdfdrncblso.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.logiko.binarix",
+            "certificate_hash": "225a7a9183e0c549c2f9ddb46e07c602105cbb03"
+          }
+        },
+        {
+          "client_id": "171031874396-ipiqjhi2pfgdm1r6scb78b3n6m1ku32t.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHNvWyB2_FzSdGwuBEaZGJZmnIp39sfu0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "171031874396-ipiqjhi2pfgdm1r6scb78b3n6m1ku32t.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "171031874396-rt23ckabl1pvmi31a9s52blret0dftet.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.binarix"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
