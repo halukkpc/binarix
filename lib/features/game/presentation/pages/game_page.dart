@@ -25,6 +25,7 @@ import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
+import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
@@ -37,26 +38,39 @@ class GamePage extends StatelessWidget {
   final String   difficulty;
   final int?     seed;
   final GameMode gameMode;
+  /// true → kaydedilmiş oturumu yükle; diğer alanlar kullanılmaz.
+  final bool     resume;
+  /// true → günlük bulmaca; tamamlanınca SharedPreferences'a işaretlenir.
+  final bool     isDaily;
 
   const GamePage({
     super.key,
-    required this.gridSize,
-    required this.difficulty,
+    this.gridSize   = 0,
+    this.difficulty = 'medium',
     this.seed,
     this.gameMode = GameMode.classic,
+    this.resume   = false,
+    this.isDaily  = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<GameBloc>(
-      create: (_) => di.sl<GameBloc>()
-        ..add(StartGame(
-          gridSize:   gridSize,
-          difficulty: TakuzuDifficulty.values.byName(difficulty),
-          seed:       seed,
-          gameMode:   gameMode,
-        )),
-      child: const _GameView(),
+      create: (_) {
+        final bloc = di.sl<GameBloc>();
+        if (resume) {
+          bloc.add(const ResumeGame());
+        } else {
+          bloc.add(StartGame(
+            gridSize:   gridSize,
+            difficulty: TakuzuDifficulty.values.byName(difficulty),
+            seed:       seed,
+            gameMode:   gameMode,
+          ));
+        }
+        return bloc;
+      },
+      child: _GameView(isDaily: isDaily),
     );
   }
 }
@@ -81,62 +95,60 @@ class _GameActionButton extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(icon, color: color, size: 28),
-                if (count != null && count! > 0)
-                  Positioned(
-                    top: -5,
-                    right: -10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: ColorTokens.primary,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '$count',
-                        style: const TextStyle(
-                          color: ColorTokens.onPrimary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          height: 1.4,
-                        ),
+      borderRadius: BorderRadius.circular(Spacing.radiusMd),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(icon, color: color, size: 28),
+              if (count != null && count! > 0)
+                Positioned(
+                  top: -5,
+                  right: -10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: ColorTokens.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: const TextStyle(
+                        color: ColorTokens.onPrimary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        height: 1.4,
                       ),
                     ),
                   ),
-              ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: AppTextStyles.labelSmall.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: AppTextStyles.labelSmall.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _GameView extends StatefulWidget {
-  const _GameView();
+  final bool isDaily;
+  const _GameView({this.isDaily = false});
 
   @override
   State<_GameView> createState() => _GameViewState();
 }
 
-class _GameViewState extends State<_GameView> {
+class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   /// gridKey: BoardWidget içindeki SizedBox'a atanır — doğru grid boyutu/konumu.
   final GlobalKey       _gridKey  = GlobalKey();
   /// rowKeys[0/1]: satır Row widget'larına atanır — keyTarget için.
@@ -146,6 +158,28 @@ class _GameViewState extends State<_GameView> {
   bool                  _showTutorial       = false;
   /// Binary+ modu etkileşimli tutorial overlay'ini göster/gizle.
   bool                  _showPlusTutorial   = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      // Uygulama arka plana geçti — mevcut oturumu kaydet
+      if (mounted) context.read<GameBloc>().add(const GamePaused());
+    } else if (state == AppLifecycleState.resumed) {
+      if (mounted) context.read<GameBloc>().add(const GameResumed());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -526,7 +560,16 @@ class _GameViewState extends State<_GameView> {
 
   Future<void> _triggerAchievements(
       BuildContext context, GameCompleted state) async {
+    // context.read'i async öncesinde al
     final cubit = context.read<AchievementCubit>();
+    // Bulmaca tamamlandı — kaydedilmiş oturumu temizle
+    await di.sl<GameRepository>().clearSavedSession();
+    // Günlük bulmacaysa tamamlanma kaydı
+    if (widget.isDaily) {
+      final now    = DateTime.now();
+      final key    = 'daily_completed_${now.year}-${now.month}-${now.day}';
+      await di.sl<SharedPreferences>().setBool(key, true);
+    }
     final s = state.session;
     final unlocked = await cubit.checkAfterGame(
       gridSize:   s.gridSize,

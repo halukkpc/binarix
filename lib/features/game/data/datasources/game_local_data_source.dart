@@ -17,10 +17,14 @@ abstract interface class GameLocalDataSource {
     required int        elapsedSeconds,
     required int        hintsUsed,
     required int        moveCount,
+    required String     gameMode,
   });
 
   /// Son kaydedilen oturumu yükler; yoksa `null` döndürür.
   Future<Map<String, dynamic>?> loadSession();
+
+  /// Kaydedilen oturumu temizler.
+  Future<void> clearSession();
 
   /// Skoru veritabanına ekler.
   Future<void> insertScore(ScoreRecord record);
@@ -57,6 +61,7 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
     required int        elapsedSeconds,
     required int        hintsUsed,
     required int        moveCount,
+    required String     gameMode,
   }) async {
     final json = jsonEncode({
       'board':          board.toJson(),
@@ -66,6 +71,7 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
       'elapsedSeconds': elapsedSeconds,
       'hintsUsed':      hintsUsed,
       'moveCount':      moveCount,
+      'gameMode':       gameMode,
     });
     await _prefs.setString(_sessionKey, json);
   }
@@ -76,6 +82,9 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
     if (raw == null) return null;
     return jsonDecode(raw) as Map<String, dynamic>;
   }
+
+  @override
+  Future<void> clearSession() => _prefs.remove(_sessionKey);
 
   // ── Scores ─────────────────────────────────────────────
   @override

@@ -1,0 +1,30 @@
+name: Engine Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.x'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Correctness tests (uniqueness + logic)
+        run: flutter test test/engine/generator_uniqueness_test.dart test/engine/logic_solvability_test.dart --reporter=expanded
+
+      - name: Performance tests (latency regression)
+        run: flutter test test/engine/generator_performance_test.dart --reporter=expanded

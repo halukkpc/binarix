@@ -31,13 +31,19 @@ abstract final class AppRoutes {
         game: (ctx) {
           final args = ModalRoute.of(ctx)!.settings.arguments
               as Map<String, dynamic>;
-          final gameModeStr = args['gameMode'] as String? ?? 'classic';
 
+          // Kayıtlı oturumu devam ettirme modu
+          if (args['resume'] == true) {
+            return const GamePage(resume: true);
+          }
+
+          final gameModeStr = args['gameMode'] as String? ?? 'classic';
           return GamePage(
             gridSize:   args['gridSize']   as int,
             difficulty: args['difficulty'] as String,
             seed:       args['seed']       as int?,
             gameMode:   GameMode.values.byName(gameModeStr),
+            isDaily:    args['isDaily']    as bool? ?? false,
           );
         },
         settings:     (_) => const SettingsPage(),

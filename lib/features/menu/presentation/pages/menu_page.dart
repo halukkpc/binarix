@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/app/routes.dart';
+import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/puzzle_id_service.dart';
+import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
+import 'package:binarix/features/achievements/presentation/cubit/achievement_state.dart';
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
@@ -25,7 +30,82 @@ class _MenuPageState extends State<MenuPage> {
   int _gridSize = AppConstants.defaultGridSize;
   TakuzuDifficulty _difficulty = TakuzuDifficulty.medium;
   GameMode _gameMode = GameMode.classic;
+  bool _hasSavedSession = false;
+  bool _dailyCompleted  = false;
 
+  /// Bugünün günlük bulmaca SP anahtarı.
+  static String _dailyKey() {
+    final now = DateTime.now();
+    return 'daily_completed_${now.year}-${now.month}-${now.day}';
+  }
+
+  /// Bugün için seed = 2024-01-01'den geçen gün sayısı.
+  static int _dailySeed() {
+    final epoch = DateTime(2024, 1, 1);
+    return DateTime.now().difference(epoch).inDays;
+  }
+
+  /// Haftanın gününe göre zorluk (1=Pzt … 7=Paz).
+  static TakuzuDifficulty _dailyDifficulty() {
+    return switch (DateTime.now().weekday) {
+      1 => TakuzuDifficulty.easy,    // Pazartesi
+      2 => TakuzuDifficulty.medium,  // Salı
+      3 => TakuzuDifficulty.hard,    // Çarşamba
+      4 => TakuzuDifficulty.medium,  // Perşembe
+      5 => TakuzuDifficulty.hard,    // Cuma
+      6 => TakuzuDifficulty.expert,  // Cumartesi
+      _ => TakuzuDifficulty.medium,  // Pazar
+    };
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshMenuState();
+  }
+
+  Future<void> _refreshMenuState() async {
+    final prefs      = di.sl<SharedPreferences>();
+    final hasSession = prefs.containsKey('binarix_session');
+    final dailyDone  = prefs.getBool(_dailyKey()) ?? false;
+    if (mounted) {
+      setState(() {
+        _hasSavedSession = hasSession;
+        _dailyCompleted  = dailyDone;
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Oyun sayfasından dönerken durumu yenile
+    _refreshMenuState();
+  }
+
+  void _continueGame() {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.game,
+      arguments: {'resume': true},
+    ).then((_) => _refreshMenuState());
+  }
+
+  Future<void> _startDailyPuzzle() async {
+    await Navigator.pushNamed(
+      context,
+      AppRoutes.game,
+      arguments: {
+        'gridSize':   8,
+        'difficulty': _dailyDifficulty().name,
+        'seed':       _dailySeed(),
+        'gameMode':   GameMode.classic.name,
+        'isDaily':    true,
+      },
+    );
+    // Oyundan döndükten sonra state'i yenile (tamamlandıysa prefs zaten güncellendi)
+    if (mounted) _refreshMenuState();
+  }
 
   void _onGameModeChanged(GameMode mode) {
     setState(() {
@@ -47,11 +127,11 @@ class _MenuPageState extends State<MenuPage> {
       context,
       AppRoutes.game,
       arguments: {
-        'gridSize': _gridSize,
+        'gridSize':   _gridSize,
         'difficulty': _difficulty.name,
-        'gameMode': _gameMode.name,
+        'gameMode':   _gameMode.name,
       },
-    );
+    ).then((_) => _refreshMenuState());
   }
 
   void _showEnterIdDialog(BuildContext context) {
@@ -120,6 +200,9 @@ class _MenuPageState extends State<MenuPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const _StreakBanner()
+                  .animate()
+                  .fadeIn(duration: 400.ms),
               _HeaderSection(isPlus: isPlus)
                   .animate()
                   .fadeIn(duration: 500.ms)
@@ -162,12 +245,23 @@ class _MenuPageState extends State<MenuPage> {
               _PlayButton(onPressed: _startGame)
                   .animate()
                   .fadeIn(delay: 270.ms, duration: 400.ms),
+              if (_hasSavedSession) ...[
+                const SizedBox(height: Spacing.sm),
+                _ContinueButton(onPressed: _continueGame)
+                    .animate()
+                    .fadeIn(delay: 300.ms, duration: 400.ms),
+              ],
               const SizedBox(height: Spacing.sm),
               TextButton.icon(
                 icon: const Icon(Icons.key_outlined, size: 16),
                 label: Text(l10n.enterPuzzleId),
                 onPressed: () => _showEnterIdDialog(context),
               ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
+              const SizedBox(height: Spacing.xs),
+              _DailyPuzzleButton(
+                completed: _dailyCompleted,
+                onPressed: _startDailyPuzzle,
+              ).animate().fadeIn(delay: 350.ms, duration: 400.ms),
               const SizedBox(height: Spacing.md),
             ],
           ),
@@ -221,12 +315,12 @@ class _GameModeTab extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(Spacing.radiusMd),
+        borderRadius: BorderRadius.circular(Spacing.radiusLg),
         boxShadow: [
           BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -275,8 +369,8 @@ class _TabItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: isSelected ? ColorTokens.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(Spacing.radiusMd),
@@ -443,16 +537,16 @@ class _PillChip extends StatelessWidget {
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: ColorTokens.primary.withValues(alpha: 0.40),
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
+                      color: ColorTokens.primary.withValues(alpha: 0.30),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
                     ),
                   ]
                 : [
                     BoxShadow(
-                      color: cs.shadow.withValues(alpha: 0.06),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
                     ),
                   ],
           ),
@@ -478,6 +572,108 @@ class _PillChip extends StatelessWidget {
   }
 }
 
+class _DailyPuzzleButton extends StatelessWidget {
+  final bool         completed;
+  final VoidCallback onPressed;
+
+  const _DailyPuzzleButton({
+    required this.completed,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs    = Theme.of(context).colorScheme;
+    final label = completed ? 'Günlük Bulmaca ✓' : 'Günlük Bulmaca';
+    final color = completed
+        ? cs.onSurfaceVariant.withValues(alpha: 0.5)
+        : ColorTokens.primary;
+
+    return TextButton.icon(
+      icon: Icon(
+        completed ? Icons.check_circle_outline : Icons.calendar_today_outlined,
+        size:  16,
+        color: color,
+      ),
+      label: Text(
+        label,
+        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      ),
+      onPressed: completed ? null : onPressed,
+    );
+  }
+}
+
+class _StreakBanner extends StatelessWidget {
+  const _StreakBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AchievementCubit, AchievementState>(
+      builder: (context, _) {
+        final info = context.read<AchievementCubit>().streakInfo;
+        if (info.streak == 0) return const SizedBox.shrink();
+
+        final cs       = Theme.of(context).colorScheme;
+        final isActive = info.playedToday;
+        final color    = isActive ? Colors.orange : cs.onSurfaceVariant.withValues(alpha: 0.5);
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: Spacing.sm),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isActive ? Icons.local_fire_department : Icons.local_fire_department_outlined,
+                color: color,
+                size: 18,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '${info.streak} günlük seri${isActive ? '' : ' — bugün oyna!'}',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color:      color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ContinueButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  const _ContinueButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
+      label: const Text(
+        'Devam Et',
+        style: TextStyle(
+          fontFamily:  'Nunito',
+          fontSize:    16,
+          fontWeight:  FontWeight.w700,
+        ),
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: cs.primary,
+        side: BorderSide(color: cs.primary.withValues(alpha: 0.6), width: 1.5),
+        minimumSize: const Size.fromHeight(52),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Spacing.radiusLg),
+        ),
+      ),
+    );
+  }
+}
+
 class _PlayButton extends StatelessWidget {
   final VoidCallback onPressed;
   const _PlayButton({required this.onPressed});
@@ -488,18 +684,10 @@ class _PlayButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Spacing.radiusLg),
         boxShadow: [
-          // Neon Glow — geniş dış hale
           BoxShadow(
-            color: ColorTokens.primary.withValues(alpha: 0.60),
-            blurRadius: 18,
-            spreadRadius: 4,
-            offset: Offset.zero,
-          ),
-          // Neon Glow — yakın parlak çekirdek
-          BoxShadow(
-            color: ColorTokens.primaryLight.withValues(alpha: 0.45),
-            blurRadius: 6,
-            spreadRadius: 1,
+            color: ColorTokens.primary.withValues(alpha: 0.35),
+            blurRadius: 20,
+            spreadRadius: 2,
             offset: Offset.zero,
           ),
         ],

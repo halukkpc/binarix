@@ -76,17 +76,17 @@ abstract final class Spacing {
 
   // ── Border Radius Tokenları ───────────────────────────────────────────────
 
-  /// 8dp — hücre köşeleri.
-  static const double radiusSm = 8.0;
+  /// 12dp — hücre köşeleri (yuvarlak)
+  static const double radiusSm = 12.0;
 
-  /// 12dp — buton köşeleri.
-  static const double radiusMd = 12.0;
+  /// 16dp — buton köşeleri (daha yuvarlak)
+  static const double radiusMd = 16.0;
 
-  /// 16dp — kart köşeleri.
-  static const double radiusLg = 16.0;
+  /// 20dp — kart köşeleri (yumuşak)
+  static const double radiusLg = 20.0;
 
-  /// 20dp — modal köşeleri.
-  static const double radiusXl = 20.0;
+  /// 24dp — modal köşeleri (çok yuvarlak)
+  static const double radiusXl = 24.0;
 
   // ── BorderRadius nesneleri ────────────────────────────────────────────────
 
@@ -107,4 +107,22 @@ abstract final class Spacing {
       EdgeInsets.symmetric(horizontal: md);
   static const EdgeInsets paddingHorizontalXl =
       EdgeInsets.symmetric(horizontal: xl);
+
+  // ── Soft Shadow Tokenları ────────────────────────────────────────
+  
+  static List<BoxShadow> get softShadow => const [
+        BoxShadow(
+          color: Color(0x15000000),
+          blurRadius: 12,
+          offset: Offset(0, 4),
+        ),
+      ];
+
+  static List<BoxShadow> get mediumShadow => const [
+        BoxShadow(
+          color: Color(0x20000000),
+          blurRadius: 20,
+          offset: Offset(0, 8),
+        ),
+      ];
 }

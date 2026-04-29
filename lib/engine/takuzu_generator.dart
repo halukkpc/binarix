@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:binarix/engine/hint_engine.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/engine/takuzu_board.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
@@ -34,7 +35,7 @@ class TakuzuGenerator {
         _solver = TakuzuSolver();
 
   // ------------------------------------------------------------------
-  // Ana metod (BASİTLEŞTİRİLMİŞ)
+  // Ana metod
   // ------------------------------------------------------------------
   ({TakuzuBoard puzzle, TakuzuBoard solution})? generate({
     required int size,
@@ -48,11 +49,43 @@ class TakuzuGenerator {
     final maxShuffleAttempts = size >= 10 ? 30 : 15;
     for (int i = 0; i < maxShuffleAttempts; i++) {
       final shuffled = _simpleShuffle(solution);
-      final puzzle = _simpleMask(shuffled, difficulty, size);
-      if (puzzle != null && puzzle.isValid()) return (puzzle: puzzle, solution: shuffled);
+      final puzzle   = _simpleMask(shuffled, difficulty, size);
+      if (puzzle != null && puzzle.isValid() &&
+          _withinLogicCeiling(puzzle, shuffled, difficulty, size)) {
+        return (puzzle: puzzle, solution: shuffled);
+      }
     }
 
     return null;
+  }
+
+  /// Bulmacayı zorluk kısıtlarıyla karşılaştırır:
+  ///   K-L1 (tüm seviyeler): mantıkla çözülemiyor → reddet (fallback = ipucu yok).
+  ///   K-L2 (Easy/Medium):   belirlenen tavan seviyesini aşıyor → reddet.
+  bool _withinLogicCeiling(
+    TakuzuBoard puzzle,
+    TakuzuBoard solution,
+    TakuzuDifficulty difficulty,
+    int size,
+  ) {
+    final ceiling = switch (difficulty) {
+      TakuzuDifficulty.easy   => HintEngineLevel.quota,
+      TakuzuDifficulty.medium => HintEngineLevel.constant,
+      _                       => null, // Hard/Expert: tavan kısıtı yok
+    };
+
+    final puzzleFlat   = List.generate(size * size, (i) => puzzle.get(i ~/ size, i % size));
+    final solutionFlat = List.generate(size * size, (i) => solution.get(i ~/ size, i % size));
+    final analysis     = analyzeLogicDepth(puzzleFlat, solutionFlat, size);
+
+    // K-L1: tüm zorluklar için — fallback gerektiriyorsa ipucu sistemi çalışmaz.
+    if (!analysis.solvable) return false;
+
+    // K-L2: Easy/Medium için ek tavan kontrolü.
+    if (ceiling != null) {
+      return analysis.levelsUsed.every((l) => l.index <= ceiling.index);
+    }
+    return true;
   }
 
   // ------------------------------------------------------------------

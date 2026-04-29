@@ -21,9 +21,16 @@ import 'package:binarix/features/game/data/models/board_model.dart';
 class GameRepositoryImpl implements GameRepository {
   final GameLocalDataSource _localDataSource;
 
-  const GameRepositoryImpl({
+  GameRepositoryImpl({
     required GameLocalDataSource localDataSource,
   })  : _localDataSource = localDataSource;
+
+  // Önbellek: hazır bulmacalar ve üretim-devam eden slotlar.
+  final Map<String, GameSession> _ready = {};
+  final Set<String> _warming = {};
+
+  String _cacheKey(int gridSize, TakuzuDifficulty difficulty, GameMode gameMode) =>
+      '${gridSize}_${difficulty.name}_${gameMode.name}';
 
   // ── Generate puzzle ────────────────────────────────────
   @override
@@ -33,30 +40,65 @@ class GameRepositoryImpl implements GameRepository {
     int?                      seed,
     GameMode                  gameMode = GameMode.classic,
   }) async {
+    // Deterministik isteklerde (seed verilmişse) önbellek atlanır.
+    if (seed == null) {
+      final key = _cacheKey(gridSize, difficulty, gameMode);
+      if (_ready.containsKey(key)) {
+        final cached = _ready.remove(key)!;
+        _triggerWarmUp(gridSize, difficulty, gameMode);
+        return cached;
+      }
+    }
+
+    final session = await _generate(
+      gridSize:   gridSize,
+      difficulty: difficulty,
+      seed:       seed ?? DateTime.now().millisecondsSinceEpoch,
+      gameMode:   gameMode,
+    );
+
+    // Üretim tamamlanınca bir sonraki bulmacayı arka planda hazırla.
+    if (seed == null) _triggerWarmUp(gridSize, difficulty, gameMode);
+    return session;
+  }
+
+  /// Saf üretim — önbellek mantığı içermez; hem public hem warmup tarafından kullanılır.
+  Future<GameSession> _generate({
+    required int              gridSize,
+    required TakuzuDifficulty difficulty,
+    required int              seed,
+    GameMode                  gameMode = GameMode.classic,
+  }) async {
     if (gameMode == GameMode.plus) {
-      return _generatePlusSession(
-        gridSize:   gridSize,
-        difficulty: difficulty,
-        seed:       seed,
+      final result = await compute(
+        _generatePlusInIsolate,
+        _GenerateParams(gridSize: gridSize, difficulty: difficulty, seed: seed),
+      );
+      if (result == null) throw const PuzzleGenerationException();
+      final puzzleId = PuzzleIdService().encode(
+        gridSize: gridSize, difficulty: difficulty,
+        gameMode: GameMode.plus, seed: seed,
+      );
+      return GameSession(
+        board:       result.puzzle.toEntity(),
+        solution:    result.solution.toEntity(),
+        difficulty:  difficulty,
+        gridSize:    gridSize,
+        gameMode:    GameMode.plus,
+        constraints: result.constraints,
+        puzzleId:    puzzleId,
       );
     }
 
-    // Klasik mod — Engine Isolate'te çalışır.
-    final effectiveSeed = seed ?? DateTime.now().millisecondsSinceEpoch;
     final result = await compute(
       _generateInIsolate,
-      _GenerateParams(gridSize: gridSize, difficulty: difficulty, seed: effectiveSeed),
+      _GenerateParams(gridSize: gridSize, difficulty: difficulty, seed: seed),
     );
-
     if (result == null) throw const PuzzleGenerationException();
-
     final puzzleId = PuzzleIdService().encode(
-      gridSize:   gridSize,
-      difficulty: difficulty,
-      gameMode:   GameMode.classic,
-      seed:       effectiveSeed,
+      gridSize: gridSize, difficulty: difficulty,
+      gameMode: GameMode.classic, seed: seed,
     );
-
     return GameSession(
       board:      result.puzzle.toEntity(),
       solution:   result.solution.toEntity(),
@@ -66,35 +108,21 @@ class GameRepositoryImpl implements GameRepository {
     );
   }
 
-  Future<GameSession> _generatePlusSession({
-    required int              gridSize,
-    required TakuzuDifficulty difficulty,
-    int?                      seed,
-  }) async {
-    final effectiveSeed = seed ?? DateTime.now().millisecondsSinceEpoch;
-    final result = await compute(
-      _generatePlusInIsolate,
-      _GenerateParams(gridSize: gridSize, difficulty: difficulty, seed: effectiveSeed),
-    );
-
-    if (result == null) throw const PuzzleGenerationException();
-
-    final puzzleId = PuzzleIdService().encode(
+  /// Arka planda bir sonraki bulmacayı üretip önbelleğe alır.
+  void _triggerWarmUp(int gridSize, TakuzuDifficulty difficulty, GameMode gameMode) {
+    final key = _cacheKey(gridSize, difficulty, gameMode);
+    if (_warming.contains(key) || _ready.containsKey(key)) return;
+    _warming.add(key);
+    _generate(
       gridSize:   gridSize,
       difficulty: difficulty,
-      gameMode:   GameMode.plus,
-      seed:       effectiveSeed,
-    );
-
-    return GameSession(
-      board:       result.puzzle.toEntity(),
-      solution:    result.solution.toEntity(),
-      difficulty:  difficulty,
-      gridSize:    gridSize,
-      gameMode:    GameMode.plus,
-      constraints: result.constraints,
-      puzzleId:    puzzleId,
-    );
+      seed:       DateTime.now().millisecondsSinceEpoch,
+      gameMode:   gameMode,
+    ).then((session) {
+      _ready[key] = session;
+      _warming.remove(key);
+    // ignore: avoid_catches_without_on_clauses
+    }).catchError((_) { _warming.remove(key); });
   }
 
   // ── Validate move ──────────────────────────────────────
@@ -177,6 +205,49 @@ class GameRepositoryImpl implements GameRepository {
   @override
   Future<List<ScoreRecord>> getAllScores() =>
       _localDataSource.queryAllScores();
+
+  // ── Session persistence ────────────────────────────────
+  @override
+  Future<void> saveSession(GameSession session) async {
+    if (session.gameMode == GameMode.plus) return;
+    await _localDataSource.saveSession(
+      board:          BoardModel.fromEntity(session.board),
+      solution:       BoardModel.fromEntity(session.solution),
+      difficulty:     session.difficulty.name,
+      gridSize:       session.gridSize,
+      elapsedSeconds: session.elapsed.inSeconds,
+      hintsUsed:      session.hintsUsed,
+      moveCount:      session.moveCount,
+      gameMode:       session.gameMode.name,
+    );
+  }
+
+  @override
+  Future<GameSession?> loadSavedSession() async {
+    final data = await _localDataSource.loadSession();
+    if (data == null) return null;
+    try {
+      final board    = BoardModel.fromJson(data['board'] as Map<String, dynamic>).toEntity();
+      final solution = BoardModel.fromJson(data['solution'] as Map<String, dynamic>).toEntity();
+      final diff     = TakuzuDifficulty.values.byName(data['difficulty'] as String);
+      final mode     = GameMode.values.byName((data['gameMode'] as String?) ?? 'classic');
+      return GameSession(
+        board:      board,
+        solution:   solution,
+        difficulty: diff,
+        gridSize:   data['gridSize']       as int,
+        elapsed:    Duration(seconds: data['elapsedSeconds'] as int),
+        hintsUsed:  data['hintsUsed']      as int,
+        moveCount:  data['moveCount']      as int,
+        gameMode:   mode,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> clearSavedSession() => _localDataSource.clearSession();
 
   // ── Helpers ────────────────────────────────────────────
 

@@ -22,6 +22,7 @@ import 'package:binarix/features/game/domain/usecases/calculate_score.dart';
 import 'package:binarix/features/game/domain/usecases/check_completion.dart';
 import 'package:binarix/features/game/domain/usecases/generate_puzzle.dart';
 import 'package:binarix/features/game/domain/usecases/get_hint.dart';
+import 'package:binarix/features/game/domain/usecases/load_saved_session.dart';
 import 'package:binarix/features/game/domain/usecases/validate_move.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
@@ -101,16 +102,19 @@ Future<void> init() async {
   sl.registerLazySingleton(() => CheckCompletion(sl<GameRepository>()));
   sl.registerLazySingleton(() => GetHint(sl<GameRepository>()));
   sl.registerLazySingleton(() => CalculateScore(sl<GameRepository>()));
+  sl.registerLazySingleton(() => LoadSavedSession(sl<GameRepository>()));
   sl.registerLazySingleton(() => GetScores(sl<GameRepository>()));
   sl.registerLazySingleton(() => GetAllScores(sl<GameRepository>()));
   // ── BLoC / Cubit (factory — her sayfada taze instance) ─
   sl.registerFactory(
     () => GameBloc(
-      generatePuzzle:  sl<GeneratePuzzle>(),
-      validateMove:    sl<ValidateMove>(),
-      checkCompletion: sl<CheckCompletion>(),
-      getHint:         sl<GetHint>(),
-      calculateScore:  sl<CalculateScore>(),
+      generatePuzzle:   sl<GeneratePuzzle>(),
+      validateMove:     sl<ValidateMove>(),
+      checkCompletion:  sl<CheckCompletion>(),
+      getHint:          sl<GetHint>(),
+      calculateScore:   sl<CalculateScore>(),
+      loadSavedSession: sl<LoadSavedSession>(),
+      repository:       sl<GameRepository>(),
     ),
   );
 

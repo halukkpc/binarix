@@ -5,6 +5,7 @@ class AppTextStyle {
     double fontSize = 14,
     Color color = Colors.black,
     TextDecoration? decoration,
+    double? letterSpacing,
   }) {
     return TextStyle(
       fontFamily: 'Nunito',
@@ -12,6 +13,7 @@ class AppTextStyle {
       fontSize: fontSize,
       color: color,
       decoration: decoration,
+      letterSpacing: letterSpacing,
     );
   }
   
@@ -33,6 +35,7 @@ class AppTextStyle {
     double fontSize = 14,
     Color color = Colors.black,
     TextDecoration? decoration,
+    double? letterSpacing,
   }) {
     return TextStyle(
       fontFamily: 'Nunito',
@@ -40,6 +43,7 @@ class AppTextStyle {
       fontSize: fontSize,
       color: color,
       decoration: decoration,
+      letterSpacing: letterSpacing,
     );
   }
 }

@@ -279,6 +279,15 @@ class AchievementCubit extends Cubit<AchievementState> {
     emit(state.copyWith(newlyUnlocked: []));
   }
 
+  /// Güncel streak bilgisini döndürür (menü banner'ı için).
+  ({int streak, bool playedToday}) get streakInfo {
+    final streak      = _prefs.getInt(_keyStreak) ?? 0;
+    final lastDateStr = _prefs.getString(_keyLastDate) ?? '';
+    final now         = DateTime.now();
+    final todayStr    = '${now.year}-${now.month}-${now.day}';
+    return (streak: streak, playedToday: lastDateStr == todayStr);
+  }
+
   bool _allSizesCompleted() {
     for (final size in [4, 6, 8, 10, 12, 14]) {
       if ((_prefs.getInt(_sizeCountKey(size)) ?? 0) == 0) return false;

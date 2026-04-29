@@ -55,13 +55,13 @@ class _GameWinPageState extends State<GameWinPage>
     super.initState();
     _titleCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 800),
     );
     _titleScale = CurvedAnimation(
       parent: _titleCtrl,
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
     );
-    Future.delayed(const Duration(milliseconds: 300), () {
+    Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) _titleCtrl.forward();
     });
   }
@@ -250,10 +250,17 @@ class _GameWinPageState extends State<GameWinPage>
           begin: Alignment.topLeft,
           end:   Alignment.bottomRight,
           colors: [
-            isDark ? const Color(0xFF1A1A1A) : AppColors.primary,
-            isDark ? const Color(0xFF0D0D0D) : AppColors.primary.withValues(alpha: 0.85),
+            isDark ? const Color(0xFF1A1A1A) : AppColors.primary.withValues(alpha: 0.9),
+            isDark ? const Color(0xFF0D0D0D) : AppColors.primary.withValues(alpha: 0.7),
           ],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.25),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(

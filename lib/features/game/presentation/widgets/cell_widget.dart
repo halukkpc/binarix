@@ -126,7 +126,7 @@ class _CellWidgetState extends State<CellWidget> {
     if (colorBlindMode && !cell.isEmpty) {
       radius = cell.isOne ? 10.0 : 3.0;   // 1: yuvarlak · 0: köşeli
     } else {
-      radius = 6.0;
+      radius = 12.0; // Yumuşak köşe (Cottagecore)
     }
 
     // ── Kenar — Başarı durumu, ipucu hedefi, bağlam vurgusu veya renk körü modu ──
@@ -161,22 +161,28 @@ class _CellWidgetState extends State<CellWidget> {
                 HapticFeedback.lightImpact();
                 widget.onTap?.call();
               },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250), // Yavaş, akıcı geçiş
           width:  size,
-          height: size,
-          decoration: BoxDecoration(
-            color:        bgColor,
-            border:       border,
-            borderRadius: BorderRadius.circular(radius),
-            boxShadow: isCompleted ? [
-              BoxShadow(
-                color: AppColors.success.withValues(alpha: 0.15),
-                blurRadius: 4,
-                spreadRadius: 1,
-              ),
-            ] : null,
-          ),
+            height: size,
+            decoration: BoxDecoration(
+              color:        bgColor,
+              border:       border,
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: isCompleted ? [
+                BoxShadow(
+                  color: AppColors.success.withValues(alpha: 0.15),
+                  blurRadius: 4,
+                  spreadRadius: 1,
+                ),
+              ] : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
           alignment: Alignment.center,
           child: Stack(
             alignment: Alignment.center,
@@ -196,12 +202,12 @@ class _CellWidgetState extends State<CellWidget> {
                       .animate(
                         key: ValueKey('${cell.value}_${colorBlindMode}_$symbolTheme'),
                       )
-                      .scale(
-                        begin:    const Offset(0.7, 0.7),
-                        end:      const Offset(1.0, 1.0),
-                        duration: 150.ms,
-                        curve:    Curves.easeOutBack,
-                      ),
+.scale(
+                         begin:    const Offset(0.8, 0.8),
+                         end:      const Offset(1.0, 1.0),
+                         duration: 300.ms,
+                         curve:    Curves.easeOutCubic,
+                       ),
                 ),
 
               // Kilit animasyonu — sabit hücreye dokunulduğunda kısa süre gösterilir

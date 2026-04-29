@@ -420,24 +420,17 @@ HintEngineResult? runHintEngine(HintEngineParams p) {
     }
 
     final completeRows = _collectCompleteLines(cur, n, isRow: true, skip: r);
-    final completions  = <List<int>>[];
-    _genCompletions(rowVals, emptyPositions, 0, onesNeeded, completeRows, completions);
-    if (completions.isEmpty) continue;
-
-    for (final emptyCol in emptyPositions) {
-      final val0     = completions[0][emptyCol];
-      final constant = completions.every((comp) => comp[emptyCol] == val0);
-      if (constant) {
-        return HintEngineResult(
-          row:     r,
-          col:     emptyCol,
-          value:   val0,
-          level:   HintEngineLevel.constant,
-          message: 'Sabit Değer Tespiti: Bu satırdaki tüm geçerli tamamlama '
-              'senaryolarında bu hücre "$val0" değerini alıyor.',
-          hlRows:  [r],
-        );
-      }
+    final constants    = _findConstantPositions(rowVals, emptyPositions, onesNeeded, completeRows);
+    for (final MapEntry(:key, :value) in constants.entries) {
+      return HintEngineResult(
+        row:     r,
+        col:     key,
+        value:   value,
+        level:   HintEngineLevel.constant,
+        message: 'Sabit Değer Tespiti: Bu satırdaki tüm geçerli tamamlama '
+            'senaryolarında bu hücre "$value" değerini alıyor.',
+        hlRows:  [r],
+      );
     }
   }
 
@@ -460,24 +453,17 @@ HintEngineResult? runHintEngine(HintEngineParams p) {
     }
 
     final completeCols = _collectCompleteLines(cur, n, isRow: false, skip: c);
-    final completions  = <List<int>>[];
-    _genCompletions(colVals, emptyPositions, 0, onesNeeded, completeCols, completions);
-    if (completions.isEmpty) continue;
-
-    for (final emptyRow in emptyPositions) {
-      final val0     = completions[0][emptyRow];
-      final constant = completions.every((comp) => comp[emptyRow] == val0);
-      if (constant) {
-        return HintEngineResult(
-          row:     emptyRow,
-          col:     c,
-          value:   val0,
-          level:   HintEngineLevel.constant,
-          message: 'Sabit Değer Tespiti: Bu sütundaki tüm geçerli tamamlama '
-              'senaryolarında bu hücre "$val0" değerini alıyor.',
-          hlCols:  [c],
-        );
-      }
+    final constants    = _findConstantPositions(colVals, emptyPositions, onesNeeded, completeCols);
+    for (final MapEntry(:key, :value) in constants.entries) {
+      return HintEngineResult(
+        row:     key,
+        col:     c,
+        value:   value,
+        level:   HintEngineLevel.constant,
+        message: 'Sabit Değer Tespiti: Bu sütundaki tüm geçerli tamamlama '
+            'senaryolarında bu hücre "$value" değerini alıyor.',
+        hlCols:  [c],
+      );
     }
   }
 
@@ -660,138 +646,195 @@ _ChainResult? _tryChainReaction(
 
 // ── ZİNCİRLEME REAKSİYON — Tek adımlı zorunlu hücre tespiti ────────────────
 
-/// L1 ve L2 kurallarına göre tahtada zorunlu kılınan ilk boş hücreyi döndürür.
-/// Hiçbir hücre zorunlu değilse `null` döner.
+/// Her satır ve sütun için L1a → L1b → L2 → L3 kurallarını birlikte uygular.
+/// Böylece aynı satır/sütundaki L3 fırsatları ayrı bir geçiş beklemeden
+/// L1/L2 ile aynı anda yakalanır; zincirin daha az adımda tamamlanması sağlanır.
 _PropStep? _findForcedCell(List<int> board, int n, int half) {
   int at(int r, int c) => board[r * n + c];
 
-  // L1a — Satır: "v v _" veya "_ v v"
+  // ── Satır taraması: her satır için L1a + L1b + L2 + L3 ──────────────────
   for (int r = 0; r < n; r++) {
+    // L1a — "v v _" veya "_ v v"
     for (int c = 0; c < n - 2; c++) {
-      final a = at(r, c);
-      final b = at(r, c + 1);
-      final d = at(r, c + 2);
-
+      final a = at(r, c), b = at(r, c + 1), d = at(r, c + 2);
       if (a != -1 && a == b && d == -1) {
-        final forced = 1 - a;
-        return _PropStep(r, c + 2, forced,
-            'Satır ${r + 1}\'de "$a $a _" dizisi → '
-            '(${r + 1},${c + 3}) "$forced" olmak zorunda');
+        final f = 1 - a;
+        return _PropStep(r, c + 2, f,
+            'Satır ${r + 1}\'de "$a $a _" dizisi → (${r + 1},${c + 3}) "$f" olmak zorunda');
       }
       if (a == -1 && b != -1 && b == d) {
-        final forced = 1 - b;
-        return _PropStep(r, c, forced,
-            'Satır ${r + 1}\'de "_ $b $b" dizisi → '
-            '(${r + 1},${c + 1}) "$forced" olmak zorunda');
+        final f = 1 - b;
+        return _PropStep(r, c, f,
+            'Satır ${r + 1}\'de "_ $b $b" dizisi → (${r + 1},${c + 1}) "$f" olmak zorunda');
+      }
+    }
+    // L1b — "v _ v"
+    for (int c = 0; c < n - 2; c++) {
+      final a = at(r, c), b = at(r, c + 1), d = at(r, c + 2);
+      if (a != -1 && b == -1 && d != -1 && a == d) {
+        final f = 1 - a;
+        return _PropStep(r, c + 1, f,
+            'Satır ${r + 1}\'de "$a _ $a" dizisi → (${r + 1},${c + 2}) "$f" olmak zorunda');
+      }
+    }
+    // L2 — Satır paritesi
+    {
+      int ones = 0, zeros = 0, firstEmpty = -1;
+      for (int c = 0; c < n; c++) {
+        final v = at(r, c);
+        if (v == 1) ones++;
+        else if (v == 0) zeros++;
+        else if (firstEmpty == -1) firstEmpty = c;
+      }
+      if (firstEmpty != -1) {
+        if (ones == half) {
+          return _PropStep(r, firstEmpty, 0,
+              'Satır ${r + 1}\'de "$half" adet "1" tamamlandı → kalan boşluklar "0" olmak zorunda');
+        }
+        if (zeros == half) {
+          return _PropStep(r, firstEmpty, 1,
+              'Satır ${r + 1}\'de "$half" adet "0" tamamlandı → kalan boşluklar "1" olmak zorunda');
+        }
+      }
+    }
+    // L3 — Benzersizlik (tek boş hücre)
+    {
+      int emptyCount = 0, emptyCol = -1;
+      for (int c = 0; c < n; c++) {
+        if (board[r * n + c] == -1) { emptyCount++; emptyCol = c; if (emptyCount > 1) break; }
+      }
+      if (emptyCount == 1) {
+        for (final tryVal in [0, 1]) {
+          bool dup = false;
+          for (int r2 = 0; r2 < n && !dup; r2++) {
+            if (r2 == r) continue;
+            bool full = true, same = true;
+            for (int c = 0; c < n; c++) {
+              final v2 = at(r2, c);
+              if (v2 == -1) { full = false; break; }
+              if ((c == emptyCol ? tryVal : at(r, c)) != v2) same = false;
+            }
+            if (full && same) dup = true;
+          }
+          if (dup) {
+            final f = 1 - tryVal;
+            return _PropStep(r, emptyCol, f,
+                'Satır ${r + 1}\'de tek boş: "$tryVal" mevcut bir satırla çakışırdı → "$f" zorunlu');
+          }
+        }
+      }
+    }
+    // L4 — Sabit değer yayılımı (2–3 boş hücre, zincir içinde ucuz alt-küme)
+    {
+      final rowVals      = List.generate(n, (c) => board[r * n + c]);
+      final empties      = [for (int c = 0; c < n; c++) if (rowVals[c] == -1) c];
+      if (empties.length >= 2 && empties.length <= 3) {
+        final ones       = rowVals.where((v) => v == 1).length;
+        final onesNeeded = half - ones;
+        final zerosNeeded= empties.length - onesNeeded;
+        if (onesNeeded >= 0 && zerosNeeded >= 0) {
+          final completeRows = _collectCompleteLines(board, n, isRow: true, skip: r);
+          final constants    = _findConstantPositions(rowVals, empties, onesNeeded, completeRows);
+          for (final MapEntry(:key, :value) in constants.entries) {
+            return _PropStep(r, key, value,
+                'Satır ${r + 1}\'de ${"${empties.length} boşlukta"} '
+                'tek olası tamamlama: (${r + 1},${key + 1}) "$value" olmak zorunda');
+          }
+        }
       }
     }
   }
 
-  // L1a — Sütun: "v v _" veya "_ v v"
+  // ── Sütun taraması: her sütun için L1a + L1b + L2 + L3 ──────────────────
   for (int c = 0; c < n; c++) {
+    // L1a — "v v _" veya "_ v v"
     for (int r = 0; r < n - 2; r++) {
-      final a = at(r, c);
-      final b = at(r + 1, c);
-      final d = at(r + 2, c);
-
+      final a = at(r, c), b = at(r + 1, c), d = at(r + 2, c);
       if (a != -1 && a == b && d == -1) {
-        final forced = 1 - a;
-        return _PropStep(r + 2, c, forced,
-            'Sütun ${c + 1}\'de "$a $a _" dizisi → '
-            '(${r + 3},${c + 1}) "$forced" olmak zorunda');
+        final f = 1 - a;
+        return _PropStep(r + 2, c, f,
+            'Sütun ${c + 1}\'de "$a $a _" dizisi → (${r + 3},${c + 1}) "$f" olmak zorunda');
       }
       if (a == -1 && b != -1 && b == d) {
-        final forced = 1 - b;
-        return _PropStep(r, c, forced,
-            'Sütun ${c + 1}\'de "_ $b $b" dizisi → '
-            '(${r + 1},${c + 1}) "$forced" olmak zorunda');
+        final f = 1 - b;
+        return _PropStep(r, c, f,
+            'Sütun ${c + 1}\'de "_ $b $b" dizisi → (${r + 1},${c + 1}) "$f" olmak zorunda');
       }
     }
-  }
-
-  // L1b — Satır: "v _ v"
-  for (int r = 0; r < n; r++) {
-    for (int c = 0; c < n - 2; c++) {
-      final a = at(r, c);
-      final b = at(r, c + 1);
-      final d = at(r, c + 2);
-
-      if (a != -1 && b == -1 && d != -1 && a == d) {
-        final forced = 1 - a;
-        return _PropStep(r, c + 1, forced,
-            'Satır ${r + 1}\'de "$a _ $a" dizisi → '
-            '(${r + 1},${c + 2}) "$forced" olmak zorunda');
-      }
-    }
-  }
-
-  // L1b — Sütun: "v _ v"
-  for (int c = 0; c < n; c++) {
+    // L1b — "v _ v"
     for (int r = 0; r < n - 2; r++) {
-      final a = at(r, c);
-      final b = at(r + 1, c);
-      final d = at(r + 2, c);
-
+      final a = at(r, c), b = at(r + 1, c), d = at(r + 2, c);
       if (a != -1 && b == -1 && d != -1 && a == d) {
-        final forced = 1 - a;
-        return _PropStep(r + 1, c, forced,
-            'Sütun ${c + 1}\'de "$a _ $a" dizisi → '
-            '(${r + 2},${c + 1}) "$forced" olmak zorunda');
+        final f = 1 - a;
+        return _PropStep(r + 1, c, f,
+            'Sütun ${c + 1}\'de "$a _ $a" dizisi → (${r + 2},${c + 1}) "$f" olmak zorunda');
       }
     }
-  }
-
-  // L2 — Satır paritesi
-  for (int r = 0; r < n; r++) {
-    int ones = 0, zeros = 0, firstEmpty = -1;
-    for (int c = 0; c < n; c++) {
-      final v = at(r, c);
-      if (v == 1) {
-        ones++;
-      } else if (v == 0) {
-        zeros++;
-      } else if (firstEmpty == -1) {
-        firstEmpty = c;
+    // L2 — Sütun paritesi
+    {
+      int ones = 0, zeros = 0, firstEmptyRow = -1;
+      for (int r = 0; r < n; r++) {
+        final v = at(r, c);
+        if (v == 1) ones++;
+        else if (v == 0) zeros++;
+        else if (firstEmptyRow == -1) firstEmptyRow = r;
+      }
+      if (firstEmptyRow != -1) {
+        if (ones == half) {
+          return _PropStep(firstEmptyRow, c, 0,
+              'Sütun ${c + 1}\'de "$half" adet "1" tamamlandı → kalan boşluklar "0" olmak zorunda');
+        }
+        if (zeros == half) {
+          return _PropStep(firstEmptyRow, c, 1,
+              'Sütun ${c + 1}\'de "$half" adet "0" tamamlandı → kalan boşluklar "1" olmak zorunda');
+        }
       }
     }
-    if (firstEmpty == -1) continue;
-
-    if (ones == half) {
-      return _PropStep(r, firstEmpty, 0,
-          'Satır ${r + 1}\'de "$half" adet "1" tamamlandı → '
-          'kalan boşluklar "0" olmak zorunda');
-    }
-    if (zeros == half) {
-      return _PropStep(r, firstEmpty, 1,
-          'Satır ${r + 1}\'de "$half" adet "0" tamamlandı → '
-          'kalan boşluklar "1" olmak zorunda');
-    }
-  }
-
-  // L2 — Sütun paritesi
-  for (int c = 0; c < n; c++) {
-    int ones = 0, zeros = 0, firstEmptyRow = -1;
-    for (int r = 0; r < n; r++) {
-      final v = at(r, c);
-      if (v == 1) {
-        ones++;
-      } else if (v == 0) {
-        zeros++;
-      } else if (firstEmptyRow == -1) {
-        firstEmptyRow = r;
+    // L3 — Benzersizlik (tek boş hücre)
+    {
+      int emptyCount = 0, emptyRow = -1;
+      for (int r = 0; r < n; r++) {
+        if (board[r * n + c] == -1) { emptyCount++; emptyRow = r; if (emptyCount > 1) break; }
+      }
+      if (emptyCount == 1) {
+        for (final tryVal in [0, 1]) {
+          bool dup = false;
+          for (int c2 = 0; c2 < n && !dup; c2++) {
+            if (c2 == c) continue;
+            bool full = true, same = true;
+            for (int r = 0; r < n; r++) {
+              final v2 = at(r, c2);
+              if (v2 == -1) { full = false; break; }
+              if ((r == emptyRow ? tryVal : at(r, c)) != v2) same = false;
+            }
+            if (full && same) dup = true;
+          }
+          if (dup) {
+            final f = 1 - tryVal;
+            return _PropStep(emptyRow, c, f,
+                'Sütun ${c + 1}\'de tek boş: "$tryVal" mevcut bir sütunla çakışırdı → "$f" zorunlu');
+          }
+        }
       }
     }
-    if (firstEmptyRow == -1) continue;
-
-    if (ones == half) {
-      return _PropStep(firstEmptyRow, c, 0,
-          'Sütun ${c + 1}\'de "$half" adet "1" tamamlandı → '
-          'kalan boşluklar "0" olmak zorunda');
-    }
-    if (zeros == half) {
-      return _PropStep(firstEmptyRow, c, 1,
-          'Sütun ${c + 1}\'de "$half" adet "0" tamamlandı → '
-          'kalan boşluklar "1" olmak zorunda');
+    // L4 — Sabit değer yayılımı (2–3 boş hücre, zincir içinde ucuz alt-küme)
+    {
+      final colVals      = List.generate(n, (r) => board[r * n + c]);
+      final empties      = [for (int r = 0; r < n; r++) if (colVals[r] == -1) r];
+      if (empties.length >= 2 && empties.length <= 3) {
+        final ones       = colVals.where((v) => v == 1).length;
+        final onesNeeded = half - ones;
+        final zerosNeeded= empties.length - onesNeeded;
+        if (onesNeeded >= 0 && zerosNeeded >= 0) {
+          final completeCols = _collectCompleteLines(board, n, isRow: false, skip: c);
+          final constants    = _findConstantPositions(colVals, empties, onesNeeded, completeCols);
+          for (final MapEntry(:key, :value) in constants.entries) {
+            return _PropStep(key, c, value,
+                'Sütun ${c + 1}\'de ${"${empties.length} boşlukta"} '
+                'tek olası tamamlama: (${key + 1},${c + 1}) "$value" olmak zorunda');
+          }
+        }
+      }
     }
   }
 
@@ -1001,43 +1044,75 @@ List<List<int>> _collectCompleteLines(
   return result;
 }
 
-void _genCompletions(
+/// Bir satır/sütunun tüm geçerli tamamlamalarını inceler ve her boş pozisyon
+/// için tüm tamamlamalarda aynı değer varsa o değeri döner.
+///
+/// Eski sabit-50 sınırının yerine geçer. Artık:
+///   • Aday kalmayınca (tüm pozisyonlar elenince) erken çıkar — gereksiz
+///     tamamlama üretmez.
+///   • 2000 tamamlama güvenlik sınırı büyük tablolarda sonsuz döngüyü engeller.
+///
+/// Dönüş: {pozisyon → zorunlu_değer} (boş ise sabit değer yok demektir).
+Map<int, int> _findConstantPositions(
   List<int>       vals,
   List<int>       empties,
-  int             idx,
-  int             onesLeft,
+  int             onesNeeded,
   List<List<int>> completeLines,
-  List<List<int>> result,
 ) {
-  if (result.length >= 50) return;
+  if (empties.isEmpty) return {};
 
-  if (idx == empties.length) {
-    for (final line in completeLines) {
-      if (_listsEqual(vals, line)) return;
+  // candidates[i]: -2=henüz görülmedi, -1=elendi, ≥0=zorunlu değer adayı
+  final candidates = List<int>.filled(empties.length, -2);
+  int activeCount  = empties.length; // henüz elenmemiş pozisyon sayısı
+  int checked      = 0;             // geçerli tamamlama sayısı
+
+  void explore(int idx, int onesLeft) {
+    if (activeCount == 0 || checked >= 2000) return;
+
+    if (idx == empties.length) {
+      // Mevcut tamamlama mevcut tam satırlardan biriyle aynıysa geçersiz.
+      for (final line in completeLines) {
+        if (_listsEqual(vals, line)) return;
+      }
+      checked++;
+      for (int i = 0; i < empties.length; i++) {
+        if (candidates[i] == -1) continue;
+        final v = vals[empties[i]];
+        if (candidates[i] == -2) {
+          candidates[i] = v; // ilk tamamlama: değeri kaydet
+        } else if (candidates[i] != v) {
+          candidates[i] = -1; // farklı değer → bu pozisyon sabit değil
+          activeCount--;
+          if (activeCount == 0) return;
+        }
+      }
+      return;
     }
-    result.add(List<int>.from(vals));
-    return;
+
+    final pos       = empties[idx];
+    final remaining = empties.length - idx;
+    final zerosLeft = remaining - onesLeft;
+
+    if (zerosLeft > 0) {
+      vals[pos] = 0;
+      if (!_tripleAtPos(vals, pos)) explore(idx + 1, onesLeft);
+      vals[pos] = -1;
+    }
+    if (onesLeft > 0) {
+      vals[pos] = 1;
+      if (!_tripleAtPos(vals, pos)) explore(idx + 1, onesLeft - 1);
+      vals[pos] = -1;
+    }
   }
 
-  final pos       = empties[idx];
-  final remaining = empties.length - idx;
-  final zerosLeft = remaining - onesLeft;
+  explore(0, onesNeeded);
 
-  if (zerosLeft > 0) {
-    vals[pos] = 0;
-    if (!_tripleAtPos(vals, pos)) {
-      _genCompletions(vals, empties, idx + 1, onesLeft, completeLines, result);
-    }
-    vals[pos] = -1;
-  }
+  if (checked == 0) return {}; // Hiç geçerli tamamlama yok
 
-  if (onesLeft > 0) {
-    vals[pos] = 1;
-    if (!_tripleAtPos(vals, pos)) {
-      _genCompletions(vals, empties, idx + 1, onesLeft - 1, completeLines, result);
-    }
-    vals[pos] = -1;
-  }
+  return {
+    for (int i = 0; i < empties.length; i++)
+      if (candidates[i] >= 0) empties[i]: candidates[i],
+  };
 }
 
 bool _tripleAtPos(List<int> vals, int pos) {
@@ -1079,3 +1154,33 @@ bool _listsEqual(List<int> a, List<int> b) {
   }
   return true;
 }
+
+// ── MANTIKSAL ÇÖZÜLEBİLİRLİK DOĞRULAMASI ────────────────────────────────────
+
+/// Bulmacayı salt insan mantığıyla (L1–L5) simüle eder.
+/// [solvable]: hiç fallback gerekmeden çözülebildi mi.
+/// [levelsUsed]: çözüm boyunca kullanılan hint seviyeleri.
+({bool solvable, Set<HintEngineLevel> levelsUsed}) analyzeLogicDepth(
+  List<int> puzzle,
+  List<int> solution,
+  int size,
+) {
+  final current    = List<int>.from(puzzle);
+  final levelsUsed = <HintEngineLevel>{};
+  while (current.contains(-1)) {
+    final result = runHintEngine(HintEngineParams(
+      size: size, current: current, solution: solution,
+    ));
+    if (result == null || result.level == HintEngineLevel.fallback) {
+      return (solvable: false, levelsUsed: levelsUsed);
+    }
+    if (result.value == null) return (solvable: false, levelsUsed: levelsUsed);
+    levelsUsed.add(result.level);
+    current[result.row * size + result.col] = result.value!;
+  }
+  return (solvable: true, levelsUsed: levelsUsed);
+}
+
+/// Kolaylık sarmalayıcı: yalnızca çözülebilirliği kontrol eder.
+bool isLogicSolvable(List<int> puzzle, List<int> solution, int size) =>
+    analyzeLogicDepth(puzzle, solution, size).solvable;

@@ -12,7 +12,9 @@ import 'package:binarix/features/game/domain/usecases/calculate_score.dart';
 import 'package:binarix/features/game/domain/usecases/check_completion.dart';
 import 'package:binarix/features/game/domain/usecases/generate_puzzle.dart';
 import 'package:binarix/features/game/domain/usecases/get_hint.dart';
+import 'package:binarix/features/game/domain/usecases/load_saved_session.dart';
 import 'package:binarix/features/game/domain/usecases/validate_move.dart';
+import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/bloc/game_state.dart';
 
@@ -20,27 +22,34 @@ import 'package:binarix/features/game/presentation/bloc/game_state.dart';
 ///
 /// Her hücreye dokunulduğunda sıradaki değer döngüsü: boş → 1 → 0 → boş.
 class GameBloc extends Bloc<GameEvent, GameState> {
-  final GeneratePuzzle  _generatePuzzle;
-  final ValidateMove    _validateMove;
-  final CheckCompletion _checkCompletion;
-  final GetHint         _getHint;
-  final CalculateScore  _calculateScore;
+  final GeneratePuzzle   _generatePuzzle;
+  final ValidateMove     _validateMove;
+  final CheckCompletion  _checkCompletion;
+  final GetHint          _getHint;
+  final CalculateScore   _calculateScore;
+  final LoadSavedSession _loadSavedSession;
+  final GameRepository   _repository;
 
   Timer? _timer;
 
   GameBloc({
-    required GeneratePuzzle  generatePuzzle,
-    required ValidateMove    validateMove,
-    required CheckCompletion checkCompletion,
-    required GetHint         getHint,
-    required CalculateScore  calculateScore,
-  })  : _generatePuzzle  = generatePuzzle,
-        _validateMove    = validateMove,
-        _checkCompletion = checkCompletion,
-        _getHint         = getHint,
-        _calculateScore  = calculateScore,
+    required GeneratePuzzle   generatePuzzle,
+    required ValidateMove     validateMove,
+    required CheckCompletion  checkCompletion,
+    required GetHint          getHint,
+    required CalculateScore   calculateScore,
+    required LoadSavedSession loadSavedSession,
+    required GameRepository   repository,
+  })  : _generatePuzzle   = generatePuzzle,
+        _validateMove     = validateMove,
+        _checkCompletion  = checkCompletion,
+        _getHint          = getHint,
+        _calculateScore   = calculateScore,
+        _loadSavedSession = loadSavedSession,
+        _repository       = repository,
         super(const GameInitial()) {
     on<StartGame>(_onGameStarted);
+    on<ResumeGame>(_onResumeGame);
     on<CellTapped>(_onCellTapped);
     on<TimerTicked>(_onTimerTicked);
     on<HintRequested>(_onHintRequested);
@@ -51,6 +60,25 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   }
 
   // ── Handlers ──────────────────────────────────────────
+
+  Future<void> _onResumeGame(
+    ResumeGame event,
+    Emitter<GameState> emit,
+  ) async {
+    emit(const GameLoading());
+    _cancelTimer();
+    try {
+      final session = await _loadSavedSession();
+      if (session == null) {
+        emit(const GameError('Kaydedilmiş oyun bulunamadı.'));
+        return;
+      }
+      emit(GameInProgress(session: session));
+      _startTimer();
+    } catch (e) {
+      emit(GameError('Oturum yüklenemedi: $e'));
+    }
+  }
 
   Future<void> _onGameStarted(
     StartGame event,
@@ -314,8 +342,12 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     }
   }
 
-  void _onGamePaused(GamePaused event, Emitter<GameState> emit) {
+  Future<void> _onGamePaused(GamePaused event, Emitter<GameState> emit) async {
     _cancelTimer();
+    final current = state;
+    if (current is GameInProgress) {
+      await _repository.saveSession(current.session);
+    }
   }
 
   void _onGameResumed(GameResumed event, Emitter<GameState> emit) {

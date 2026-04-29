@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/app/theme/app_typography.dart';
 
-/// Uygulama tema fabrikası.
+/// Uygulama tema fabrikası — Cottagecore
 ///
 /// Yalnızca `useMaterial3: true` — Material 2 desteklenmez.
 abstract final class AppTheme {
@@ -36,23 +36,26 @@ abstract final class AppTheme {
         titleTextStyle: AppTypography.textTheme.titleLarge,
       ),
 
-      // Card
+      // Card — yumuşak köşe + soft shadow
       cardTheme: CardThemeData(
-        elevation:    0,
+        elevation:    2,
+        shadowColor: Colors.black.withValues(alpha: 0.08),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
         ),
         color: colorScheme.surface,
       ),
 
-      // FilledButton
+      // FilledButton — daha yuvarlak
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(120, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: AppTypography.textTheme.labelLarge,
+          elevation: 2,
+          shadowColor: Colors.black.withValues(alpha: 0.1),
         ),
       ),
 
@@ -61,7 +64,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(120, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: AppTypography.textTheme.labelLarge,
         ),
@@ -89,9 +92,10 @@ abstract final class AppTheme {
       ),
 
       cardTheme: CardThemeData(
-        elevation: 0,
+        elevation: 2,
+        shadowColor: Colors.black.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
     );

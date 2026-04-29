@@ -35,38 +35,38 @@ class _SplashPageState extends State<SplashPage> {
             Text(
               'Binarix',
               style: TextStyle(
-                fontSize:   48,
-                fontWeight: FontWeight.w900,
+                fontSize:   56,
+                fontWeight: FontWeight.w700,
                 color:      cs.primary,
-                letterSpacing: 2,
+                letterSpacing: 1,
               ),
             )
                 .animate()
                 .scale(
-                  begin:    const Offset(0.6, 0.6),
+                  begin:    const Offset(0.7, 0.7),
                   end:      const Offset(1.0, 1.0),
-                  duration: 600.ms,
-                  curve:    Curves.easeOutBack,
+                  duration: 800.ms,
+                  curve:    Curves.easeOutCubic,
                 )
-                .then(delay: 100.ms)
+                .then(delay: 200.ms)
                 .shimmer(
-                  duration: 700.ms,
-                  color:    cs.primary.withValues(alpha: 0.6),
+                  duration: 1000.ms,
+                  color:    cs.primary.withValues(alpha: 0.3),
                 ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
               'Binary Puzzle',
               style: TextStyle(
-                fontSize:   15,
+                fontSize:   14,
                 fontWeight: FontWeight.w400,
-                color:      cs.onSurface.withValues(alpha: 0.45),
-                letterSpacing: 1.5,
+                color:      cs.onSurface.withValues(alpha: 0.5),
+                letterSpacing: 2,
               ),
             )
                 .animate()
                 .fadeIn(
-                  delay:    400.ms,
-                  duration: 500.ms,
+                  delay:    500.ms,
+                  duration: 600.ms,
                 ),
           ],
         ),

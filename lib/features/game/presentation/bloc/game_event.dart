@@ -70,3 +70,8 @@ final class GameResumed extends GameEvent {
   const GameResumed();
 }
 
+/// Kaydedilmiş oturumu yükle ve devam et.
+final class ResumeGame extends GameEvent {
+  const ResumeGame();
+}
+

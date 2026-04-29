@@ -44,6 +44,14 @@ abstract interface class GameRepository {
   /// Tüm geçmiş skorları döndürür.
   Future<List<ScoreRecord>> getAllScores();
 
+  /// Mevcut oyun oturumunu kaydeder. Plus modu desteklenmez.
+  Future<void> saveSession(GameSession session);
+
+  /// Son kaydedilen oturumu yükler; yoksa null döner.
+  Future<GameSession?> loadSavedSession();
+
+  /// Kayıtlı oturumu temizler.
+  Future<void> clearSavedSession();
 }
 
 
