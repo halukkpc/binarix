@@ -10,7 +10,8 @@
       "Bash(flutter gen-l10n:*)",
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
-      "Bash(xargs grep -l \"tutorial\" -i)"
+      "Bash(xargs grep -l \"tutorial\" -i)",
+      "Bash(Remove-Item \"C:\\\\projects\\\\binarix\\\\app_theme.dart\")"
     ]
   }
 }

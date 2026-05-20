@@ -247,5 +247,9 @@
   "tutorial_p_3_title": "Kombine Kısıtlar",
   "tutorial_p_3_desc": "Bir hücre aynı anda birden fazla kısıta bağlı olabilir. Her = ve × işaretini sırayla uygula.",
   "tutorialTryAgain": "Yanlış — tekrar dene!",
-  "tutorialCorrect": "Doğru! Devam ediyoruz..."
+  "tutorialCorrect": "Doğru! Devam ediyoruz...",
+  "tutorialCorrectMove": "Doğru Hamle!",
+  "tutorialReady": "Artık Hazırsın!",
+  "tutorial_p_4_title": "Uygulama Turu",
+  "tutorial_p_4_desc": "= ve × kısıtlarını ve Takuzu kurallarını kullanarak boş hücreleri doldur!"
 }

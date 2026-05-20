@@ -685,7 +685,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialSelectClassicLabel => 'Classic Mode';
 
   @override
-  String get tutorialSelectClassicDesc => 'Learn the 3 core Takuzu rules on a 4×4 board';
+  String get tutorialSelectClassicDesc =>
+      'Learn the 3 core Takuzu rules on a 4×4 board';
 
   @override
   String get tutorialSelectPlusLabel => 'Binary+ Mode';
@@ -725,7 +726,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorial_c_4_desc =>
-      "Apply all three rules and fill in the two highlighted cells. You've got this!";
+      'Apply all three rules and fill in the two highlighted cells. You\'ve got this!';
 
   @override
   String get tutorial_p_1_title => 'The = Sign';
@@ -753,4 +754,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialCorrect => 'Correct! Moving on...';
+
+  @override
+  String get tutorialCorrectMove => 'Correct Move!';
+
+  @override
+  String get tutorialReady => 'Now You\'re Ready!';
+
+  @override
+  String get tutorial_p_4_title => 'Practice Round';
+
+  @override
+  String get tutorial_p_4_desc =>
+      'Use = and × constraints along with Takuzu rules to fill the empty cells!';
 }

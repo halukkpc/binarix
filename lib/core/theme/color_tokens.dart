@@ -51,8 +51,16 @@ abstract final class ColorTokens {
 
   // ─── BİLEŞEN ÖZEL TOKENLARI ───
   static Color getCellEmpty(bool isDark) => isDark ? const Color(0xFF2A2826) : _softGray;
-  static const Color cellFilled1 = _dustyRose;
-  static const Color cellError = _apricot;
+  static const Color cellEmpty            = _softGray;
+  static const Color cellFixed            = Color(0xFFE0DBD5);
+  static const Color cellFilled1          = _dustyRose;
+  static const Color cellFilled0          = _babyBlue;
+  static const Color cellOneColorBlind    = Color(0xFFE8A040);
+  static const Color cellZeroColorBlind   = Color(0xFF4A90C8);
+  static const Color cellTextOn1          = _textPrimary;
+  static const Color cellTextOn0          = _textPrimary;
+  static const Color cellError            = _apricot;
+  static const Color gridBackground       = Color(0xFFECE8E2);
 
   // Button tokens
   static const Color buttonActive = _babyBlue;

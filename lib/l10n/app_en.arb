@@ -247,5 +247,9 @@
   "tutorial_p_3_title": "Combined Constraints",
   "tutorial_p_3_desc": "One cell can be connected to multiple constraints at once. Apply each = and × sign one step at a time.",
   "tutorialTryAgain": "Not quite — try again!",
-  "tutorialCorrect": "Correct! Moving on..."
+  "tutorialCorrect": "Correct! Moving on...",
+  "tutorialCorrectMove": "Correct Move!",
+  "tutorialReady": "Now You're Ready!",
+  "tutorial_p_4_title": "Practice Round",
+  "tutorial_p_4_desc": "Use = and × constraints along with Takuzu rules to fill the empty cells!"
 }

@@ -12,6 +12,8 @@ import 'package:binarix/features/game/domain/usecases/check_completion.dart';
 import 'package:binarix/features/game/domain/usecases/generate_puzzle.dart';
 import 'package:binarix/features/game/domain/usecases/get_hint.dart';
 import 'package:binarix/features/game/domain/usecases/validate_move.dart';
+import 'package:binarix/features/game/domain/usecases/load_saved_session.dart';
+import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/bloc/game_state.dart';
@@ -21,6 +23,8 @@ class MockValidateMove extends Mock implements ValidateMove {}
 class MockCheckCompletion extends Mock implements CheckCompletion {}
 class MockGetHint extends Mock implements GetHint {}
 class MockCalculateScore extends Mock implements CalculateScore {}
+class MockLoadSavedSession extends Mock implements LoadSavedSession {}
+class MockGameRepository extends Mock implements GameRepository {}
 class FakeBoard extends Fake implements Board {}
 class FakeGameSession extends Fake implements GameSession {}
 
@@ -30,6 +34,8 @@ void main() {
   late MockCheckCompletion mockCheckCompletion;
   late MockGetHint mockGetHint;
   late MockCalculateScore mockCalculateScore;
+  late MockLoadSavedSession mockLoadSavedSession;
+  late MockGameRepository mockGameRepository;
 
   setUpAll(() {
     registerFallbackValue(FakeBoard());
@@ -44,6 +50,8 @@ void main() {
     mockCheckCompletion = MockCheckCompletion();
     mockGetHint = MockGetHint();
     mockCalculateScore = MockCalculateScore();
+    mockLoadSavedSession = MockLoadSavedSession();
+    mockGameRepository = MockGameRepository();
   });
 
   GameBloc buildBloc() {
@@ -53,6 +61,8 @@ void main() {
       checkCompletion: mockCheckCompletion,
       getHint: mockGetHint,
       calculateScore: mockCalculateScore,
+      loadSavedSession: mockLoadSavedSession,
+      repository: mockGameRepository,
     );
   }
 

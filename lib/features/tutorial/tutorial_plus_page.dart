@@ -23,6 +23,7 @@ class _Constraint {
   );
 
   bool get isHorizontal => row1 == row2 && col2 == col1 + 1;
+  bool get isVertical   => col1 == col2 && row2 == row1 + 1;
 }
 
 // ── Step board data ───────────────────────────────────────────────────────────
@@ -40,44 +41,59 @@ class _PlusStepBoard {
 }
 
 const _kPlusBoards = [
-  // Step 0: = sign — row 0: [1, ?, ...] with = between (0,0)-(0,1); target (0,1)=1
+  // Step 0: = sign — [1,?,0,0]; = between (0,0)-(0,1); target (0,1)=1
   _PlusStepBoard(
     given: [
-      [1, null, null, null],
-      [null, null, null, null],
-      [null, null, null, null],
-      [null, null, null, null],
+      [1, null, 0, 0],
+      [0, 1, 1, 0],
+      [1, 0, 0, 1],
+      [0, 1, 0, 1],
     ],
     targets: {'0,1': 1},
     constraints: [
       _Constraint(0, 0, 0, 1, _ConstraintType.equal),
     ],
   ),
-  // Step 1: × sign — row 0: [0, ?, ...] with × between (0,0)-(0,1); target (0,1)=1
+  // Step 1: × sign — [0,?,0,1]; × between (0,0)-(0,1); target (0,1)=1
   _PlusStepBoard(
     given: [
-      [0, null, null, null],
-      [null, null, null, null],
-      [null, null, null, null],
-      [null, null, null, null],
+      [0, null, 0, 1],
+      [1, 0, 1, 0],
+      [0, 1, 1, 0],
+      [1, 1, 0, 0],
     ],
     targets: {'0,1': 1},
     constraints: [
       _Constraint(0, 0, 0, 1, _ConstraintType.different),
     ],
   ),
-  // Step 2: Combined — row 0: [0, ?, 1, ...] with = (0,0)-(0,1) and × (0,1)-(0,2); target (0,1)=0
+  // Step 2: Combined = and × — [0,?,1,?]; = (0,0)-(0,1) and × (0,1)-(0,2); targets (0,1)=0 (0,3)=1
   _PlusStepBoard(
     given: [
       [0, null, 1, null],
-      [null, null, null, null],
-      [null, null, null, null],
-      [null, null, null, null],
+      [1, 0, 0, 1],
+      [0, 1, 1, 0],
+      [1, 1, 0, 0],
     ],
-    targets: {'0,1': 0},
+    targets: {'0,1': 0, '0,3': 1},
     constraints: [
       _Constraint(0, 0, 0, 1, _ConstraintType.equal),
       _Constraint(0, 1, 0, 2, _ConstraintType.different),
+    ],
+  ),
+  // Step 3: Practice — rows 2-3 given; targets in rows 0-1 using = × and balance
+  _PlusStepBoard(
+    given: [
+      [1, null, null, 0],
+      [null, 0, 1, null],
+      [1, 0, 1, 0],
+      [0, 1, 0, 1],
+    ],
+    targets: {'0,1': 1, '0,2': 0, '1,0': 0, '1,3': 1},
+    constraints: [
+      _Constraint(0, 0, 0, 1, _ConstraintType.equal),
+      _Constraint(0, 1, 0, 2, _ConstraintType.different),
+      _Constraint(1, 0, 1, 1, _ConstraintType.equal),
     ],
   ),
 ];
@@ -86,6 +102,7 @@ const _kPlusIcons = [
   Icons.drag_handle_rounded,
   Icons.close_rounded,
   Icons.hub_outlined,
+  Icons.sports_score_outlined,
 ];
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -98,9 +115,8 @@ class TutorialPlusPage extends StatefulWidget {
 }
 
 class _TutorialPlusPageState extends State<TutorialPlusPage> {
-  static const _totalSteps = 3;
+  static const _totalSteps = 4;
   static const _cellSize = 52.0;
-  static const _badgeSlot = 20.0;
   static const _gap = 4.0;
 
   int _step = 0;
@@ -128,8 +144,10 @@ class _TutorialPlusPageState extends State<TutorialPlusPage> {
       _checkDone();
     } else {
       setState(() => _showError = true);
+      final correctVal = board.targets[key];
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (!mounted) return;
+        if (_answers[key] == correctVal) return;
         setState(() {
           _answers[key] = null;
           _showError = false;
@@ -143,7 +161,16 @@ class _TutorialPlusPageState extends State<TutorialPlusPage> {
     final allCorrect = board.targets.keys.every(
       (k) => _answers[k] == board.targets[k],
     );
-    if (allCorrect) setState(() => _stepDone = true);
+    if (!allCorrect) return;
+    setState(() {
+      _stepDone = true;
+      _showError = false;
+    });
+    final stepAtStart = _step;
+    Future.delayed(const Duration(milliseconds: 1400), () {
+      if (!mounted) return;
+      if (_step == stepAtStart) _advance();
+    });
   }
 
   void _advance() {
@@ -163,7 +190,6 @@ class _TutorialPlusPageState extends State<TutorialPlusPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final isLastStep = _step == _totalSteps - 1;
 
     return Scaffold(
       appBar: AppBar(
@@ -210,74 +236,55 @@ class _TutorialPlusPageState extends State<TutorialPlusPage> {
                     answers: _answers,
                     onCellTap: _onCellTap,
                     cellSize: _cellSize,
-                    badgeSlot: _badgeSlot,
                     gap: _gap,
                   ),
                 ),
               ),
             ),
 
-            // Error banner
+            // Feedback banner
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
-              child: _showError
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.md,
-                        vertical: 6,
-                      ),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.red.shade50,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.red.shade200),
-                        ),
-                        child: Text(
-                          l10n.tutorialTryAgain,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: Colors.red.shade700,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+              child: _stepDone
+                  ? _feedbackBanner(
+                      color: Colors.green,
+                      text: _step == _totalSteps - 1
+                          ? l10n.tutorialReady
+                          : l10n.tutorialCorrectMove,
                     )
-                  : const SizedBox.shrink(),
+                  : _showError
+                      ? _feedbackBanner(
+                          color: Colors.red,
+                          text: l10n.tutorialTryAgain,
+                        )
+                      : const SizedBox.shrink(),
             ),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.md, 6, Spacing.md, Spacing.md,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  onPressed: _stepDone ? _advance : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ColorTokens.primary,
-                    foregroundColor: ColorTokens.onPrimary,
-                    disabledBackgroundColor:
-                        ColorTokens.primary.withValues(alpha: 0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Spacing.radiusMd),
-                    ),
-                  ),
-                  child: Text(
-                    isLastStep ? l10n.tutorialFinish : l10n.tutorialNext,
-                    style: AppTextStyles.titleSmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const SizedBox(height: Spacing.md),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _feedbackBanner({required MaterialColor color, required String text}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 6),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+        decoration: BoxDecoration(
+          color: color.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.shade200),
+        ),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.bodySmall.copyWith(
+            color: color.shade700,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -286,13 +293,15 @@ class _TutorialPlusPageState extends State<TutorialPlusPage> {
   String _stepTitle(AppLocalizations l10n) => switch (_step) {
         0 => l10n.tutorial_p_1_title,
         1 => l10n.tutorial_p_2_title,
-        _ => l10n.tutorial_p_3_title,
+        2 => l10n.tutorial_p_3_title,
+        _ => l10n.tutorial_p_4_title,
       };
 
   String _stepDesc(AppLocalizations l10n) => switch (_step) {
         0 => l10n.tutorial_p_1_desc,
         1 => l10n.tutorial_p_2_desc,
-        _ => l10n.tutorial_p_3_desc,
+        2 => l10n.tutorial_p_3_desc,
+        _ => l10n.tutorial_p_4_desc,
       };
 }
 
@@ -306,7 +315,6 @@ class _PlusStepContent extends StatelessWidget {
   final Map<String, int?> answers;
   final void Function(int, int) onCellTap;
   final double cellSize;
-  final double badgeSlot;
   final double gap;
 
   const _PlusStepContent({
@@ -318,7 +326,6 @@ class _PlusStepContent extends StatelessWidget {
     required this.answers,
     required this.onCellTap,
     required this.cellSize,
-    required this.badgeSlot,
     required this.gap,
   });
 
@@ -357,7 +364,6 @@ class _PlusStepContent extends StatelessWidget {
           answers: answers,
           onCellTap: onCellTap,
           cellSize: cellSize,
-          badgeSlot: badgeSlot,
           gap: gap,
         ),
         const SizedBox(height: 8),
@@ -366,14 +372,14 @@ class _PlusStepContent extends StatelessWidget {
   }
 }
 
-// ── Plus Mini Board ──────────────────────────────────────────────────────────
+// ── Plus Mini Board ───────────────────────────────────────────────────────────
+// Matches BoardWidget's Stack+Positioned overlay approach for constraint badges.
 
 class _PlusMiniBoard extends StatelessWidget {
   final _PlusStepBoard board;
   final Map<String, int?> answers;
   final void Function(int, int) onCellTap;
   final double cellSize;
-  final double badgeSlot;
   final double gap;
 
   const _PlusMiniBoard({
@@ -382,50 +388,60 @@ class _PlusMiniBoard extends StatelessWidget {
     required this.answers,
     required this.onCellTap,
     required this.cellSize,
-    required this.badgeSlot,
     required this.gap,
   });
 
-  _Constraint? _hConstraint(int row, int col) {
-    try {
-      return board.constraints.firstWhere(
-        (c) => c.isHorizontal && c.row1 == row && c.col1 == col,
-      );
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(4, (row) {
-        return Padding(
-          padding: EdgeInsets.only(bottom: row < 3 ? gap : 0),
-          child: Row(
+    const n = 4;
+    final step = cellSize + gap;
+    final gridSide = cellSize * n + gap * (n - 1);
+    final badgeSize = (cellSize * 0.31).clamp(12.0, 22.0);
+
+    return SizedBox(
+      width: gridSide,
+      height: gridSide,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Grid cells
+          Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (int col = 0; col < 4; col++) ...[
-                _PlusCell(
-                  value: board.given[row][col],
-                  isTarget: board.targets.containsKey('$row,$col'),
-                  userAnswer: answers['$row,$col'],
-                  correctAnswer: board.targets['$row,$col'],
-                  size: cellSize,
-                  onTap: () => onCellTap(row, col),
+              for (int row = 0; row < n; row++) ...[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int col = 0; col < n; col++) ...[
+                      _PlusCell(
+                        value: board.given[row][col],
+                        isTarget: board.targets.containsKey('$row,$col'),
+                        userAnswer: answers['$row,$col'],
+                        correctAnswer: board.targets['$row,$col'],
+                        size: cellSize,
+                        onTap: () => onCellTap(row, col),
+                      ),
+                      if (col < n - 1) SizedBox(width: gap),
+                    ],
+                  ],
                 ),
-                if (col < 3)
-                  _HBadge(
-                    constraint: _hConstraint(row, col),
-                    slot: badgeSlot,
-                    height: cellSize,
-                  ),
+                if (row < n - 1) SizedBox(height: gap),
               ],
             ],
           ),
-        );
-      }),
+          // Constraint badge overlays — identical positioning to BoardWidget
+          for (final c in board.constraints)
+            Positioned(
+              left: c.isHorizontal
+                  ? c.col1 * step + cellSize + gap / 2 - badgeSize / 2
+                  : c.col1 * step + cellSize / 2 - badgeSize / 2,
+              top: c.isHorizontal
+                  ? c.row1 * step + cellSize / 2 - badgeSize / 2
+                  : c.row1 * step + cellSize + gap / 2 - badgeSize / 2,
+              child: _ConstraintBadge(type: c.type, size: badgeSize),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -550,42 +566,54 @@ class _PlusCell extends StatelessWidget {
   }
 }
 
-// ── Horizontal Constraint Badge ───────────────────────────────────────────────
+// ── Constraint Badge — matches _ConstraintBadge in board_widget.dart ─────────
 
-class _HBadge extends StatelessWidget {
-  final _Constraint? constraint;
-  final double slot;
-  final double height;
+class _ConstraintBadge extends StatelessWidget {
+  final _ConstraintType type;
+  final double size;
 
-  const _HBadge({this.constraint, required this.slot, required this.height});
+  const _ConstraintBadge({required this.type, required this.size});
 
   @override
   Widget build(BuildContext context) {
-    if (constraint == null) return SizedBox(width: slot, height: height);
-
-    final isEqual = constraint!.type == _ConstraintType.equal;
-    final badgeColor = isEqual ? Colors.green : Colors.orange;
+    final cs = Theme.of(context).colorScheme;
+    final symbol = type == _ConstraintType.equal ? '=' : '×';
 
     return SizedBox(
-      width: slot,
-      height: height,
-      child: Center(
-        child: Container(
-          width: slot - 4,
-          height: slot - 4,
-          decoration: BoxDecoration(
-            color: badgeColor.shade50,
-            shape: BoxShape.circle,
-            border: Border.all(color: badgeColor.shade400, width: 1.5),
+      width: size,
+      height: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.surface,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: cs.onSurface.withValues(alpha: 0.18),
+            width: 0.8,
           ),
-          alignment: Alignment.center,
-          child: Text(
-            isEqual ? '=' : '×',
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              color: badgeColor.shade700,
-              height: 1,
+          boxShadow: [
+            BoxShadow(
+              color: cs.shadow.withValues(alpha: 0.08),
+              blurRadius: 2,
+            ),
+          ],
+        ),
+        child: Center(
+          child: Transform.scale(
+            scale: 1.4,
+            child: Text(
+              symbol,
+              textAlign: TextAlign.center,
+              textHeightBehavior: const TextHeightBehavior(
+                applyHeightToFirstAscent: false,
+                applyHeightToLastDescent: false,
+              ),
+              style: TextStyle(
+                fontSize: size * 0.60,
+                fontWeight: FontWeight.w800,
+                color: cs.onSurface.withValues(alpha: 0.82),
+                height: 1,
+                leadingDistribution: TextLeadingDistribution.even,
+              ),
             ),
           ),
         ),

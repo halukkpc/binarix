@@ -93,4 +93,10 @@ class AppTextStyles {
         fontSize: 24,
         color: Colors.green,
       );
+
+  // Cell value (dynamic font size)
+  static TextStyle cellValue({required double fontSize}) => AppTextStyle.bold(
+        fontSize: fontSize,
+        color: Colors.black,
+      );
 }

@@ -28,32 +28,32 @@ const _kBoards = [
   // Step 0: No Consecutive — row 2: [1, 1, ?, 0]  target (2,2)=0
   _StepBoard(
     given: [
-      [null, null, null, null],
-      [null, null, null, null],
+      [0, 1, 0, 1],
+      [1, 0, 1, 0],
       [1, 1, null, 0],
-      [null, null, null, null],
+      [0, 0, 1, 1],
     ],
     targets: {'2,2': 0},
   ),
   // Step 1: Balance — row 1: [0, 1, 0, ?]  target (1,3)=1
   _StepBoard(
     given: [
-      [null, null, null, null],
+      [1, 0, 1, 0],
       [0, 1, 0, null],
-      [null, null, null, null],
-      [null, null, null, null],
+      [0, 1, 1, 0],
+      [1, 0, 0, 1],
     ],
     targets: {'1,3': 1},
   ),
-  // Step 2: Uniqueness — row 0: [0,1,1,0] highlighted; row 1: [0,?,1,0] target (1,1)=0
+  // Step 2: Uniqueness — row 0: [0,1,1,0] highlighted; row 1: [0,1,?,?] targets (1,2)=0 (1,3)=1
   _StepBoard(
     given: [
       [0, 1, 1, 0],
-      [0, null, 1, 0],
-      [null, null, null, null],
-      [null, null, null, null],
+      [0, 1, null, null],
+      [1, 0, 0, 1],
+      [1, 0, 1, 0],
     ],
-    targets: {'1,1': 0},
+    targets: {'1,2': 0, '1,3': 1},
     highlightedRow: 0,
   ),
   // Step 3: Practice — rows 0-1 given; targets (2,2)=0 and (3,1)=0
@@ -125,8 +125,11 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
       _checkDone();
     } else {
       setState(() => _showError = true);
+      final correctVal = board.targets[key];
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (!mounted) return;
+        // Don't reset if the user already corrected this cell
+        if (_answers[key] == correctVal) return;
         setState(() {
           _answers[key] = null;
           _showError = false;
@@ -140,7 +143,16 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
     final allCorrect = board.targets.keys.every(
       (k) => _answers[k] == board.targets[k],
     );
-    if (allCorrect) setState(() => _stepDone = true);
+    if (!allCorrect) return;
+    setState(() {
+      _stepDone = true;
+      _showError = false;
+    });
+    final stepAtStart = _step;
+    Future.delayed(const Duration(milliseconds: 1400), () {
+      if (!mounted) return;
+      if (_step == stepAtStart) _advance();
+    });
   }
 
   void _advance() {
@@ -168,7 +180,6 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final isLastStep = _step == _totalSteps - 1;
 
     return Scaffold(
       appBar: AppBar(
@@ -224,68 +235,49 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
               ),
             ),
 
-            // Error banner
+            // Feedback banner
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
-              child: _showError
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.md,
-                        vertical: 6,
-                      ),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.red.shade50,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.red.shade200),
-                        ),
-                        child: Text(
-                          l10n.tutorialTryAgain,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: Colors.red.shade700,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+              child: _stepDone
+                  ? _feedbackBanner(
+                      color: Colors.green,
+                      text: _step == _totalSteps - 1
+                          ? l10n.tutorialReady
+                          : l10n.tutorialCorrectMove,
                     )
-                  : const SizedBox.shrink(),
+                  : _showError
+                      ? _feedbackBanner(
+                          color: Colors.red,
+                          text: l10n.tutorialTryAgain,
+                        )
+                      : const SizedBox.shrink(),
             ),
 
-            // Continue button
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.md, 6, Spacing.md, Spacing.md,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  onPressed: _stepDone ? _advance : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ColorTokens.primary,
-                    foregroundColor: ColorTokens.onPrimary,
-                    disabledBackgroundColor:
-                        ColorTokens.primary.withValues(alpha: 0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Spacing.radiusMd),
-                    ),
-                  ),
-                  child: Text(
-                    isLastStep ? l10n.tutorialFinish : l10n.tutorialNext,
-                    style: AppTextStyles.titleSmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const SizedBox(height: Spacing.md),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _feedbackBanner({required MaterialColor color, required String text}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 6),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+        decoration: BoxDecoration(
+          color: color.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.shade200),
+        ),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.bodySmall.copyWith(
+            color: color.shade700,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

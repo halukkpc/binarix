@@ -31,7 +31,7 @@ class SettingsPage extends StatelessWidget {
                     title: 'Renk Körlüğü Modu',
                     subtitle: 'Hücreleri sembollerle belirginleştir',
                     value: state.colorBlindMode,
-                    onChanged: (val) => context.read<SettingsCubit>().updateColorBlindMode(val),
+                    onChanged: (val) => context.read<SettingsCubit>().toggleColorBlindMode(),
                   ),
                   const Divider(indent: 50, endIndent: 16, height: 1),
                   _SettingsDropdownTile<GameSymbolTheme>(
@@ -45,7 +45,7 @@ class SettingsPage extends StatelessWidget {
                       );
                     }).toList(),
                     onChanged: (val) {
-                      if (val != null) context.read<SettingsCubit>().updateSymbolTheme(val);
+                      if (val != null) context.read<SettingsCubit>().setSymbolTheme(val);
                     },
                   ),
                 ],

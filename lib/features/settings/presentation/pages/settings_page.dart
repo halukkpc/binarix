@@ -111,13 +111,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 const _SectionHeader('TERCİHLER & YARDIM'),
                 _SettingsCard(children: [
                   _NavRow(
-                    icon: Icons.help_outline_rounded,
-                    label: l10n.tutorialSelectTitle,
-                    onTap: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.tutorial),
-                  ),
-                  const _RowDivider(),
-                  _NavRow(
                     icon: Icons.language_rounded,
                     label: l10n.language,
                     trailing: state.locale.languageCode == 'tr'
@@ -133,6 +126,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     label: 'Sembol Teması',
                     trailing: _symbolName(state.activeSymbolTheme),
                     onTap: () => _showSymbolPicker(context, state, cubit),
+                  ),
+                  const _RowDivider(),
+                  _NavRow(
+                    icon: Icons.help_outline_rounded,
+                    label: l10n.tutorialSelectTitle,
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.tutorial),
                   ),
                 ]),
 

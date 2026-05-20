@@ -197,6 +197,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
           );
+        }
       },
       buildWhen: (previous, current) {
         // Sadece anlamlı durum değişikliklerinde yeniden çiz

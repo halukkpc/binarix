@@ -1351,32 +1351,185 @@ abstract class AppLocalizations {
   /// **'Invalid ID. Example: BX-6-H-C-2CRPQ7KS'**
   String get puzzleIdInvalid;
 
+  /// No description provided for @tutorialSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
   String get tutorialSkip;
+
+  /// No description provided for @tutorialNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get tutorialNext;
+
+  /// No description provided for @tutorialFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Now!'**
   String get tutorialFinish;
+
+  /// No description provided for @tutorialSelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to Play?'**
   String get tutorialSelectTitle;
+
+  /// No description provided for @tutorialSelectClassicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Mode'**
   String get tutorialSelectClassicLabel;
+
+  /// No description provided for @tutorialSelectClassicDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the 3 core Takuzu rules on a 4×4 board'**
   String get tutorialSelectClassicDesc;
+
+  /// No description provided for @tutorialSelectPlusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary+ Mode'**
   String get tutorialSelectPlusLabel;
+
+  /// No description provided for @tutorialSelectPlusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the = and × constraints'**
   String get tutorialSelectPlusDesc;
+
+  /// No description provided for @tutorialClassicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Tutorial'**
   String get tutorialClassicTitle;
+
+  /// No description provided for @tutorialPlusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary+ Tutorial'**
   String get tutorialPlusTitle;
+
+  /// No description provided for @tutorial_c_1_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No Three in a Row'**
   String get tutorial_c_1_title;
+
+  /// No description provided for @tutorial_c_1_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'You can never have 3 or more identical symbols adjacent in the same row or column. Tap the highlighted cell to place the correct value.'**
   String get tutorial_c_1_desc;
+
+  /// No description provided for @tutorial_c_2_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep It Balanced'**
   String get tutorial_c_2_title;
+
+  /// No description provided for @tutorial_c_2_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row and column must contain exactly equal numbers of 0s and 1s. Which value completes the balance?'**
   String get tutorial_c_2_desc;
+
+  /// No description provided for @tutorial_c_3_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Row Is Unique'**
   String get tutorial_c_3_title;
+
+  /// No description provided for @tutorial_c_3_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'No two rows or two columns can be identical. The amber row is your reference — make Row 2 different from it!'**
   String get tutorial_c_3_desc;
+
+  /// No description provided for @tutorial_c_4_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Round'**
   String get tutorial_c_4_title;
+
+  /// No description provided for @tutorial_c_4_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply all three rules and fill in the two highlighted cells. You\'ve got this!'**
   String get tutorial_c_4_desc;
+
+  /// No description provided for @tutorial_p_1_title.
+  ///
+  /// In en, this message translates to:
+  /// **'The = Sign'**
   String get tutorial_p_1_title;
+
+  /// No description provided for @tutorial_p_1_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A = between two adjacent cells means they must have the SAME value. Look at the given cell and match it!'**
   String get tutorial_p_1_desc;
+
+  /// No description provided for @tutorial_p_2_title.
+  ///
+  /// In en, this message translates to:
+  /// **'The × Sign'**
   String get tutorial_p_2_title;
+
+  /// No description provided for @tutorial_p_2_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A × between two adjacent cells means they must have DIFFERENT values. Look at the given cell and pick the opposite!'**
   String get tutorial_p_2_desc;
+
+  /// No description provided for @tutorial_p_3_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined Constraints'**
   String get tutorial_p_3_title;
+
+  /// No description provided for @tutorial_p_3_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'One cell can be connected to multiple constraints at once. Apply each = and × sign one step at a time.'**
   String get tutorial_p_3_desc;
+
+  /// No description provided for @tutorialTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite — try again!'**
   String get tutorialTryAgain;
+
+  /// No description provided for @tutorialCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! Moving on...'**
   String get tutorialCorrect;
+
+  /// No description provided for @tutorialCorrectMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct Move!'**
+  String get tutorialCorrectMove;
+
+  /// No description provided for @tutorialReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Now You\'re Ready!'**
+  String get tutorialReady;
+
+  /// No description provided for @tutorial_p_4_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Round'**
+  String get tutorial_p_4_title;
+
+  /// No description provided for @tutorial_p_4_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use = and × constraints along with Takuzu rules to fill the empty cells!'**
+  String get tutorial_p_4_desc;
 }
 
 class _AppLocalizationsDelegate

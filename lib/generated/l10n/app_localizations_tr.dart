@@ -673,7 +673,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tutorialSelectClassicLabel => 'Classic Modu';
 
   @override
-  String get tutorialSelectClassicDesc => '4×4 tahtada 3 temel Takuzu kuralını öğren';
+  String get tutorialSelectClassicDesc =>
+      '4×4 tahtada 3 temel Takuzu kuralını öğren';
 
   @override
   String get tutorialSelectPlusLabel => 'Binary+ Modu';
@@ -741,4 +742,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tutorialCorrect => 'Doğru! Devam ediyoruz...';
+
+  @override
+  String get tutorialCorrectMove => 'Doğru Hamle!';
+
+  @override
+  String get tutorialReady => 'Artık Hazırsın!';
+
+  @override
+  String get tutorial_p_4_title => 'Uygulama Turu';
+
+  @override
+  String get tutorial_p_4_desc =>
+      '= ve × kısıtlarını ve Takuzu kurallarını kullanarak boş hücreleri doldur!';
 }
