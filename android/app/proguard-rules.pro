@@ -4,8 +4,6 @@
 -keep class io.flutter.view.** { *; }
 -keep class io.flutter.embedding.** { *; }
 -keep class io.flutter.plugins.** { *; }
--keep class com.example.binarix.** { *; }
-
 -keep class com.logiko.binarix.** { *; }
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
