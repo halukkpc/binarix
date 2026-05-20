@@ -1350,6 +1350,33 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid ID. Example: BX-6-H-C-2CRPQ7KS'**
   String get puzzleIdInvalid;
+
+  String get tutorialSkip;
+  String get tutorialNext;
+  String get tutorialFinish;
+  String get tutorialSelectTitle;
+  String get tutorialSelectClassicLabel;
+  String get tutorialSelectClassicDesc;
+  String get tutorialSelectPlusLabel;
+  String get tutorialSelectPlusDesc;
+  String get tutorialClassicTitle;
+  String get tutorialPlusTitle;
+  String get tutorial_c_1_title;
+  String get tutorial_c_1_desc;
+  String get tutorial_c_2_title;
+  String get tutorial_c_2_desc;
+  String get tutorial_c_3_title;
+  String get tutorial_c_3_desc;
+  String get tutorial_c_4_title;
+  String get tutorial_c_4_desc;
+  String get tutorial_p_1_title;
+  String get tutorial_p_1_desc;
+  String get tutorial_p_2_title;
+  String get tutorial_p_2_desc;
+  String get tutorial_p_3_title;
+  String get tutorial_p_3_desc;
+  String get tutorialTryAgain;
+  String get tutorialCorrect;
 }
 
 class _AppLocalizationsDelegate

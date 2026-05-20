@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
+import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -109,6 +110,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 // ── Tercihler & Yardım ────────────────────────────────────
                 const _SectionHeader('TERCİHLER & YARDIM'),
                 _SettingsCard(children: [
+                  _NavRow(
+                    icon: Icons.help_outline_rounded,
+                    label: l10n.tutorialSelectTitle,
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.tutorial),
+                  ),
+                  const _RowDivider(),
                   _NavRow(
                     icon: Icons.language_rounded,
                     label: l10n.language,

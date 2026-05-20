@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:binarix/app/routes.dart';
+import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/features/tutorial/tutorial_manager.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -17,9 +20,17 @@ class _SplashPageState extends State<SplashPage> {
     Future.delayed(const Duration(seconds: 2), _navigateToMenu);
   }
 
-  void _navigateToMenu() {
+  Future<void> _navigateToMenu() async {
     if (!mounted) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.menu);
+    final mgr = TutorialManager(di.sl<SharedPreferences>());
+    if (!mgr.isFirstLaunchShown) {
+      Navigator.of(context).pushReplacementNamed(
+        AppRoutes.tutorialClassic,
+        arguments: {'fromFirstLaunch': true},
+      );
+    } else {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.menu);
+    }
   }
 
   @override

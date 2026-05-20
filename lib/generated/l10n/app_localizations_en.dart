@@ -668,4 +668,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get puzzleIdInvalid => 'Invalid ID. Example: BX-6-H-C-2CRPQ7KS';
+
+  @override
+  String get tutorialSkip => 'Skip';
+
+  @override
+  String get tutorialNext => 'Continue';
+
+  @override
+  String get tutorialFinish => 'Play Now!';
+
+  @override
+  String get tutorialSelectTitle => 'How to Play?';
+
+  @override
+  String get tutorialSelectClassicLabel => 'Classic Mode';
+
+  @override
+  String get tutorialSelectClassicDesc => 'Learn the 3 core Takuzu rules on a 4×4 board';
+
+  @override
+  String get tutorialSelectPlusLabel => 'Binary+ Mode';
+
+  @override
+  String get tutorialSelectPlusDesc => 'Learn the = and × constraints';
+
+  @override
+  String get tutorialClassicTitle => 'Classic Tutorial';
+
+  @override
+  String get tutorialPlusTitle => 'Binary+ Tutorial';
+
+  @override
+  String get tutorial_c_1_title => 'No Three in a Row';
+
+  @override
+  String get tutorial_c_1_desc =>
+      'You can never have 3 or more identical symbols adjacent in the same row or column. Tap the highlighted cell to place the correct value.';
+
+  @override
+  String get tutorial_c_2_title => 'Keep It Balanced';
+
+  @override
+  String get tutorial_c_2_desc =>
+      'Every row and column must contain exactly equal numbers of 0s and 1s. Which value completes the balance?';
+
+  @override
+  String get tutorial_c_3_title => 'Every Row Is Unique';
+
+  @override
+  String get tutorial_c_3_desc =>
+      'No two rows or two columns can be identical. The amber row is your reference — make Row 2 different from it!';
+
+  @override
+  String get tutorial_c_4_title => 'Practice Round';
+
+  @override
+  String get tutorial_c_4_desc =>
+      "Apply all three rules and fill in the two highlighted cells. You've got this!";
+
+  @override
+  String get tutorial_p_1_title => 'The = Sign';
+
+  @override
+  String get tutorial_p_1_desc =>
+      'A = between two adjacent cells means they must have the SAME value. Look at the given cell and match it!';
+
+  @override
+  String get tutorial_p_2_title => 'The × Sign';
+
+  @override
+  String get tutorial_p_2_desc =>
+      'A × between two adjacent cells means they must have DIFFERENT values. Look at the given cell and pick the opposite!';
+
+  @override
+  String get tutorial_p_3_title => 'Combined Constraints';
+
+  @override
+  String get tutorial_p_3_desc =>
+      'One cell can be connected to multiple constraints at once. Apply each = and × sign one step at a time.';
+
+  @override
+  String get tutorialTryAgain => 'Not quite — try again!';
+
+  @override
+  String get tutorialCorrect => 'Correct! Moving on...';
 }

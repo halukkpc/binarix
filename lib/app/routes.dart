@@ -10,17 +10,24 @@ import 'package:binarix/features/settings/presentation/pages/settings_page.dart'
 import 'package:binarix/features/splash/presentation/pages/splash_page.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
 import 'package:binarix/features/statistics/presentation/pages/statistics_page.dart';
+import 'package:binarix/features/tutorial/tutorial_classic_page.dart';
+import 'package:binarix/features/tutorial/tutorial_page.dart';
+import 'package:binarix/features/tutorial/tutorial_plus_page.dart';
+
 /// Uygulama rota tanımları.
 ///
 /// Named route sistemi — Navigator 1.0.
 /// Daha karmaşık deep-link ihtiyacı doğarsa go_router'a geçilebilir.
 abstract final class AppRoutes {
-  static const String splash       = '/';
-  static const String menu         = '/menu';
-  static const String game         = '/game';
-  static const String settings     = '/settings';
-  static const String statistics   = '/statistics';
-  static const String achievements = '/achievements';
+  static const String splash          = '/';
+  static const String menu            = '/menu';
+  static const String game            = '/game';
+  static const String settings        = '/settings';
+  static const String statistics      = '/statistics';
+  static const String achievements    = '/achievements';
+  static const String tutorial        = '/tutorial';
+  static const String tutorialClassic = '/tutorial-classic';
+  static const String tutorialPlus    = '/tutorial-plus';
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (_) => const SplashPage(),
@@ -49,5 +56,14 @@ abstract final class AppRoutes {
               child:  const StatisticsPage(),
             ),
         achievements: (_) => const AchievementsPage(),
+        tutorial:    (_) => const TutorialPage(),
+        tutorialClassic: (ctx) {
+          final args = ModalRoute.of(ctx)?.settings.arguments
+              as Map<String, dynamic>? ?? {};
+          return TutorialClassicPage(
+            fromFirstLaunch: args['fromFirstLaunch'] as bool? ?? false,
+          );
+        },
+        tutorialPlus: (_) => const TutorialPlusPage(),
       };
 }

@@ -656,4 +656,89 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get puzzleIdInvalid => 'Geçersiz ID. Örnek: BX-6-H-C-2CRPQ7KS';
+
+  @override
+  String get tutorialSkip => 'Atla';
+
+  @override
+  String get tutorialNext => 'Devam';
+
+  @override
+  String get tutorialFinish => 'Oynamaya Başla!';
+
+  @override
+  String get tutorialSelectTitle => 'Nasıl Oynanır?';
+
+  @override
+  String get tutorialSelectClassicLabel => 'Classic Modu';
+
+  @override
+  String get tutorialSelectClassicDesc => '4×4 tahtada 3 temel Takuzu kuralını öğren';
+
+  @override
+  String get tutorialSelectPlusLabel => 'Binary+ Modu';
+
+  @override
+  String get tutorialSelectPlusDesc => '= ve × kısıtlarını keşfet';
+
+  @override
+  String get tutorialClassicTitle => 'Classic Öğreticisi';
+
+  @override
+  String get tutorialPlusTitle => 'Binary+ Öğreticisi';
+
+  @override
+  String get tutorial_c_1_title => 'Üçlü Yasak';
+
+  @override
+  String get tutorial_c_1_desc =>
+      'Bir satır veya sütunda yan yana 3 veya daha fazla aynı sembol olamaz. Vurgulanan hücreye doğru değeri yerleştir.';
+
+  @override
+  String get tutorial_c_2_title => 'Denge Şart';
+
+  @override
+  String get tutorial_c_2_desc =>
+      'Her satır ve sütun eşit sayıda 0 ve 1 içermelidir. Dengeyi sağlayan değer hangisi?';
+
+  @override
+  String get tutorial_c_3_title => 'Her Satır Benzersiz';
+
+  @override
+  String get tutorial_c_3_desc =>
+      'İki satır ya da iki sütun birbirinin aynısı olamaz. Turuncu referans satırına bak — 2. satırı farklı yap!';
+
+  @override
+  String get tutorial_c_4_title => 'Uygulama Turu';
+
+  @override
+  String get tutorial_c_4_desc =>
+      'Tüm üç kuralı uygulayarak vurgulanmış iki hücreyi doldur. Başarılar!';
+
+  @override
+  String get tutorial_p_1_title => '= İşareti';
+
+  @override
+  String get tutorial_p_1_desc =>
+      'İki bitişik hücre arasındaki = işareti, ikisinin AYNI değere sahip olması gerektiğini gösterir. Soldaki hücreye bak ve eşleştir!';
+
+  @override
+  String get tutorial_p_2_title => '× İşareti';
+
+  @override
+  String get tutorial_p_2_desc =>
+      'İki bitişik hücre arasındaki × işareti, ikisinin FARKLI değerlere sahip olması gerektiğini gösterir. Soldaki hücreye bak ve tersini seç!';
+
+  @override
+  String get tutorial_p_3_title => 'Kombine Kısıtlar';
+
+  @override
+  String get tutorial_p_3_desc =>
+      'Bir hücre aynı anda birden fazla kısıta bağlı olabilir. Her = ve × işaretini sırayla uygula.';
+
+  @override
+  String get tutorialTryAgain => 'Yanlış — tekrar dene!';
+
+  @override
+  String get tutorialCorrect => 'Doğru! Devam ediyoruz...';
 }
