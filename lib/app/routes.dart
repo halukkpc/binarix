@@ -10,8 +10,6 @@ import 'package:binarix/features/settings/presentation/pages/settings_page.dart'
 import 'package:binarix/features/splash/presentation/pages/splash_page.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
 import 'package:binarix/features/statistics/presentation/pages/statistics_page.dart';
-import 'package:binarix/features/tutorial/tutorial_page.dart';
-
 /// Uygulama rota tanımları.
 ///
 /// Named route sistemi — Navigator 1.0.
@@ -23,7 +21,6 @@ abstract final class AppRoutes {
   static const String settings     = '/settings';
   static const String statistics   = '/statistics';
   static const String achievements = '/achievements';
-  static const String tutorial     = '/tutorial';
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (_) => const SplashPage(),
@@ -52,6 +49,5 @@ abstract final class AppRoutes {
               child:  const StatisticsPage(),
             ),
         achievements: (_) => const AchievementsPage(),
-        tutorial:     (_) => const TutorialPage(),
       };
 }

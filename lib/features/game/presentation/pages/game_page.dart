@@ -18,9 +18,6 @@ import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
-import 'package:binarix/features/tutorial/tutorial_manager.dart';
-import 'package:binarix/features/tutorial/tutorial_overlay.dart';
-import 'package:binarix/features/tutorial/tutorial_plus_overlay.dart';
 import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
@@ -149,15 +146,6 @@ class _GameView extends StatefulWidget {
 }
 
 class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
-  /// gridKey: BoardWidget içindeki SizedBox'a atanır — doğru grid boyutu/konumu.
-  final GlobalKey       _gridKey  = GlobalKey();
-  /// rowKeys[0/1]: satır Row widget'larına atanır — keyTarget için.
-  final List<GlobalKey> _rowKeys  = [GlobalKey(), GlobalKey()];
-  bool                  _tutorialShown      = false;
-  /// Klasik mod etkileşimli tutorial overlay'ini göster/gizle.
-  bool                  _showTutorial       = false;
-  /// Binary+ modu etkileşimli tutorial overlay'ini göster/gizle.
-  bool                  _showPlusTutorial   = false;
 
   @override
   void initState() {
@@ -189,7 +177,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         if (previous is GameInProgress && current is GameInProgress) {
           return previous.session.hintStage != current.session.hintStage;
         }
-        if (current is GameInProgress && !_tutorialShown) return true;
         return false;
       },
       listener: (context, state) {
@@ -210,10 +197,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
           );
-        } else if (state is GameInProgress && !_tutorialShown) {
-          _tutorialShown = true;
-          _maybeLaunchTutorial(context, state);
-        }
       },
       buildWhen: (previous, current) {
         // Sadece anlamlı durum değişikliklerinde yeniden çiz
@@ -297,14 +280,12 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                       prev.activeSymbolTheme != curr.activeSymbolTheme,
                   builder: (context, settings) => BoardWidget(
                     board:          board,
-                    interactive:    state is GameInProgress && !_showTutorial && !_showPlusTutorial,
+                    interactive:    state is GameInProgress,
                     activeHint:     state is GameInProgress ? state.session.activeHint : null,
                     hintStage:      state is GameInProgress ? state.session.hintStage  : 0,
                     constraints:    session.constraints,
                     colorBlindMode: settings.colorBlindMode,
                     symbolTheme:    settings.activeSymbolTheme,
-                    gridKey:        _gridKey,
-                    rowKeys:        _rowKeys,
                   ),
                 ),
               ),
@@ -343,81 +324,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       ),
     );
 
-    final prefs = di.sl<SharedPreferences>();
-
-    if (_showTutorial) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          gameContent,
-          TutorialOverlay(
-            l10n: AppLocalizations.of(context)!,
-            onFinish: () async {
-              setState(() => _showTutorial = false);
-              await TutorialManager.markCompleted(prefs);
-              if (!mounted) return;
-              // ignore: use_build_context_synchronously
-              context.read<AchievementCubit>().unlockByTitleKey('achievement_1_title');
-            },
-            onSkip: () {
-              setState(() => _showTutorial = false);
-              TutorialManager.markCompleted(prefs);
-            },
-          ),
-        ],
-      );
-    }
-
-    if (_showPlusTutorial) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          gameContent,
-          TutorialPlusOverlay(
-            l10n: AppLocalizations.of(context)!,
-            onFinish: () async {
-              setState(() => _showPlusTutorial = false);
-              await TutorialManager.markPlusCompleted(prefs);
-              if (!mounted) return;
-              // ignore: use_build_context_synchronously
-              context.read<AchievementCubit>().unlockByTitleKey('achievement_41_title');
-            },
-            onSkip: () {
-              setState(() => _showPlusTutorial = false);
-              TutorialManager.markPlusCompleted(prefs);
-            },
-          ),
-        ],
-      );
-    }
-
     return gameContent;
-  }
-
-  Future<void> _maybeLaunchTutorial(
-      BuildContext context, GameInProgress state) async {
-    final prefs  = di.sl<SharedPreferences>();
-    final isPlus = state.session.gameMode == GameMode.plus;
-
-    if (isPlus) {
-      if (TutorialManager.isPlusCompleted(prefs)) return;
-    } else {
-      if (TutorialManager.isCompleted(prefs)) return;
-    }
-
-    if (isPlus) {
-      // Binary+ tutorialı etkileşimli overlay olarak göster
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        setState(() => _showPlusTutorial = true);
-      });
-    } else {
-      // Klasik tutorialı etkileşimli overlay olarak göster
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        setState(() => _showTutorial = true);
-      });
-    }
   }
 
   Future<void> _showInfoDialog(BuildContext context, GameSession session) async {

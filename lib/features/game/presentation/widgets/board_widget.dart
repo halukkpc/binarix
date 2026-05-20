@@ -32,12 +32,6 @@ class BoardWidget extends StatefulWidget {
   final bool             colorBlindMode;
   final GameSymbolTheme  symbolTheme;
 
-  /// Tutorial için: gerçek grid SizedBox'ına atanan anahtar.
-  final GlobalKey?       gridKey;
-
-  /// Tutorial için: Row widget'larına atanan anahtarlar (index = satır numarası).
-  final List<GlobalKey>? rowKeys;
-
   const BoardWidget({
     super.key,
     required this.board,
@@ -47,8 +41,6 @@ class BoardWidget extends StatefulWidget {
     this.constraints,
     this.colorBlindMode = false,
     this.symbolTheme    = GameSymbolTheme.zeroOne,
-    this.gridKey,
-    this.rowKeys,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -382,7 +374,6 @@ class _BoardWidgetState extends State<BoardWidget>
 
         return Center(
           child: SizedBox(
-            key:    widget.gridKey,
             width:  gridSide,
             height: gridSide,
             child: RepaintBoundary(
@@ -430,9 +421,6 @@ class _BoardWidgetState extends State<BoardWidget>
   ) {
     final isFlashing = _flashingRows.contains(r);
     final rowWidget = Row(
-      key: (widget.rowKeys != null && r < widget.rowKeys!.length)
-          ? widget.rowKeys![r]
-          : null,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (int c = 0; c < n; c++) ...[

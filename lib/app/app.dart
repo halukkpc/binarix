@@ -11,7 +11,6 @@ import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 import 'package:binarix/core/theme/app_theme.dart'; // Yeni dosyamızı referans alıyor
 import 'package:binarix/app/routes.dart';
-import 'package:binarix/engine/interactive_tutorial_page.dart';
 
 class BinarixApp extends StatelessWidget {
   const BinarixApp({super.key});
@@ -55,10 +54,7 @@ class BinarixApp extends StatelessWidget {
               Locale('en'),
             ],
             initialRoute: AppRoutes.splash,
-            routes: {
-              ...AppRoutes.routes,
-              '/deneme-tutorial': (context) => const InteractiveTutorialPage(),
-            },
+            routes: AppRoutes.routes,
           );
         },
       ),
