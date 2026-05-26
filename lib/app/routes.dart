@@ -47,7 +47,6 @@ abstract final class AppRoutes {
             difficulty: args['difficulty'] as String,
             seed:       args['seed']       as int?,
             gameMode:   GameMode.values.byName(gameModeStr),
-            isDaily:    args['isDaily']    as bool? ?? false,
           );
         },
         settings:     (_) => const SettingsPage(),

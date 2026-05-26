@@ -31,6 +31,7 @@ class BoardWidget extends StatefulWidget {
   final PlusConstraints? constraints;
   final bool             colorBlindMode;
   final GameSymbolTheme  symbolTheme;
+  final bool             showErrors;
 
   const BoardWidget({
     super.key,
@@ -41,6 +42,7 @@ class BoardWidget extends StatefulWidget {
     this.constraints,
     this.colorBlindMode = false,
     this.symbolTheme    = GameSymbolTheme.zeroOne,
+    this.showErrors     = true,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -142,7 +144,7 @@ class _BoardWidgetState extends State<BoardWidget>
     if (changedRow == null) return;
 
     // ── İhlal Durumu ──────────────────────────────────────
-    if (isNewViolation) {
+    if (isNewViolation && widget.showErrors) {
       HapticFeedback.heavyImpact();
 
       setState(() {
@@ -242,10 +244,11 @@ class _BoardWidgetState extends State<BoardWidget>
   bool _isLineValid(Board board, int index, bool isRow) {
     final n = board.size;
     final List<int?> values = [];
-    
+
     for (int i = 0; i < n; i++) {
       final cell = isRow ? board.cellAt(index, i) : board.cellAt(i, index);
-      if (cell.isEmpty || cell.hasViolation) return false;
+      if (cell.isEmpty) return false;
+      if (widget.showErrors && cell.hasViolation) return false;
       values.add(cell.value);
     }
 

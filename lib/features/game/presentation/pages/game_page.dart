@@ -3,10 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
-import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -37,8 +35,6 @@ class GamePage extends StatelessWidget {
   final GameMode gameMode;
   /// true → kaydedilmiş oturumu yükle; diğer alanlar kullanılmaz.
   final bool     resume;
-  /// true → günlük bulmaca; tamamlanınca SharedPreferences'a işaretlenir.
-  final bool     isDaily;
 
   const GamePage({
     super.key,
@@ -47,7 +43,6 @@ class GamePage extends StatelessWidget {
     this.seed,
     this.gameMode = GameMode.classic,
     this.resume   = false,
-    this.isDaily  = false,
   });
 
   @override
@@ -67,7 +62,7 @@ class GamePage extends StatelessWidget {
         }
         return bloc;
       },
-      child: _GameView(isDaily: isDaily),
+      child: const _GameView(),
     );
   }
 }
@@ -138,8 +133,7 @@ class _GameActionButton extends StatelessWidget {
 }
 
 class _GameView extends StatefulWidget {
-  final bool isDaily;
-  const _GameView({this.isDaily = false});
+  const _GameView();
 
   @override
   State<_GameView> createState() => _GameViewState();
@@ -261,25 +255,26 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     final board = session.board;
     final l10n  = AppLocalizations.of(context)!;
 
-    final gameContent = SafeArea(
-      child: Column(
-        children: [
-          // 1. SAYAÇ (Timer): En üstte ve tam ortalanmış
-          const SizedBox(height: Spacing.md),
-          Center(
-            child: TimerWidget(elapsed: session.elapsed),
-          ),
-          
-          // 2. OYUN TAHTASI: Ortada, esnek alan kaplar (overflow'u önler)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.md),
-              child: Center(
-                child: BlocBuilder<SettingsCubit, SettingsState>(
-                  buildWhen: (prev, curr) =>
-                      prev.colorBlindMode    != curr.colorBlindMode ||
-                      prev.activeSymbolTheme != curr.activeSymbolTheme,
-                  builder: (context, settings) => BoardWidget(
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      buildWhen: (prev, curr) =>
+          prev.colorBlindMode    != curr.colorBlindMode ||
+          prev.activeSymbolTheme != curr.activeSymbolTheme ||
+          prev.showErrors        != curr.showErrors ||
+          prev.showTimer         != curr.showTimer,
+      builder: (context, settings) => SafeArea(
+        child: Column(
+          children: [
+            // 1. SAYAÇ (Timer): En üstte ve tam ortalanmış
+            const SizedBox(height: Spacing.md),
+            if (settings.showTimer)
+              Center(child: TimerWidget(elapsed: session.elapsed)),
+
+            // 2. OYUN TAHTASI: Ortada, esnek alan kaplar (overflow'u önler)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.md),
+                child: Center(
+                  child: BoardWidget(
                     board:          board,
                     interactive:    state is GameInProgress,
                     activeHint:     state is GameInProgress ? state.session.activeHint : null,
@@ -287,45 +282,44 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     constraints:    session.constraints,
                     colorBlindMode: settings.colorBlindMode,
                     symbolTheme:    settings.activeSymbolTheme,
+                    showErrors:     settings.showErrors,
                   ),
                 ),
               ),
             ),
-          ),
 
-          // 3. BUTONLAR: Alt kısımda yatay sıra
-          if (state is GameInProgress)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.lg),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _GameActionButton(
-                    icon: Icons.lightbulb_outline,
-                    label: l10n.hint,
-                    onTap: () => context.read<GameBloc>().add(const HintRequested()),
-                    count: session.hintsUsed,
-                  ),
-                  _GameActionButton(
-                    icon: Icons.undo_rounded,
-                    label: l10n.undo,
-                    onTap: session.canUndo
-                        ? () => context.read<GameBloc>().add(const UndoRequested())
-                        : null,
-                  ),
-                  _GameActionButton(
-                    icon: Icons.refresh_rounded,
-                    label: l10n.reset,
-                    onTap: () => _confirmReset(context),
-                  ),
-                ],
+            // 3. BUTONLAR: Alt kısımda yatay sıra
+            if (state is GameInProgress)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.lg),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _GameActionButton(
+                      icon: Icons.lightbulb_outline,
+                      label: l10n.hint,
+                      onTap: () => context.read<GameBloc>().add(const HintRequested()),
+                      count: session.hintsUsed,
+                    ),
+                    _GameActionButton(
+                      icon: Icons.undo_rounded,
+                      label: l10n.undo,
+                      onTap: session.canUndo
+                          ? () => context.read<GameBloc>().add(const UndoRequested())
+                          : null,
+                    ),
+                    _GameActionButton(
+                      icon: Icons.refresh_rounded,
+                      label: l10n.reset,
+                      onTap: () => _confirmReset(context),
+                    ),
+                  ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
-
-    return gameContent;
   }
 
   Future<void> _showInfoDialog(BuildContext context, GameSession session) async {
@@ -445,7 +439,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       context: context,
       builder: (_) => AlertDialog(
         title:   Text(l10n.reset),
-        content: Text(l10n.reset), 
+        content: Text(l10n.resetConfirmMessage),
         actions: [
           AppButton(
             label:    l10n.backToMenu,
@@ -472,12 +466,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     final cubit = context.read<AchievementCubit>();
     // Bulmaca tamamlandı — kaydedilmiş oturumu temizle
     await di.sl<GameRepository>().clearSavedSession();
-    // Günlük bulmacaysa tamamlanma kaydı
-    if (widget.isDaily) {
-      final now    = DateTime.now();
-      final key    = 'daily_completed_${now.year}-${now.month}-${now.day}';
-      await di.sl<SharedPreferences>().setBool(key, true);
-    }
     final s = state.session;
     final unlocked = await cubit.checkAfterGame(
       gridSize:   s.gridSize,
@@ -623,133 +611,4 @@ class _InfoRowCopyable extends StatelessWidget {
   }
 }
 
-class _InfoSectionHeader extends StatelessWidget {
-  final String text;
-  final ColorScheme cs;
-  const _InfoSectionHeader({required this.text, required this.cs});
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize:            13,
-          fontWeight:          FontWeight.w700,
-          color:               cs.onSurface.withValues(alpha: 0.55),
-          letterSpacing:       0.8,
-          leadingDistribution: TextLeadingDistribution.even,
-          height:              1.2,
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoLine extends StatelessWidget {
-  final String      text;
-  final ColorScheme cs;
-  final bool        isWarning;
-  final bool        isAccent;
-
-  const _InfoLine({
-    required this.text,
-    required this.cs,
-    this.isWarning = false,
-    this.isAccent  = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isWarning
-        ? AppColors.ruleViolation
-        : isAccent
-            ? cs.primary
-            : cs.onSurface.withValues(alpha: 0.75);
-
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            isWarning
-                ? Icons.warning_amber_rounded
-                : isAccent
-                    ? Icons.emoji_events_outlined
-                    : Icons.arrow_right_rounded,
-            size:  16,
-            color: color.withValues(alpha: 0.8),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize:            13,
-              color:               color,
-              fontWeight:          (isWarning || isAccent)
-                  ? FontWeight.w600
-                  : FontWeight.w400,
-              leadingDistribution: TextLeadingDistribution.even,
-              height:              1.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRule extends StatelessWidget {
-  final String number;
-  final String text;
-  const _InfoRule({required this.number, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 20,
-          height: 20,
-          margin: const EdgeInsets.only(right: 8, top: 1),
-          decoration: BoxDecoration(
-            color: cs.primaryContainer,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            number,
-            style: const TextStyle(
-              fontSize:            11,
-              fontWeight:          FontWeight.w700,
-              leadingDistribution: TextLeadingDistribution.even,
-              height:              1.2,
-            ),
-          ),
-        ),
-        Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize:            13,
-                color:               cs.onSurface.withValues(alpha: 0.8),
-                leadingDistribution: TextLeadingDistribution.even,
-                height:              1.2,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
 

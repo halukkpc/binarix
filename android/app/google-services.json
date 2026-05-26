@@ -1,45 +1,53 @@
 {
   "project_info": {
-    "project_number": "171031874396",
-    "project_id": "binarix-2e9bd",
-    "storage_bucket": "binarix-2e9bd.firebasestorage.app"
+    "project_number": "632897669141",
+    "project_id": "binarix-6fdf4",
+    "storage_bucket": "binarix-6fdf4.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:171031874396:android:af56da6704d1a54ccd4f99",
+        "mobilesdk_app_id": "1:632897669141:android:8656a8dd0678fcb841e61c",
         "android_client_info": {
           "package_name": "com.logiko.binarix"
         }
       },
       "oauth_client": [
         {
-          "client_id": "171031874396-5q37hit51g2lp71284nl5rdfdrncblso.apps.googleusercontent.com",
+          "client_id": "632897669141-sbrivv65jpc1h1l5o9vv8ucdk5vv1hl5.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.logiko.binarix",
-            "certificate_hash": "225a7a9183e0c549c2f9ddb46e07c602105cbb03"
+            "certificate_hash": "37fdccd00cb2f7e5735c7c17b2403d02baa569bd"
           }
         },
         {
-          "client_id": "171031874396-ipiqjhi2pfgdm1r6scb78b3n6m1ku32t.apps.googleusercontent.com",
+          "client_id": "632897669141-ugbee9qbf7ah68rib902ruolmlq8rinq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.logiko.binarix",
+            "certificate_hash": "e7771ed6461b84d67be01627790124f491a6cbee"
+          }
+        },
+        {
+          "client_id": "632897669141-n1u2bkci7f0252vp89qei4smktb141h0.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBHNvWyB2_FzSdGwuBEaZGJZmnIp39sfu0"
+          "current_key": "AIzaSyAk6uTXUz9_DNXE9sKiAzRGKyb9aXGFX9c"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "171031874396-ipiqjhi2pfgdm1r6scb78b3n6m1ku32t.apps.googleusercontent.com",
+              "client_id": "632897669141-n1u2bkci7f0252vp89qei4smktb141h0.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "171031874396-rt23ckabl1pvmi31a9s52blret0dftet.apps.googleusercontent.com",
+              "client_id": "632897669141-kb8sd4okso8kpjp66i53ljn0nfj17v1c.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
                 "bundle_id": "com.example.binarix"

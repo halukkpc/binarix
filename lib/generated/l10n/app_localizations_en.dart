@@ -767,4 +767,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tutorial_p_4_desc =>
       'Use = and × constraints along with Takuzu rules to fill the empty cells!';
+
+  @override
+  String get showErrors => 'Show Errors';
+
+  @override
+  String get showTimer => 'Show Timer';
+
+  @override
+  String get resetConfirmMessage => 'Are you sure you want to reset the board?';
+
+  @override
+  String get settingsSectionGeneral => 'GENERAL & GAME';
+
+  @override
+  String get settingsSectionTheme => 'THEME';
+
+  @override
+  String get settingsSectionPreferences => 'PREFERENCES & HELP';
+
+  @override
+  String get settingsSectionAbout => 'ABOUT';
 }

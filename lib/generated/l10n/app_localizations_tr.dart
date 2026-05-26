@@ -755,4 +755,25 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get tutorial_p_4_desc =>
       '= ve × kısıtlarını ve Takuzu kurallarını kullanarak boş hücreleri doldur!';
+
+  @override
+  String get showErrors => 'Hataları Göster';
+
+  @override
+  String get showTimer => 'Zamanı Göster';
+
+  @override
+  String get resetConfirmMessage => 'Tahtayı sıfırlamak istediğine emin misin?';
+
+  @override
+  String get settingsSectionGeneral => 'GENEL & OYUN';
+
+  @override
+  String get settingsSectionTheme => 'TEMA';
+
+  @override
+  String get settingsSectionPreferences => 'TERCİHLER & YARDIM';
+
+  @override
+  String get settingsSectionAbout => 'HAKKINDA';
 }

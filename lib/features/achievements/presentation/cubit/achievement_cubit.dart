@@ -232,7 +232,12 @@ class AchievementCubit extends Cubit<AchievementState> {
       toUnlock.add(60);
     }
 
-    return _unlock(toUnlock);
+    final unlocked = await _unlock(toUnlock);
+    // Yeni başarım açılmasa bile streak banner'ın güncellenmesi için emit yap
+    if (unlocked.isEmpty) {
+      emit(state.copyWith(achievements: state.achievements));
+    }
+    return unlocked;
   }
 
   /// ARB başlık anahtarına göre başarım aç (ID kullanmadan).

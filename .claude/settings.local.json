@@ -11,7 +11,10 @@
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
       "Bash(xargs grep -l \"tutorial\" -i)",
-      "Bash(Remove-Item \"C:\\\\projects\\\\binarix\\\\app_theme.dart\")"
+      "Bash(Remove-Item \"C:\\\\projects\\\\binarix\\\\app_theme.dart\")",
+      "PowerShell(keytool -list -v -keystore \"$env:USERPROFILE\\\\.android\\\\debug.keystore\" -alias androiddebugkey -storepass android -keypass android 2>&1 | Select-String \"SHA1\")",
+      "PowerShell($javaCmd = Get-Command java -ErrorAction SilentlyContinue; if \\($javaCmd\\) { Split-Path $javaCmd.Source } else { $env:JAVA_HOME })",
+      "PowerShell(flutterfire --version 2>&1)"
     ]
   }
 }

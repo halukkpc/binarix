@@ -1530,6 +1530,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use = and × constraints along with Takuzu rules to fill the empty cells!'**
   String get tutorial_p_4_desc;
+
+  /// No description provided for @showErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Errors'**
+  String get showErrors;
+
+  /// No description provided for @showTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Timer'**
+  String get showTimer;
+
+  /// No description provided for @resetConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to reset the board?'**
+  String get resetConfirmMessage;
+
+  /// No description provided for @settingsSectionGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'GENERAL & GAME'**
+  String get settingsSectionGeneral;
+
+  /// No description provided for @settingsSectionTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'THEME'**
+  String get settingsSectionTheme;
+
+  /// No description provided for @settingsSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'PREFERENCES & HELP'**
+  String get settingsSectionPreferences;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT'**
+  String get settingsSectionAbout;
 }
 
 class _AppLocalizationsDelegate

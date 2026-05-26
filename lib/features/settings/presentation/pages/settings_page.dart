@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
@@ -70,7 +71,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // ── Genel & Oyun ──────────────────────────────────────────
-                const _SectionHeader('GENEL & OYUN'),
+                _SectionHeader(l10n.settingsSectionGeneral),
                 _SettingsCard(children: [
                   _SwitchRow(
                     icon: Icons.volume_up_rounded,
@@ -92,12 +93,26 @@ class _SettingsPageState extends State<SettingsPage> {
                     value: state.colorBlindMode,
                     onChanged: (_) => cubit.toggleColorBlindMode(),
                   ),
+                  const _RowDivider(),
+                  _SwitchRow(
+                    icon: Icons.error_outline_rounded,
+                    label: l10n.showErrors,
+                    value: state.showErrors,
+                    onChanged: (_) => cubit.toggleShowErrors(),
+                  ),
+                  const _RowDivider(),
+                  _SwitchRow(
+                    icon: Icons.timer_outlined,
+                    label: l10n.showTimer,
+                    value: state.showTimer,
+                    onChanged: (_) => cubit.toggleShowTimer(),
+                  ),
                 ]),
 
                 const SizedBox(height: Spacing.lg),
 
                 // ── Tema ─────────────────────────────────────────────────
-                const _SectionHeader('TEMA'),
+                _SectionHeader(l10n.settingsSectionTheme),
                 _SettingsCard(children: [
                   _ThemeSection(
                     themeMode: state.themeMode,
@@ -108,7 +123,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: Spacing.lg),
 
                 // ── Tercihler & Yardım ────────────────────────────────────
-                const _SectionHeader('TERCİHLER & YARDIM'),
+                _SectionHeader(l10n.settingsSectionPreferences),
                 _SettingsCard(children: [
                   _NavRow(
                     icon: Icons.language_rounded,
@@ -139,8 +154,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: Spacing.lg),
 
                 // ── Hakkında ──────────────────────────────────────────────
-                const _SectionHeader('HAKKINDA'),
+                _SectionHeader(l10n.settingsSectionAbout),
                 _SettingsCard(children: [
+                  _NavRow(
+                    icon: Icons.share_rounded,
+                    label: 'Arkadaşlarınla Paylaş',
+                    onTap: () => Share.share('Binarix\'i dene! $_kRateUrl'),
+                  ),
+                  const _RowDivider(),
                   _NavRow(
                     icon: Icons.star_outline_rounded,
                     label: 'Uygulamayı Değerlendir',
@@ -175,7 +196,7 @@ class _SettingsPageState extends State<SettingsPage> {
     GameSymbolTheme.zeroOne    => '1 ve 0',
     GameSymbolTheme.sunMoon    => 'Güneş & Ay',
     GameSymbolTheme.ox         => 'O ve X',
-    GameSymbolTheme.blackWhite => 'Turuncu & Mavi',
+    GameSymbolTheme.blackWhite => 'Mavi & Turuncu',
   };
 
   // ── Dil seçici ──────────────────────────────────────────────────────────────
@@ -692,7 +713,7 @@ class _SymbolThemeCard extends StatelessWidget {
     (GameSymbolTheme.zeroOne,    '1 ve 0',         '1', '0', false),
     (GameSymbolTheme.sunMoon,    'Güneş & Ay',     '☀', '☾', false),
     (GameSymbolTheme.ox,         'O ve X',          'O', 'X', false),
-    (GameSymbolTheme.blackWhite, 'Turuncu & Mavi',  '',  '',  true),
+    (GameSymbolTheme.blackWhite, 'Mavi & Turuncu',  '',  '',  true),
   ];
 
   @override

@@ -41,48 +41,53 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyC8h9gH2ipLtJMEP8zMDJMJhhE2wtgPVnY',
-    appId: '1:171031874396:web:bb6194b60dd1a325cd4f99',
-    messagingSenderId: '171031874396',
-    projectId: 'binarix-2e9bd',
-    authDomain: 'binarix-2e9bd.firebaseapp.com',
-    storageBucket: 'binarix-2e9bd.firebasestorage.app',
-    measurementId: 'G-6ZDBHRKL8B',
+    apiKey: 'AIzaSyDuvdxuLtwD0tG1HM57loBRe7Qa3GJb8c8',
+    appId: '1:632897669141:web:44c62423435a2bd941e61c',
+    messagingSenderId: '632897669141',
+    projectId: 'binarix-6fdf4',
+    authDomain: 'binarix-6fdf4.firebaseapp.com',
+    storageBucket: 'binarix-6fdf4.firebasestorage.app',
+    measurementId: 'G-XN0M522443',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBHNvWyB2_FzSdGwuBEaZGJZmnIp39sfu0',
-    appId: '1:171031874396:android:af56da6704d1a54ccd4f99',
-    messagingSenderId: '171031874396',
-    projectId: 'binarix-2e9bd',
-    storageBucket: 'binarix-2e9bd.firebasestorage.app',
+    apiKey: 'AIzaSyAk6uTXUz9_DNXE9sKiAzRGKyb9aXGFX9c',
+    appId: '1:632897669141:android:8656a8dd0678fcb841e61c',
+    messagingSenderId: '632897669141',
+    projectId: 'binarix-6fdf4',
+    storageBucket: 'binarix-6fdf4.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyACjlrWw8-sIyjmrlIEVEqhgK0XPCi1QBU',
-    appId: '1:171031874396:ios:a7269e2dcda40bbfcd4f99',
-    messagingSenderId: '171031874396',
-    projectId: 'binarix-2e9bd',
-    storageBucket: 'binarix-2e9bd.firebasestorage.app',
-    iosBundleId: 'com.example.binarix',
+    apiKey: 'AIzaSyDYZrSym82xKmqVjvkt_Kwbkb9uSdkdyxw',
+    appId: '1:632897669141:ios:90e82c06c6ed9dcc41e61c',
+    messagingSenderId: '632897669141',
+    projectId: 'binarix-6fdf4',
+    storageBucket: 'binarix-6fdf4.firebasestorage.app',
+    androidClientId: '632897669141-sbrivv65jpc1h1l5o9vv8ucdk5vv1hl5.apps.googleusercontent.com',
+    iosClientId: '632897669141-nua5urc2vl9f6tj8nff3ek32oagevjaq.apps.googleusercontent.com',
+    iosBundleId: 'com.logiko.binarix',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyACjlrWw8-sIyjmrlIEVEqhgK0XPCi1QBU',
-    appId: '1:171031874396:ios:a7269e2dcda40bbfcd4f99',
-    messagingSenderId: '171031874396',
-    projectId: 'binarix-2e9bd',
-    storageBucket: 'binarix-2e9bd.firebasestorage.app',
+    apiKey: 'AIzaSyDYZrSym82xKmqVjvkt_Kwbkb9uSdkdyxw',
+    appId: '1:632897669141:ios:741af3a9b888ad0141e61c',
+    messagingSenderId: '632897669141',
+    projectId: 'binarix-6fdf4',
+    storageBucket: 'binarix-6fdf4.firebasestorage.app',
+    androidClientId: '632897669141-sbrivv65jpc1h1l5o9vv8ucdk5vv1hl5.apps.googleusercontent.com',
+    iosClientId: '632897669141-kb8sd4okso8kpjp66i53ljn0nfj17v1c.apps.googleusercontent.com',
     iosBundleId: 'com.example.binarix',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyC8h9gH2ipLtJMEP8zMDJMJhhE2wtgPVnY',
-    appId: '1:171031874396:web:16897daaac3b863fcd4f99',
-    messagingSenderId: '171031874396',
-    projectId: 'binarix-2e9bd',
-    authDomain: 'binarix-2e9bd.firebaseapp.com',
-    storageBucket: 'binarix-2e9bd.firebasestorage.app',
-    measurementId: 'G-E56PVR71DF',
+    apiKey: 'AIzaSyDuvdxuLtwD0tG1HM57loBRe7Qa3GJb8c8',
+    appId: '1:632897669141:web:685f576ec986d24b41e61c',
+    messagingSenderId: '632897669141',
+    projectId: 'binarix-6fdf4',
+    authDomain: 'binarix-6fdf4.firebaseapp.com',
+    storageBucket: 'binarix-6fdf4.firebasestorage.app',
+    measurementId: 'G-S1W0HD8GXF',
   );
+
 }

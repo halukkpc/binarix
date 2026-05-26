@@ -251,5 +251,12 @@
   "tutorialCorrectMove": "Doğru Hamle!",
   "tutorialReady": "Artık Hazırsın!",
   "tutorial_p_4_title": "Uygulama Turu",
-  "tutorial_p_4_desc": "= ve × kısıtlarını ve Takuzu kurallarını kullanarak boş hücreleri doldur!"
+  "tutorial_p_4_desc": "= ve × kısıtlarını ve Takuzu kurallarını kullanarak boş hücreleri doldur!",
+  "showErrors": "Hataları Göster",
+  "showTimer": "Zamanı Göster",
+  "resetConfirmMessage": "Tahtayı sıfırlamak istediğine emin misin?",
+  "settingsSectionGeneral": "GENEL & OYUN",
+  "settingsSectionTheme": "TEMA",
+  "settingsSectionPreferences": "TERCİHLER & YARDIM",
+  "settingsSectionAbout": "HAKKINDA"
 }

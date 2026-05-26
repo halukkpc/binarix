@@ -31,32 +31,6 @@ class _MenuPageState extends State<MenuPage> {
   TakuzuDifficulty _difficulty = TakuzuDifficulty.medium;
   GameMode _gameMode = GameMode.classic;
   bool _hasSavedSession = false;
-  bool _dailyCompleted  = false;
-
-  /// Bugünün günlük bulmaca SP anahtarı.
-  static String _dailyKey() {
-    final now = DateTime.now();
-    return 'daily_completed_${now.year}-${now.month}-${now.day}';
-  }
-
-  /// Bugün için seed = 2024-01-01'den geçen gün sayısı.
-  static int _dailySeed() {
-    final epoch = DateTime(2024, 1, 1);
-    return DateTime.now().difference(epoch).inDays;
-  }
-
-  /// Haftanın gününe göre zorluk (1=Pzt … 7=Paz).
-  static TakuzuDifficulty _dailyDifficulty() {
-    return switch (DateTime.now().weekday) {
-      1 => TakuzuDifficulty.easy,    // Pazartesi
-      2 => TakuzuDifficulty.medium,  // Salı
-      3 => TakuzuDifficulty.hard,    // Çarşamba
-      4 => TakuzuDifficulty.medium,  // Perşembe
-      5 => TakuzuDifficulty.hard,    // Cuma
-      6 => TakuzuDifficulty.expert,  // Cumartesi
-      _ => TakuzuDifficulty.medium,  // Pazar
-    };
-  }
 
   @override
   void initState() {
@@ -67,11 +41,9 @@ class _MenuPageState extends State<MenuPage> {
   Future<void> _refreshMenuState() async {
     final prefs      = di.sl<SharedPreferences>();
     final hasSession = prefs.containsKey('binarix_session');
-    final dailyDone  = prefs.getBool(_dailyKey()) ?? false;
     if (mounted) {
       setState(() {
         _hasSavedSession = hasSession;
-        _dailyCompleted  = dailyDone;
       });
     }
   }
@@ -89,22 +61,6 @@ class _MenuPageState extends State<MenuPage> {
       AppRoutes.game,
       arguments: {'resume': true},
     ).then((_) => _refreshMenuState());
-  }
-
-  Future<void> _startDailyPuzzle() async {
-    await Navigator.pushNamed(
-      context,
-      AppRoutes.game,
-      arguments: {
-        'gridSize':   8,
-        'difficulty': _dailyDifficulty().name,
-        'seed':       _dailySeed(),
-        'gameMode':   GameMode.classic.name,
-        'isDaily':    true,
-      },
-    );
-    // Oyundan döndükten sonra state'i yenile (tamamlandıysa prefs zaten güncellendi)
-    if (mounted) _refreshMenuState();
   }
 
   void _onGameModeChanged(GameMode mode) {
@@ -257,11 +213,6 @@ class _MenuPageState extends State<MenuPage> {
                 label: Text(l10n.enterPuzzleId),
                 onPressed: () => _showEnterIdDialog(context),
               ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
-              const SizedBox(height: Spacing.xs),
-              _DailyPuzzleButton(
-                completed: _dailyCompleted,
-                onPressed: _startDailyPuzzle,
-              ).animate().fadeIn(delay: 350.ms, duration: 400.ms),
               const SizedBox(height: Spacing.md),
             ],
           ),
@@ -572,38 +523,6 @@ class _PillChip extends StatelessWidget {
   }
 }
 
-class _DailyPuzzleButton extends StatelessWidget {
-  final bool         completed;
-  final VoidCallback onPressed;
-
-  const _DailyPuzzleButton({
-    required this.completed,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs    = Theme.of(context).colorScheme;
-    final label = completed ? 'Günlük Bulmaca ✓' : 'Günlük Bulmaca';
-    final color = completed
-        ? cs.onSurfaceVariant.withValues(alpha: 0.5)
-        : ColorTokens.primary;
-
-    return TextButton.icon(
-      icon: Icon(
-        completed ? Icons.check_circle_outline : Icons.calendar_today_outlined,
-        size:  16,
-        color: color,
-      ),
-      label: Text(
-        label,
-        style: TextStyle(color: color, fontWeight: FontWeight.w600),
-      ),
-      onPressed: completed ? null : onPressed,
-    );
-  }
-}
-
 class _StreakBanner extends StatelessWidget {
   const _StreakBanner();
 
@@ -630,7 +549,7 @@ class _StreakBanner extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                '${info.streak} günlük seri${isActive ? '' : ' — bugün oyna!'}',
+                '${info.streak} günlük seri',
                 style: AppTextStyles.labelSmall.copyWith(
                   color:      color,
                   fontWeight: FontWeight.w700,
