@@ -12,9 +12,9 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyThemeMode       = 'settings_theme';
   static const _keyLocale          = 'settings_locale';
   static const _keyColorBlindMode  = 'settings_color_blind';
-  static const _keySymbolTheme     = 'settings_symbol_theme';
   static const _keyShowErrors      = 'settings_show_errors';
   static const _keyShowTimer       = 'settings_show_timer';
+  static const _keySymbolTheme     = 'settings_symbol_theme';
 
   final SharedPreferences _prefs;
 
@@ -23,14 +23,14 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   void _load() {
-    final sound         = _prefs.getBool(_keySoundEnabled)    ?? true;
-    final haptic        = _prefs.getBool(_keyHapticEnabled)   ?? true;
-    final themeIndex    = _prefs.getInt(_keyThemeMode)        ?? ThemeMode.system.index;
-    final localeCode    = _prefs.getString(_keyLocale)        ?? 'tr';
-    final colorBlind    = _prefs.getBool(_keyColorBlindMode)  ?? false;
-    final symbolIndex   = _prefs.getInt(_keySymbolTheme)      ?? GameSymbolTheme.zeroOne.index;
-    final showErrors    = _prefs.getBool(_keyShowErrors)      ?? true;
-    final showTimer     = _prefs.getBool(_keyShowTimer)       ?? true;
+    final sound           = _prefs.getBool(_keySoundEnabled)    ?? true;
+    final haptic          = _prefs.getBool(_keyHapticEnabled)   ?? true;
+    final themeIndex      = _prefs.getInt(_keyThemeMode)        ?? ThemeMode.system.index;
+    final localeCode      = _prefs.getString(_keyLocale)        ?? 'tr';
+    final colorBlind      = _prefs.getBool(_keyColorBlindMode)  ?? false;
+    final showErrors      = _prefs.getBool(_keyShowErrors)      ?? true;
+    final showTimer       = _prefs.getBool(_keyShowTimer)       ?? true;
+    final symbolThemeIdx  = _prefs.getInt(_keySymbolTheme)      ?? 0;
 
     AudioService.instance.setEnabled(sound);
 
@@ -40,9 +40,9 @@ class SettingsCubit extends Cubit<SettingsState> {
       themeMode:         ThemeMode.values[themeIndex],
       locale:            Locale(localeCode),
       colorBlindMode:    colorBlind,
-      activeSymbolTheme: GameSymbolTheme.values[symbolIndex],
       showErrors:        showErrors,
       showTimer:         showTimer,
+      activeSymbolTheme: GameSymbolTheme.values[symbolThemeIdx.clamp(0, GameSymbolTheme.values.length - 1)],
     ));
   }
 
@@ -75,11 +75,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(colorBlindMode: next));
   }
 
-  Future<void> setSymbolTheme(GameSymbolTheme theme) async {
-    await _prefs.setInt(_keySymbolTheme, theme.index);
-    emit(state.copyWith(activeSymbolTheme: theme));
-  }
-
   Future<void> toggleShowErrors() async {
     final next = !state.showErrors;
     await _prefs.setBool(_keyShowErrors, next);
@@ -90,5 +85,10 @@ class SettingsCubit extends Cubit<SettingsState> {
     final next = !state.showTimer;
     await _prefs.setBool(_keyShowTimer, next);
     emit(state.copyWith(showTimer: next));
+  }
+
+  Future<void> setSymbolTheme(GameSymbolTheme theme) async {
+    await _prefs.setInt(_keySymbolTheme, theme.index);
+    emit(state.copyWith(activeSymbolTheme: theme));
   }
 }

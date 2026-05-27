@@ -11,17 +11,11 @@ enum AchievementCategory {
   secret,
 }
 
-/// Hücre içi sembol teması.
-///
-/// | Değer      | 1 (bir)            | 0 (sıfır)              |
-/// |------------|--------------------|------------------------|
-/// | zeroOne    | '1'                | '0'                    |
-/// | sunMoon    | Icons.wb_sunny     | Icons.brightness_2     |
-/// | blackWhite | Icons.circle       | Icons.circle_outlined  |
-/// | ox         | 'O'                | 'X'                    |
+/// Oyun tahtasında hücre içeriğini belirleyen sembol teması.
 enum GameSymbolTheme {
-  zeroOne,
-  sunMoon,
-  blackWhite,
-  ox,
+  zeroOne,   // 0 / 1 (varsayılan)
+  sunMoon,   // ☀ / ☾
+  ox,        // O / X
+  blueGreen, // 0 / 1 — mavi/yeşil renk paleti
 }
+

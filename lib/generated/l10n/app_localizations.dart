@@ -1572,6 +1572,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ABOUT'**
   String get settingsSectionAbout;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @symbolThemeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol Theme'**
+  String get symbolThemeLabel;
+
+  /// No description provided for @symbolThemeBlueGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue / Green'**
+  String get symbolThemeBlueGreen;
+
+  /// No description provided for @settingsShareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with Friends'**
+  String get settingsShareApp;
+
+  /// No description provided for @settingsRateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the App'**
+  String get settingsRateApp;
+
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsGameplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Gameplay'**
+  String get settingsGameplay;
+
+  /// No description provided for @settingsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get settingsApp;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @violationConsecutive.
+  ///
+  /// In en, this message translates to:
+  /// **'Violation: Three consecutive identical values are not allowed!'**
+  String get violationConsecutive;
+
+  /// No description provided for @violationImbalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Violation: Each row/column must have equal numbers of 0 and 1!'**
+  String get violationImbalance;
+
+  /// No description provided for @violationDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Violation: No two identical rows or columns allowed!'**
+  String get violationDuplicate;
+
+  /// No description provided for @timerSemanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration: {minutes} minutes {seconds} seconds'**
+  String timerSemanticLabel(String minutes, String seconds);
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{streak}-day streak'**
+  String streakDays(int streak);
+
+  /// No description provided for @continueGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueGame;
+
+  /// No description provided for @constrainedBinaryPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Constrained Binary Puzzle'**
+  String get constrainedBinaryPuzzle;
+
+  /// No description provided for @notPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not played'**
+  String get notPlayed;
+
+  /// No description provided for @consistency.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get consistency;
+
+  /// No description provided for @puzzlesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'puzzles'**
+  String get puzzlesUnit;
+
+  /// No description provided for @nextRankIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} achievements to next rank'**
+  String nextRankIn(int count);
+
+  /// No description provided for @shareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: Sharing failed.'**
+  String get shareError;
+
+  /// No description provided for @strategyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Strategy hint...'**
+  String get strategyHint;
+
+  /// No description provided for @infoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get infoTooltip;
+
+  /// No description provided for @cellEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty cell'**
+  String get cellEmpty;
+
+  /// No description provided for @cellFixedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed cell: {v}'**
+  String cellFixedLabel(String v);
+
+  /// No description provided for @cellValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell: {v}'**
+  String cellValueLabel(String v);
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/features/game/domain/entities/cell.dart';
+import 'package:binarix/generated/l10n/app_localizations.dart';
 
 /// Takuzu tahtasındaki tek hücre widget'ı.
 ///
@@ -69,39 +70,37 @@ class _CellWidgetState extends State<CellWidget> {
     final isHintTarget  = widget.isHintTarget;
     final isCompleted   = widget.isCompleted;
     final colorBlindMode = widget.colorBlindMode;
-    final symbolTheme   = widget.symbolTheme;
     final cs     = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // ── Renk paleti ──────────────────────────────────────
-    final Color one  = colorBlindMode ? AppColors.cellOneColorBlind  : AppColors.cellOne;
-    final Color zero = colorBlindMode 
-        ? AppColors.cellZeroColorBlind 
-        : (isDark ? AppColors.cellZeroDark : AppColors.cellZero);
-
-    const Color _matteOrange = Color(0xFFE07B39);
-    final Color bgColor;
-    if (symbolTheme == GameSymbolTheme.blackWhite && !cell.isEmpty) {
-      if (cell.isOne) {
-        bgColor = cell.isGiven ? one.withValues(alpha: 0.82) : one;
-      } else {
-        bgColor = cell.isGiven ? _matteOrange.withValues(alpha: 0.82) : _matteOrange;
-      }
+    final Color one;
+    final Color zero;
+    if (colorBlindMode) {
+      one  = AppColors.cellOneColorBlind;
+      zero = AppColors.cellZeroColorBlind;
+    } else if (widget.symbolTheme == GameSymbolTheme.blueGreen) {
+      one  = const Color(0xFF1E88E5); // Mavi
+      zero = const Color(0xFF43A047); // Yeşil
     } else {
-      bgColor = switch ((cell.value, cell.isGiven)) {
-        (1, true)  => one.withValues(alpha: 0.82),
-        (1, false) => one,
-        (0, true)  => zero.withValues(alpha: 0.82),
-        (0, false) => zero,
-        _          => isDark ? AppColors.cellEmptyDark : AppColors.cellEmpty,
-      };
+      one  = AppColors.cellOne;
+      zero = isDark ? AppColors.cellZeroDark : AppColors.cellZero;
     }
 
-    // 1 (Mavi) üzerinde beyaz metin; 0 üzerinde temaya göre kontrast metin
-    final Color textColor = cell.isOne
+    final Color bgColor = switch ((cell.value, cell.isGiven)) {
+      (1, true)  => one.withValues(alpha: 0.82),
+      (1, false) => one,
+      (0, true)  => zero.withValues(alpha: 0.82),
+      (0, false) => zero,
+      _          => isDark ? AppColors.cellEmptyDark : AppColors.cellEmpty,
+    };
+
+    // blueGreen ve colorBlind temalarında her iki değer de beyaz metin kullanır
+    final bool forceWhiteText = colorBlindMode || widget.symbolTheme == GameSymbolTheme.blueGreen;
+    final Color textColor = (cell.isOne || forceWhiteText)
         ? Colors.white
-        : isDark 
-            ? Colors.white.withValues(alpha: 0.95) 
+        : isDark
+            ? Colors.white.withValues(alpha: 0.95)
             : cs.onSurface;
 
     // ── Font — renk körü modunda çift boyutlu ayrım ───────
@@ -152,7 +151,7 @@ class _CellWidgetState extends State<CellWidget> {
     }
 
     return Semantics(
-      label: _semanticsLabel(),
+      label: _semanticsLabel(AppLocalizations.of(context)!),
       button: !cell.isGiven,
       child: GestureDetector(
         onTap: cell.isGiven
@@ -200,7 +199,7 @@ child: AnimatedContainer(
                   fit: BoxFit.contain,
                   child: _buildCellContent(textColor, fontSize, fontWeight)
                       .animate(
-                        key: ValueKey('${cell.value}_${colorBlindMode}_$symbolTheme'),
+                        key: ValueKey('${cell.value}_${colorBlindMode}_${widget.symbolTheme.index}'),
                       )
 .scale(
                          begin:    const Offset(0.8, 0.8),
@@ -234,15 +233,11 @@ child: AnimatedContainer(
     );
   }
 
-  /// Sembol temasına göre hücre içeriği — Text veya Icon.
-  /// FittedBox tarafından boyutlandırılacağından sabit bir referans boyutu kullanılır.
   Widget _buildCellContent(Color textColor, double fontSize, FontWeight fontWeight) {
-    final cell        = widget.cell;
-    final size        = widget.size;
-    final symbolTheme = widget.symbolTheme;
+    final cell = widget.cell;
 
-    final isDark = textColor == Colors.white.withValues(alpha: 0.95);
-    final shadows = isDark ? [
+    final hasShadow = textColor == Colors.white || textColor == Colors.white.withValues(alpha: 0.95);
+    final shadows = hasShadow ? [
       Shadow(
         color: Colors.black.withValues(alpha: 0.25),
         blurRadius: 4,
@@ -250,9 +245,23 @@ child: AnimatedContainer(
       ),
     ] : null;
 
-    switch (symbolTheme) {
-      case GameSymbolTheme.zeroOne:
-        return Text(
+    return switch (widget.symbolTheme) {
+      GameSymbolTheme.sunMoon => Icon(
+          cell.isOne ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+          color: textColor,
+          size:  fontSize * 1.1,
+        ),
+      GameSymbolTheme.ox => Text(
+          cell.isOne ? 'X' : 'O',
+          style: TextStyle(
+            fontSize:   fontSize,
+            fontWeight: FontWeight.w900,
+            color:      textColor,
+            height:     1,
+            shadows:    shadows,
+          ),
+        ),
+      _ => Text(
           '${cell.value}',
           style: TextStyle(
             fontSize:   fontSize,
@@ -261,41 +270,16 @@ child: AnimatedContainer(
             height:     1,
             shadows:    shadows,
           ),
-        );
-      case GameSymbolTheme.ox:
-        return Text(
-          cell.isOne ? 'O' : 'X',
-          style: TextStyle(
-            fontSize:   fontSize,
-            fontWeight: fontWeight,
-            color:      textColor,
-            height:     1,
-            shadows:    shadows,
-          ),
-        );
-      case GameSymbolTheme.sunMoon:
-        final sunMoonColor = cell.isOne
-            ? const Color(0xFFFFC107)
-            : const Color(0xFF90CAF9);
-        final moonIcon = Icon(
-          Icons.brightness_2,
-          color: cell.isEmpty ? textColor : sunMoonColor,
-          size:  size * 0.55,
-        );
-        return cell.isOne
-            ? Icon(Icons.wb_sunny, color: sunMoonColor, size: size * 0.55)
-            : Transform.flip(flipX: true, child: moonIcon);
-      case GameSymbolTheme.blackWhite:
-        return const SizedBox.shrink();
-    }
+        ),
+    };
   }
 
-  String _semanticsLabel() {
+  String _semanticsLabel(AppLocalizations l10n) {
     final cell = widget.cell;
     final v = cell.isOne ? '1' : '0';
-    if (cell.isEmpty)      return 'Boş hücre';
-    if (cell.isGiven)      return 'Sabit hücre: $v';
-    if (cell.hasViolation) return 'Kural ihlali: $v';
-    return 'Hücre: $v';
+    if (cell.isEmpty)      return l10n.cellEmpty;
+    if (cell.isGiven)      return l10n.cellFixedLabel(v);
+    if (cell.hasViolation) return l10n.violationDuplicate;
+    return l10n.cellValueLabel(v);
   }
 }

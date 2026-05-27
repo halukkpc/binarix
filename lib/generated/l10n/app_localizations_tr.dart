@@ -776,4 +776,107 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSectionAbout => 'HAKKINDA';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get symbolThemeLabel => 'Sembol Teması';
+
+  @override
+  String get symbolThemeBlueGreen => 'Mavi / Yeşil';
+
+  @override
+  String get settingsShareApp => 'Arkadaşlarınla Paylaş';
+
+  @override
+  String get settingsRateApp => 'Uygulamayı Değerlendir';
+
+  @override
+  String get settingsPrivacyPolicy => 'Gizlilik Politikası';
+
+  @override
+  String get settingsVersion => 'Sürüm';
+
+  @override
+  String get settingsAppearance => 'Görünüm';
+
+  @override
+  String get settingsGameplay => 'Oynanış';
+
+  @override
+  String get settingsApp => 'Uygulama';
+
+  @override
+  String get about => 'Hakkında';
+
+  @override
+  String get violationConsecutive =>
+      'İhlal: Üç ardışık aynı değer kullanılamaz!';
+
+  @override
+  String get violationImbalance =>
+      'İhlal: Satır/sütunda eşit sayıda 0 ve 1 bulunmalı!';
+
+  @override
+  String get violationDuplicate =>
+      'İhlal: Aynı satır veya sütun tekrar edemez!';
+
+  @override
+  String timerSemanticLabel(String minutes, String seconds) {
+    return 'Süre: $minutes dakika $seconds saniye';
+  }
+
+  @override
+  String streakDays(int streak) {
+    return '$streak günlük seri';
+  }
+
+  @override
+  String get continueGame => 'Devam Et';
+
+  @override
+  String get constrainedBinaryPuzzle => 'Kısıtlı Binary Puzzle';
+
+  @override
+  String get notPlayed => 'Oynamadı';
+
+  @override
+  String get consistency => 'Devamlılık';
+
+  @override
+  String get puzzlesUnit => 'bulmaca';
+
+  @override
+  String nextRankIn(int count) {
+    return 'Sonraki unvana $count başarım';
+  }
+
+  @override
+  String get shareError => 'Hata: Paylaşım yapılamadı.';
+
+  @override
+  String get strategyHint => 'Strateji önerisi...';
+
+  @override
+  String get infoTooltip => 'Bilgi';
+
+  @override
+  String get cellEmpty => 'Boş hücre';
+
+  @override
+  String cellFixedLabel(String v) {
+    return 'Sabit hücre: $v';
+  }
+
+  @override
+  String cellValueLabel(String v) {
+    return 'Hücre: $v';
+  }
 }

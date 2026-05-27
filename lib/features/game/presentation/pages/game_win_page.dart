@@ -10,8 +10,8 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/constants/app_constants.dart';
-import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/constants/enums.dart';
+import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
@@ -26,16 +26,16 @@ class GameWinPage extends StatefulWidget {
   final GameCompleted    state;
   final Board            board;
   final PlusConstraints? constraints;
-  final GameSymbolTheme  symbolTheme;
   final bool             colorBlindMode;
+  final GameSymbolTheme  symbolTheme;
 
   const GameWinPage({
     super.key,
     required this.state,
     required this.board,
     this.constraints,
-    required this.symbolTheme,
     required this.colorBlindMode,
+    this.symbolTheme = GameSymbolTheme.zeroOne,
   });
 
   @override
@@ -134,7 +134,7 @@ class _GameWinPageState extends State<GameWinPage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Hata: Paylaşım yapılamadı.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.shareError)),
         );
       }
     } finally {
@@ -315,8 +315,8 @@ class _GameWinPageState extends State<GameWinPage>
                   child: BoardWidget(
                     board:          widget.board,
                     constraints:    widget.constraints,
-                    symbolTheme:    widget.symbolTheme,
                     colorBlindMode: widget.colorBlindMode,
+                    symbolTheme:    widget.symbolTheme,
                     interactive:    false,
                   ),
                 ),

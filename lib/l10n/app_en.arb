@@ -258,5 +258,72 @@
   "settingsSectionGeneral": "GENERAL & GAME",
   "settingsSectionTheme": "THEME",
   "settingsSectionPreferences": "PREFERENCES & HELP",
-  "settingsSectionAbout": "ABOUT"
+  "settingsSectionAbout": "ABOUT",
+
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+
+  "symbolThemeLabel": "Symbol Theme",
+  "symbolThemeBlueGreen": "Blue / Green",
+
+  "settingsShareApp": "Share with Friends",
+  "settingsRateApp": "Rate the App",
+  "settingsPrivacyPolicy": "Privacy Policy",
+  "settingsVersion": "Version",
+
+  "settingsAppearance": "Appearance",
+  "settingsGameplay": "Gameplay",
+  "settingsApp": "App",
+  "about": "About",
+
+  "violationConsecutive": "Violation: Three consecutive identical values are not allowed!",
+  "violationImbalance": "Violation: Each row/column must have equal numbers of 0 and 1!",
+  "violationDuplicate": "Violation: No two identical rows or columns allowed!",
+
+  "timerSemanticLabel": "Duration: {minutes} minutes {seconds} seconds",
+  "@timerSemanticLabel": {
+    "placeholders": {
+      "minutes": { "type": "String" },
+      "seconds": { "type": "String" }
+    }
+  },
+
+  "streakDays": "{streak}-day streak",
+  "@streakDays": {
+    "placeholders": {
+      "streak": { "type": "int" }
+    }
+  },
+
+  "continueGame": "Continue",
+  "constrainedBinaryPuzzle": "Constrained Binary Puzzle",
+  "notPlayed": "Not played",
+  "consistency": "Consistency",
+  "puzzlesUnit": "puzzles",
+
+  "nextRankIn": "{count} achievements to next rank",
+  "@nextRankIn": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "shareError": "Error: Sharing failed.",
+  "strategyHint": "Strategy hint...",
+  "infoTooltip": "Info",
+
+  "cellEmpty": "Empty cell",
+  "cellFixedLabel": "Fixed cell: {v}",
+  "@cellFixedLabel": {
+    "placeholders": {
+      "v": { "type": "String" }
+    }
+  },
+  "cellValueLabel": "Cell: {v}",
+  "@cellValueLabel": {
+    "placeholders": {
+      "v": { "type": "String" }
+    }
+  }
 }

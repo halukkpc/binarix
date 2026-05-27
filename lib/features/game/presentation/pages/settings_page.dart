@@ -7,7 +7,6 @@ import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
-import 'package:binarix/core/constants/enums.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -24,57 +23,38 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.all(Spacing.md),
             children: [
               _SettingsSection(
-                title: 'Görünüm',
+                title: l10n.settingsAppearance,
                 children: [
                   _SettingsSwitchTile(
                     icon: Icons.visibility_outlined,
-                    title: 'Renk Körlüğü Modu',
-                    subtitle: 'Hücreleri sembollerle belirginleştir',
+                    title: l10n.colorBlindMode,
+                    subtitle: l10n.colorBlindModeDescription,
                     value: state.colorBlindMode,
                     onChanged: (val) => context.read<SettingsCubit>().toggleColorBlindMode(),
                   ),
-                  const Divider(indent: 50, endIndent: 16, height: 1),
-                  _SettingsDropdownTile<GameSymbolTheme>(
-                    icon: Icons.palette_outlined,
-                    title: 'Sembol Teması',
-                    value: state.activeSymbolTheme,
-                    items: GameSymbolTheme.values.map((e) {
-                      return DropdownMenuItem(
-                        value: e,
-                        child: Text(e.name.toUpperCase()),
-                      );
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null) context.read<SettingsCubit>().setSymbolTheme(val);
-                    },
-                  ),
                 ],
               ),
               const SizedBox(height: Spacing.md),
               _SettingsSection(
-                title: 'Oynanış',
+                title: l10n.settingsGameplay,
                 children: [
                   _SettingsSwitchTile(
                     icon: Icons.vibration_outlined,
-                    title: 'Titreşim',
-                    subtitle: 'Hatalı hamlelerde geri bildirim ver',
-                    value: true, // Varsayılan değer veya Cubit'ten gelen veri
-                    onChanged: (val) {
-                      // Cubit tetiklenecek
-                    },
+                    title: l10n.haptic,
+                    subtitle: l10n.hapticDescription,
+                    value: state.hapticEnabled,
+                    onChanged: (val) => context.read<SettingsCubit>().toggleHaptic(),
                   ),
                 ],
               ),
               const SizedBox(height: Spacing.md),
               _SettingsSection(
-                title: 'Uygulama',
+                title: l10n.settingsApp,
                 children: [
                   _SettingsActionTile(
                     icon: Icons.info_outline_rounded,
-                    title: 'Hakkında',
-                    onTap: () {
-                      // Hakkında sayfasına yönlendirme
-                    },
+                    title: l10n.about,
+                    onTap: () {},
                   ),
                 ],
               ),
@@ -162,44 +142,6 @@ class _SettingsSwitchTile extends StatelessWidget {
   }
 }
 
-class _SettingsDropdownTile<T> extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final T value;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?> onChanged;
-
-  const _SettingsDropdownTile({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: ColorTokens.primary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: ColorTokens.primary, size: 20),
-      ),
-      title: Text(title, style: AppTextStyles.titleMedium.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
-      trailing: DropdownButton<T>(
-        value: value,
-        items: items,
-        onChanged: onChanged,
-        underline: const SizedBox.shrink(),
-        icon: const Icon(Icons.keyboard_arrow_down_rounded),
-        style: AppTextStyles.bodyMedium.copyWith(color: ColorTokens.primary, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
 
 class _SettingsActionTile extends StatelessWidget {
   final IconData icon;

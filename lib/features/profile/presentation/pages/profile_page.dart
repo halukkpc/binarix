@@ -14,6 +14,7 @@ import 'package:binarix/features/achievements/presentation/cubit/achievement_sta
 import 'package:binarix/features/auth/domain/entities/app_user.dart';
 import 'package:binarix/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:binarix/features/auth/presentation/cubit/auth_state.dart';
+import 'package:binarix/generated/l10n/app_localizations.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -140,7 +141,7 @@ class _HeroCard extends StatelessWidget {
 
           // İsim
           Text(
-            user?.displayName ?? 'Misafir',
+            user?.displayName ?? AppLocalizations.of(context)!.profileGuest,
             style: AppTextStyles.titleMedium.copyWith(
               color: cs.onSurface,
               fontWeight: FontWeight.w700,
@@ -184,7 +185,7 @@ class _HeroCard extends StatelessWidget {
           if (toNext > 0) ...[
             const SizedBox(height: Spacing.sm),
             Text(
-              'Sonraki unvana $toNext başarım',
+              AppLocalizations.of(context)!.nextRankIn(toNext),
               style: AppTextStyles.bodySmall.copyWith(
                 color: cs.onSurfaceVariant,
               ),

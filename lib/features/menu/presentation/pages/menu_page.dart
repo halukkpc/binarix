@@ -240,7 +240,9 @@ class _HeaderSection extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.xs),
         Text(
-          isPlus ? 'Kısıtlı Binary Puzzle' : 'Binary Puzzle',
+          isPlus
+              ? AppLocalizations.of(context)!.constrainedBinaryPuzzle
+              : 'Binary Puzzle',
           textAlign: TextAlign.center,
           style: AppTextStyles.bodyMedium.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -549,7 +551,7 @@ class _StreakBanner extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                '${info.streak} günlük seri',
+                AppLocalizations.of(context)!.streakDays(info.streak),
                 style: AppTextStyles.labelSmall.copyWith(
                   color:      color,
                   fontWeight: FontWeight.w700,
@@ -573,9 +575,9 @@ class _ContinueButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
-      label: const Text(
-        'Devam Et',
-        style: TextStyle(
+      label: Text(
+        AppLocalizations.of(context)!.continueGame,
+        style: const TextStyle(
           fontFamily:  'Nunito',
           fontSize:    16,
           fontWeight:  FontWeight.w700,

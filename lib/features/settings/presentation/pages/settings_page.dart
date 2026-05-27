@@ -73,39 +73,39 @@ class _SettingsPageState extends State<SettingsPage> {
                 // ── Genel & Oyun ──────────────────────────────────────────
                 _SectionHeader(l10n.settingsSectionGeneral),
                 _SettingsCard(children: [
-                  _SwitchRow(
+                  _ToggleRow(
                     icon: Icons.volume_up_rounded,
                     label: l10n.sound,
                     value: state.soundEnabled,
-                    onChanged: (_) => cubit.toggleSound(),
+                    onTap: cubit.toggleSound,
                   ),
                   const _RowDivider(),
-                  _SwitchRow(
+                  _ToggleRow(
                     icon: Icons.vibration_rounded,
                     label: l10n.haptic,
                     value: state.hapticEnabled,
-                    onChanged: (_) => cubit.toggleHaptic(),
+                    onTap: cubit.toggleHaptic,
                   ),
                   const _RowDivider(),
-                  _SwitchRow(
+                  _ToggleRow(
                     icon: Icons.remove_red_eye_outlined,
                     label: l10n.colorBlindMode,
                     value: state.colorBlindMode,
-                    onChanged: (_) => cubit.toggleColorBlindMode(),
+                    onTap: cubit.toggleColorBlindMode,
                   ),
                   const _RowDivider(),
-                  _SwitchRow(
+                  _ToggleRow(
                     icon: Icons.error_outline_rounded,
                     label: l10n.showErrors,
                     value: state.showErrors,
-                    onChanged: (_) => cubit.toggleShowErrors(),
+                    onTap: cubit.toggleShowErrors,
                   ),
                   const _RowDivider(),
-                  _SwitchRow(
+                  _ToggleRow(
                     icon: Icons.timer_outlined,
                     label: l10n.showTimer,
                     value: state.showTimer,
-                    onChanged: (_) => cubit.toggleShowTimer(),
+                    onTap: cubit.toggleShowTimer,
                   ),
                 ]),
 
@@ -117,6 +117,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   _ThemeSection(
                     themeMode: state.themeMode,
                     onChanged: cubit.setThemeMode,
+                  ),
+                  const _RowDivider(),
+                  _NavRow(
+                    icon: Icons.grid_view_rounded,
+                    label: l10n.symbolThemeLabel,
+                    trailing: _symbolThemeLabel(l10n, state.activeSymbolTheme),
+                    onTap: () => _showSymbolThemePicker(context, l10n, state, cubit),
                   ),
                 ]),
 
@@ -137,13 +144,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   const _RowDivider(),
                   _NavRow(
-                    icon: Icons.grid_view_rounded,
-                    label: 'Sembol Teması',
-                    trailing: _symbolName(state.activeSymbolTheme),
-                    onTap: () => _showSymbolPicker(context, state, cubit),
-                  ),
-                  const _RowDivider(),
-                  _NavRow(
                     icon: Icons.help_outline_rounded,
                     label: l10n.tutorialSelectTitle,
                     onTap: () =>
@@ -158,26 +158,26 @@ class _SettingsPageState extends State<SettingsPage> {
                 _SettingsCard(children: [
                   _NavRow(
                     icon: Icons.share_rounded,
-                    label: 'Arkadaşlarınla Paylaş',
+                    label: l10n.settingsShareApp,
                     onTap: () => Share.share('Binarix\'i dene! $_kRateUrl'),
                   ),
                   const _RowDivider(),
                   _NavRow(
                     icon: Icons.star_outline_rounded,
-                    label: 'Uygulamayı Değerlendir',
+                    label: l10n.settingsRateApp,
                     onTap: () => _launch(_kRateUrl),
                   ),
                   const _RowDivider(),
                   _NavRow(
                     icon: Icons.privacy_tip_outlined,
-                    label: 'Gizlilik Politikası',
+                    label: l10n.settingsPrivacyPolicy,
                     trailingIcon: Icons.open_in_new_rounded,
                     onTap: () => _launch(_kPrivacyUrl),
                   ),
                   const _RowDivider(),
                   _NavRow(
                     icon: Icons.info_outline_rounded,
-                    label: 'Sürüm',
+                    label: l10n.settingsVersion,
                     trailing: _version,
                     onTap: () {},
                   ),
@@ -192,12 +192,117 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  static String _symbolName(GameSymbolTheme t) => switch (t) {
-    GameSymbolTheme.zeroOne    => '1 ve 0',
-    GameSymbolTheme.sunMoon    => 'Güneş & Ay',
-    GameSymbolTheme.ox         => 'O ve X',
-    GameSymbolTheme.blackWhite => 'Mavi & Turuncu',
-  };
+  // ── Sembol teması etiketleri ─────────────────────────────────────────────────
+  String _symbolThemeLabel(AppLocalizations l10n, GameSymbolTheme theme) =>
+      switch (theme) {
+        GameSymbolTheme.zeroOne   => '0 / 1',
+        GameSymbolTheme.sunMoon   => '☀ / ☾',
+        GameSymbolTheme.ox        => 'O / X',
+        GameSymbolTheme.blueGreen => l10n.symbolThemeBlueGreen,
+      };
+
+  // ── Sembol teması seçici ─────────────────────────────────────────────────────
+  void _showSymbolThemePicker(
+    BuildContext      context,
+    AppLocalizations  l10n,
+    SettingsState     state,
+    SettingsCubit     cubit,
+  ) {
+    final cs     = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: cs.surface,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Tutamaç ──────────────────────────────────────────
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: cs.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ── Başlık ────────────────────────────────────────────
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: ColorTokens.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.grid_view_rounded,
+                    size: 18,
+                    color: ColorTokens.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.symbolThemeLabel,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: cs.onSurface,
+                        height: 1.1,
+                      ),
+                    ),
+                    Text(
+                      '0 · 1 · ☀ · ☾ · O · X',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // ── 2×2 Önizleme Kartları ─────────────────────────────
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.35,
+              children: [
+                for (final theme in GameSymbolTheme.values)
+                  _SymbolThemeCard(
+                    theme:    theme,
+                    selected: state.activeSymbolTheme == theme,
+                    isDark:   isDark,
+                    onTap: () {
+                      cubit.setSymbolTheme(theme);
+                      Navigator.pop(context);
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   // ── Dil seçici ──────────────────────────────────────────────────────────────
   void _showLanguagePicker(
@@ -250,70 +355,6 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // ── Sembol seçici ────────────────────────────────────────────────────────────
-  void _showSymbolPicker(
-    BuildContext context,
-    SettingsState state,
-    SettingsCubit cubit,
-  ) {
-    final cs = Theme.of(context).colorScheme;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: cs.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(Spacing.radiusXl),
-        ),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.md, Spacing.sm, Spacing.md, Spacing.md,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _SheetHandle(),
-              const SizedBox(height: Spacing.md),
-              Text(
-                'Sembol Teması',
-                style: AppTextStyles.titleMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
-                ),
-              ),
-              const SizedBox(height: Spacing.md),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: Spacing.sm,
-                mainAxisSpacing: Spacing.sm,
-                childAspectRatio: 2.2,
-                children: _SymbolThemeCard.themes.map((entry) {
-                  final (theme, name, s1, s0, isColor) = entry;
-                  final isSelected = theme == state.activeSymbolTheme;
-                  return _SymbolThemeCard(
-                    theme: theme,
-                    name: name,
-                    sym1: s1,
-                    sym0: s0,
-                    isColor: isColor,
-                    isSelected: isSelected,
-                    onTap: () {
-                      cubit.setSymbolTheme(theme);
-                      Navigator.pop(context);
-                    },
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: Spacing.sm),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 // ── Section Header ────────────────────────────────────────────────────────────
@@ -406,63 +447,6 @@ class _IconBadge extends StatelessWidget {
   }
 }
 
-// ── Switch Row ────────────────────────────────────────────────────────────────
-
-class _SwitchRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _SwitchRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: () => onChanged(!value),
-      borderRadius: BorderRadius.circular(Spacing.radiusLg),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: 10,
-        ),
-        child: Row(
-          children: [
-            _IconBadge(icon),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface,
-                ),
-              ),
-            ),
-            Switch(
-              value: value,
-              onChanged: onChanged,
-              trackColor: WidgetStateProperty.resolveWith((states) {
-                return states.contains(WidgetState.selected)
-                    ? ColorTokens.primary
-                    : cs.outlineVariant;
-              }),
-              trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ── Theme Section ─────────────────────────────────────────────────────────────
 
 class _ThemeSection extends StatelessWidget {
@@ -473,26 +457,27 @@ class _ThemeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.all(Spacing.md),
       child: Row(children: [
         _ThemeTile(
           icon: Icons.light_mode_rounded,
-          label: 'Açık',
+          label: l10n.themeLight,
           selected: themeMode == ThemeMode.light,
           onTap: () => onChanged(ThemeMode.light),
         ),
         const SizedBox(width: 8),
         _ThemeTile(
           icon: Icons.dark_mode_rounded,
-          label: 'Koyu',
+          label: l10n.themeDark,
           selected: themeMode == ThemeMode.dark,
           onTap: () => onChanged(ThemeMode.dark),
         ),
         const SizedBox(width: 8),
         _ThemeTile(
           icon: Icons.auto_mode_rounded,
-          label: 'Sistem',
+          label: l10n.themeSystem,
           selected: themeMode == ThemeMode.system,
           onTap: () => onChanged(ThemeMode.system),
         ),
@@ -680,7 +665,7 @@ class _SheetOption extends StatelessWidget {
               ),
             ),
             if (selected)
-              Icon(Icons.check_rounded, size: 18, color: ColorTokens.primary),
+              const Icon(Icons.check_rounded, size: 18, color: ColorTokens.primary),
           ],
         ),
       ),
@@ -692,74 +677,91 @@ class _SheetOption extends StatelessWidget {
 
 class _SymbolThemeCard extends StatelessWidget {
   final GameSymbolTheme theme;
-  final String name;
-  final String sym1;
-  final String sym0;
-  final bool isColor;
-  final bool isSelected;
-  final VoidCallback onTap;
+  final bool            selected;
+  final bool            isDark;
+  final VoidCallback    onTap;
 
   const _SymbolThemeCard({
     required this.theme,
-    required this.name,
-    required this.sym1,
-    required this.sym0,
-    required this.isColor,
-    required this.isSelected,
+    required this.selected,
+    required this.isDark,
     required this.onTap,
   });
-
-  static const themes = [
-    (GameSymbolTheme.zeroOne,    '1 ve 0',         '1', '0', false),
-    (GameSymbolTheme.sunMoon,    'Güneş & Ay',     '☀', '☾', false),
-    (GameSymbolTheme.ox,         'O ve X',          'O', 'X', false),
-    (GameSymbolTheme.blackWhite, 'Mavi & Turuncu',  '',  '',  true),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: Spacing.sm,
-        ),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
-          color: isSelected
-              ? ColorTokens.primary.withValues(alpha: 0.08)
+          color: selected
+              ? ColorTokens.primary.withValues(alpha: 0.07)
               : cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected ? ColorTokens.primary : Colors.transparent,
-            width: 1.5,
+            color: selected ? ColorTokens.primary : cs.outlineVariant,
+            width: selected ? 2.0 : 1.0,
           ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: ColorTokens.primary.withValues(alpha: 0.18),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: cs.shadow.withValues(alpha: 0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
-        child: Row(
+        child: Stack(
           children: [
-            _MiniCell(symbol: sym1, bg: ColorTokens.primary, textColor: ColorTokens.onPrimary),
-            const SizedBox(width: 6),
-            _MiniCell(
-              symbol: sym0,
-              bg: isColor ? const Color(0xFFE07B39) : cs.surfaceContainerHighest,
-              textColor: isColor ? ColorTokens.onPrimary : cs.onSurface,
-              border: isColor ? null : cs.outline,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                name,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected ? ColorTokens.primary : cs.onSurfaceVariant,
-                ),
+            // ── İçerik ───────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Mini hücre önizlemesi
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _MiniThemeCell(theme: theme, value: 1, isDark: isDark),
+                      const SizedBox(width: 8),
+                      _MiniThemeCell(theme: theme, value: 0, isDark: isDark),
+                    ],
+                  ),
+                ],
               ),
             ),
-            if (isSelected)
-              Icon(Icons.check_rounded, size: 16, color: ColorTokens.primary),
+
+            // ── Seçim rozeti ─────────────────────────────────────
+            if (selected)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  decoration: const BoxDecoration(
+                    color: ColorTokens.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 13,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -767,41 +769,174 @@ class _SymbolThemeCard extends StatelessWidget {
   }
 }
 
-class _MiniCell extends StatelessWidget {
-  final String symbol;
-  final Color bg;
-  final Color textColor;
-  final Color? border;
+// ── Mini Tema Hücresi ─────────────────────────────────────────────────────────
 
-  const _MiniCell({
-    required this.symbol,
-    required this.bg,
-    required this.textColor,
-    this.border,
+class _MiniThemeCell extends StatelessWidget {
+  final GameSymbolTheme theme;
+  final int             value;
+  final bool            isDark;
+
+  const _MiniThemeCell({
+    required this.theme,
+    required this.value,
+    required this.isDark,
+  });
+
+  Color get _bg {
+    if (theme == GameSymbolTheme.blueGreen) {
+      return value == 1 ? const Color(0xFF1E88E5) : const Color(0xFF43A047);
+    }
+    if (value == 1) return const Color(0xFFE8B4B8); // AppColors.cellOne
+    return isDark ? const Color(0xFF3A4A5A) : const Color(0xFF8BB4D8); // cellZero
+  }
+
+  Color get _fg {
+    if (theme == GameSymbolTheme.blueGreen) return Colors.white;
+    // value=1 (açık pembe) → beyaz, value=0 (mavi) → beyaz/koyu
+    return value == 1
+        ? Colors.white
+        : isDark
+            ? Colors.white.withValues(alpha: 0.9)
+            : Colors.black.withValues(alpha: 0.75);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const size = 38.0;
+
+    final Widget symbol = switch (theme) {
+      GameSymbolTheme.sunMoon => Icon(
+          value == 1 ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+          color: _fg,
+          size:  size * 0.50,
+        ),
+      GameSymbolTheme.ox => Text(
+          value == 1 ? 'X' : 'O',
+          style: TextStyle(
+            color:      _fg,
+            fontSize:   size * 0.44,
+            fontWeight: FontWeight.w900,
+            height:     1,
+          ),
+        ),
+      _ => Text(
+          '$value',
+          style: TextStyle(
+            color:      _fg,
+            fontSize:   size * 0.44,
+            fontWeight: FontWeight.w700,
+            height:     1,
+          ),
+        ),
+    };
+
+    return Container(
+      width:  size,
+      height: size,
+      decoration: BoxDecoration(
+        color:        _bg,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color:      Colors.black.withValues(alpha: 0.10),
+            blurRadius: 4,
+            offset:     const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Center(child: symbol),
+    );
+  }
+}
+
+// ── Toggle Row ────────────────────────────────────────────────────────────────
+
+class _ToggleRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool value;
+  final VoidCallback onTap;
+
+  const _ToggleRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(6),
-        border: border != null ? Border.all(color: border!, width: 1.5) : null,
-      ),
-      alignment: Alignment.center,
-      child: symbol.isEmpty
-          ? const SizedBox.shrink()
-          : Text(
-              symbol,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: textColor,
-                height: 1,
+    final cs = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Spacing.radiusLg),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacing.md,
+          vertical: 12,
+        ),
+        child: Row(
+          children: [
+            _IconBadge(icon),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyles.titleSmall.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface,
+                ),
               ),
             ),
+            _MiniToggle(value: value),
+          ],
+        ),
+      ),
     );
   }
 }
+
+// ── Mini Toggle ───────────────────────────────────────────────────────────────
+
+class _MiniToggle extends StatelessWidget {
+  final bool value;
+  const _MiniToggle({required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      width: 30,
+      height: 17,
+      decoration: BoxDecoration(
+        color: value ? ColorTokens.primary : cs.outlineVariant,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: AnimatedAlign(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeInOut,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.all(2.5),
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(6),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+

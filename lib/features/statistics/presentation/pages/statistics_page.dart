@@ -112,8 +112,8 @@ class _StatisticsPageState extends State<StatisticsPage> {
                       Expanded(
                         child: _StatMiniCard(
                           icon: Icons.local_fire_department_outlined,
-                          value: streak > 0 ? '$streak gün' : '-',
-                          label: l10n.achievements,
+                          value: streak > 0 ? l10n.streakDays(streak) : '-',
+                          label: l10n.dailyStreak,
                         ),
                       ),
                     ],
@@ -132,7 +132,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                   const SizedBox(height: Spacing.sm),
 
                   _SectionCard(
-                    title: 'Devamlılık',
+                    title: l10n.consistency,
                     child: Column(
                       children: [
                         _DailyActivityGrid(activity: activity),
@@ -251,7 +251,7 @@ class _HeroBannerCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'bulmaca',
+                AppLocalizations.of(context)!.puzzlesUnit,
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: ColorTokens.onPrimary.withValues(alpha: 0.7),
                 ),
@@ -511,7 +511,7 @@ class _ActivityLegend extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _LegendItem(color: cs.outlineVariant, label: 'Oynamadı'),
+        _LegendItem(color: cs.outlineVariant, label: AppLocalizations.of(context)!.notPlayed),
         const SizedBox(width: Spacing.md),
         _LegendItem(color: ColorTokens.primary, label: completedLabel),
       ],

@@ -78,13 +78,13 @@ class SyncService {
   }
 
   Map<String, dynamic> _buildSettingsMap() => {
-        'soundEnabled': _prefs.getBool('settings_sound') ?? true,
-        'hapticEnabled': _prefs.getBool('settings_haptic') ?? true,
-        'themeMode': _prefs.getInt('settings_theme') ?? 2,
-        'locale': _prefs.getString('settings_locale') ?? 'tr',
-        'colorBlindMode': _prefs.getBool('settings_color_blind') ?? false,
-        'symbolTheme': _prefs.getInt('settings_symbol_theme') ?? 0,
-        'updatedAt': FieldValue.serverTimestamp(),
+        'soundEnabled':  _prefs.getBool('settings_sound')         ?? true,
+        'hapticEnabled': _prefs.getBool('settings_haptic')        ?? true,
+        'themeMode':     _prefs.getInt('settings_theme')          ?? 2,
+        'locale':        _prefs.getString('settings_locale')      ?? 'tr',
+        'colorBlindMode':_prefs.getBool('settings_color_blind')   ?? false,
+        'symbolTheme':   _prefs.getInt('settings_symbol_theme')   ?? 0,
+        'updatedAt':     FieldValue.serverTimestamp(),
       };
 
   Future<void> _uploadScores(String uid) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/painters/felt_painter.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -119,16 +120,19 @@ class _PuzzleCellState extends State<PuzzleCell>
     if (widget.isFixed) return ColorTokens.cellFixed;
     if (widget.value == 1) {
       return widget.colorBlindMode
-          ? ColorTokens.cellOneColorBlind
+          ? AppColors.cellOneColorBlind
           : ColorTokens.cellFilled1;
     }
     return widget.colorBlindMode
-        ? ColorTokens.cellZeroColorBlind
+        ? AppColors.cellZeroColorBlind
         : ColorTokens.cellFilled0;
   }
 
   Color _textColor() {
-    if (widget.value == 1) return ColorTokens.cellTextOn1;
+    if (widget.value == 1) {
+      // Renk körü modunda cellOne koyu mavi (#0072B2) — beyaz metin gerekli
+      return widget.colorBlindMode ? Colors.white : ColorTokens.cellTextOn1;
+    }
     return ColorTokens.cellTextOn0;
   }
 

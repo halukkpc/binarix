@@ -258,5 +258,72 @@
   "settingsSectionGeneral": "GENEL & OYUN",
   "settingsSectionTheme": "TEMA",
   "settingsSectionPreferences": "TERCİHLER & YARDIM",
-  "settingsSectionAbout": "HAKKINDA"
+  "settingsSectionAbout": "HAKKINDA",
+
+  "themeLight": "Açık",
+  "themeDark": "Koyu",
+  "themeSystem": "Sistem",
+
+  "symbolThemeLabel": "Sembol Teması",
+  "symbolThemeBlueGreen": "Mavi / Yeşil",
+
+  "settingsShareApp": "Arkadaşlarınla Paylaş",
+  "settingsRateApp": "Uygulamayı Değerlendir",
+  "settingsPrivacyPolicy": "Gizlilik Politikası",
+  "settingsVersion": "Sürüm",
+
+  "settingsAppearance": "Görünüm",
+  "settingsGameplay": "Oynanış",
+  "settingsApp": "Uygulama",
+  "about": "Hakkında",
+
+  "violationConsecutive": "İhlal: Üç ardışık aynı değer kullanılamaz!",
+  "violationImbalance": "İhlal: Satır/sütunda eşit sayıda 0 ve 1 bulunmalı!",
+  "violationDuplicate": "İhlal: Aynı satır veya sütun tekrar edemez!",
+
+  "timerSemanticLabel": "Süre: {minutes} dakika {seconds} saniye",
+  "@timerSemanticLabel": {
+    "placeholders": {
+      "minutes": { "type": "String" },
+      "seconds": { "type": "String" }
+    }
+  },
+
+  "streakDays": "{streak} günlük seri",
+  "@streakDays": {
+    "placeholders": {
+      "streak": { "type": "int" }
+    }
+  },
+
+  "continueGame": "Devam Et",
+  "constrainedBinaryPuzzle": "Kısıtlı Binary Puzzle",
+  "notPlayed": "Oynamadı",
+  "consistency": "Devamlılık",
+  "puzzlesUnit": "bulmaca",
+
+  "nextRankIn": "Sonraki unvana {count} başarım",
+  "@nextRankIn": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "shareError": "Hata: Paylaşım yapılamadı.",
+  "strategyHint": "Strateji önerisi...",
+  "infoTooltip": "Bilgi",
+
+  "cellEmpty": "Boş hücre",
+  "cellFixedLabel": "Sabit hücre: {v}",
+  "@cellFixedLabel": {
+    "placeholders": {
+      "v": { "type": "String" }
+    }
+  },
+  "cellValueLabel": "Hücre: {v}",
+  "@cellValueLabel": {
+    "placeholders": {
+      "v": { "type": "String" }
+    }
+  }
 }

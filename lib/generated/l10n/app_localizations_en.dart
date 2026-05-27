@@ -788,4 +788,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionAbout => 'ABOUT';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get symbolThemeLabel => 'Symbol Theme';
+
+  @override
+  String get symbolThemeBlueGreen => 'Blue / Green';
+
+  @override
+  String get settingsShareApp => 'Share with Friends';
+
+  @override
+  String get settingsRateApp => 'Rate the App';
+
+  @override
+  String get settingsPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsGameplay => 'Gameplay';
+
+  @override
+  String get settingsApp => 'App';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get violationConsecutive =>
+      'Violation: Three consecutive identical values are not allowed!';
+
+  @override
+  String get violationImbalance =>
+      'Violation: Each row/column must have equal numbers of 0 and 1!';
+
+  @override
+  String get violationDuplicate =>
+      'Violation: No two identical rows or columns allowed!';
+
+  @override
+  String timerSemanticLabel(String minutes, String seconds) {
+    return 'Duration: $minutes minutes $seconds seconds';
+  }
+
+  @override
+  String streakDays(int streak) {
+    return '$streak-day streak';
+  }
+
+  @override
+  String get continueGame => 'Continue';
+
+  @override
+  String get constrainedBinaryPuzzle => 'Constrained Binary Puzzle';
+
+  @override
+  String get notPlayed => 'Not played';
+
+  @override
+  String get consistency => 'Consistency';
+
+  @override
+  String get puzzlesUnit => 'puzzles';
+
+  @override
+  String nextRankIn(int count) {
+    return '$count achievements to next rank';
+  }
+
+  @override
+  String get shareError => 'Error: Sharing failed.';
+
+  @override
+  String get strategyHint => 'Strategy hint...';
+
+  @override
+  String get infoTooltip => 'Info';
+
+  @override
+  String get cellEmpty => 'Empty cell';
+
+  @override
+  String cellFixedLabel(String v) {
+    return 'Fixed cell: $v';
+  }
+
+  @override
+  String cellValueLabel(String v) {
+    return 'Cell: $v';
+  }
 }

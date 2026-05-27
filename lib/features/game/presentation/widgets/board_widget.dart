@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/core/theme/spacing.dart';
+import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/domain/entities/hint_data.dart';
@@ -30,8 +31,8 @@ class BoardWidget extends StatefulWidget {
   final int              hintStage;
   final PlusConstraints? constraints;
   final bool             colorBlindMode;
-  final GameSymbolTheme  symbolTheme;
   final bool             showErrors;
+  final GameSymbolTheme  symbolTheme;
 
   const BoardWidget({
     super.key,
@@ -41,8 +42,8 @@ class BoardWidget extends StatefulWidget {
     this.hintStage      = 0,
     this.constraints,
     this.colorBlindMode = false,
-    this.symbolTheme    = GameSymbolTheme.zeroOne,
     this.showErrors     = true,
+    this.symbolTheme    = GameSymbolTheme.zeroOne,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -162,6 +163,7 @@ class _BoardWidgetState extends State<BoardWidget>
       });
 
       final msg = _violationMessage(
+        AppLocalizations.of(context)!,
         _detectViolationType(widget.board, changedRow, changedCol!),
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -343,14 +345,12 @@ class _BoardWidgetState extends State<BoardWidget>
     return _ViolationType.duplicate;
   }
 
-  String _violationMessage(_ViolationType type) => switch (type) {
-    _ViolationType.consecutive =>
-        'İhlal: Üç ardışık aynı değer kullanılamaz!',
-    _ViolationType.imbalance   =>
-        'İhlal: Satır/sütunda eşit sayıda 0 ve 1 bulunmalı!',
-    _ViolationType.duplicate   =>
-        'İhlal: Aynı satır veya sütun tekrar edemez!',
-  };
+  String _violationMessage(AppLocalizations l10n, _ViolationType type) =>
+      switch (type) {
+        _ViolationType.consecutive => l10n.violationConsecutive,
+        _ViolationType.imbalance   => l10n.violationImbalance,
+        _ViolationType.duplicate   => l10n.violationDuplicate,
+      };
 
   // ── Build ─────────────────────────────────────────────────────────────────
 

@@ -11,7 +11,6 @@ import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
-import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
@@ -19,7 +18,6 @@ import 'package:binarix/features/settings/presentation/cubit/settings_state.dart
 import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
-import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
@@ -184,7 +182,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         } else if (state is GameInProgress && state.session.hintStage == 2) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content:  Text(state.session.activeHint?.message ?? 'Strateji önerisi...'),
+              content:  Text(state.session.activeHint?.message ?? AppLocalizations.of(context)!.strategyHint),
               duration: const Duration(seconds: 4),
               behavior: SnackBarBehavior.floating,
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
@@ -209,7 +207,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             if (state is GameInProgress) ...[
               IconButton(
                 icon:    const Icon(Icons.info_outline_rounded),
-                tooltip: 'Bilgi',
+                tooltip: l10n.infoTooltip,
                 onPressed: () => _showInfoDialog(context, state.session),
               ),
             ],
@@ -258,9 +256,9 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     return BlocBuilder<SettingsCubit, SettingsState>(
       buildWhen: (prev, curr) =>
           prev.colorBlindMode    != curr.colorBlindMode ||
-          prev.activeSymbolTheme != curr.activeSymbolTheme ||
-          prev.showErrors        != curr.showErrors ||
-          prev.showTimer         != curr.showTimer,
+          prev.showErrors        != curr.showErrors     ||
+          prev.showTimer         != curr.showTimer      ||
+          prev.activeSymbolTheme != curr.activeSymbolTheme,
       builder: (context, settings) => SafeArea(
         child: Column(
           children: [
@@ -281,8 +279,8 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     hintStage:      state is GameInProgress ? state.session.hintStage  : 0,
                     constraints:    session.constraints,
                     colorBlindMode: settings.colorBlindMode,
-                    symbolTheme:    settings.activeSymbolTheme,
                     showErrors:     settings.showErrors,
+                    symbolTheme:    settings.activeSymbolTheme,
                   ),
                 ),
               ),
@@ -372,7 +370,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        'Künye',
+                        l10n.infoPanelTitle,
                         style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
                           fontWeight:          FontWeight.w700,
                           color:               cs.primary,
@@ -503,6 +501,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   }
 
   void _showCompletionDialog(BuildContext context, GameCompleted state) {
+    final settingsState = context.read<SettingsCubit>().state;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
@@ -511,8 +510,8 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             state:          state,
             board:          state.session.board,
             constraints:    state.session.constraints,
-            symbolTheme:    context.read<SettingsCubit>().state.activeSymbolTheme,
-            colorBlindMode: context.read<SettingsCubit>().state.colorBlindMode,
+            colorBlindMode: settingsState.colorBlindMode,
+            symbolTheme:    settingsState.activeSymbolTheme,
           ),
         ),
       ),
