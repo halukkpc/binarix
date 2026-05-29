@@ -9,6 +9,7 @@ import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/ads/ad_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
@@ -296,7 +297,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     _GameActionButton(
                       icon: Icons.lightbulb_outline,
                       label: l10n.hint,
-                      onTap: () => context.read<GameBloc>().add(const HintRequested()),
+                      onTap: () => _onHintTapped(context, session.hintStage),
                       count: session.hintsUsed,
                     ),
                     _GameActionButton(
@@ -500,22 +501,55 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     }
   }
 
+  void _onHintTapped(BuildContext context, int hintStage) {
+    // Stage 2 → değer yerleştirme adımında rewarded reklam göster
+    if (hintStage == 2) {
+      AdService.instance.showRewarded(
+        onRewarded: () {
+          if (context.mounted) {
+            context.read<GameBloc>().add(const HintRequested());
+          }
+        },
+        onFailed: () {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context)!.rewardedAdFailed),
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          }
+        },
+      );
+      return;
+    }
+    context.read<GameBloc>().add(const HintRequested());
+  }
+
   void _showCompletionDialog(BuildContext context, GameCompleted state) {
     final settingsState = context.read<SettingsCubit>().state;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider.value(
-          value: context.read<GameBloc>(),
-          child: GameWinPage(
-            state:          state,
-            board:          state.session.board,
-            constraints:    state.session.constraints,
-            colorBlindMode: settingsState.colorBlindMode,
-            symbolTheme:    settingsState.activeSymbolTheme,
+    final bloc          = context.read<GameBloc>();
+
+    void navigateToWin() {
+      if (!context.mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider.value(
+            value: bloc,
+            child: GameWinPage(
+              state:          state,
+              board:          state.session.board,
+              constraints:    state.session.constraints,
+              colorBlindMode: settingsState.colorBlindMode,
+              symbolTheme:    settingsState.activeSymbolTheme,
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
+    AdService.instance.showInterstitial(onDismissed: navigateToWin);
   }
 }
 

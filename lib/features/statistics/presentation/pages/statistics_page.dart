@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
@@ -479,6 +480,7 @@ class _DailyActivityGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorBlindMode = context.select((SettingsCubit c) => c.state.colorBlindMode);
     return GridView.count(
       crossAxisCount: 7,
       shrinkWrap: true,
@@ -488,11 +490,17 @@ class _DailyActivityGrid extends StatelessWidget {
       children: List.generate(activity.length, (index) {
         final isActive = activity[index];
         final cs = Theme.of(context).colorScheme;
+        final activeColor = colorBlindMode
+            ? const Color(0xFF0072B2)
+            : ColorTokens.primary;
         return Container(
           decoration: BoxDecoration(
-            color: isActive ? ColorTokens.primary : cs.outlineVariant,
+            color: isActive ? activeColor : cs.outlineVariant,
             borderRadius: BorderRadius.circular(6),
           ),
+          child: colorBlindMode && isActive
+              ? const Icon(Icons.check_rounded, size: 10, color: Colors.white)
+              : null,
         );
       }),
     );

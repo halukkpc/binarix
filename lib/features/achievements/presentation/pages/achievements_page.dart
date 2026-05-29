@@ -7,6 +7,7 @@ import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/achievements/domain/entities/achievement.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_state.dart';
+import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 
 class AchievementsPage extends StatelessWidget {
   const AchievementsPage({super.key});
@@ -82,9 +83,10 @@ class _AchievementTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs      = Theme.of(context).colorScheme;
-    final l10n    = AppLocalizations.of(context)!;
-    final locked  = !achievement.isUnlocked;
+    final cs             = Theme.of(context).colorScheme;
+    final l10n           = AppLocalizations.of(context)!;
+    final locked         = !achievement.isUnlocked;
+    final colorBlindMode = context.select((SettingsCubit c) => c.state.colorBlindMode);
 
     final title = _resolveKey(l10n, achievement.titleKey);
     final desc  = _resolveKey(l10n, achievement.descKey);
@@ -98,15 +100,15 @@ class _AchievementTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: locked
-              ? cs.outlineVariant.withValues(alpha: 0.3)
-              : cs.primary.withValues(alpha: 0.35),
-          width: locked ? 0.5 : 1.0,
+              ? cs.outlineVariant.withValues(alpha: colorBlindMode ? 0.6 : 0.3)
+              : cs.primary.withValues(alpha: colorBlindMode ? 0.7 : 0.35),
+          width: locked ? (colorBlindMode ? 1.0 : 0.5) : (colorBlindMode ? 2.0 : 1.0),
         ),
       ),
       child: ListTile(
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: _LeadingIcon(isUnlocked: !locked, category: achievement.category),
+        leading: _LeadingIcon(isUnlocked: !locked, category: achievement.category, colorBlindMode: colorBlindMode),
         title: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -118,7 +120,7 @@ class _AchievementTile extends StatelessWidget {
               fontSize:            15,
               fontWeight:          FontWeight.w700,
               color:               locked
-                  ? cs.onSurface.withValues(alpha: 0.4)
+                  ? cs.onSurface.withValues(alpha: colorBlindMode ? 0.55 : 0.4)
                   : cs.onSurface,
               leadingDistribution: TextLeadingDistribution.even,
               height:              1.2,
@@ -135,7 +137,7 @@ class _AchievementTile extends StatelessWidget {
             style: TextStyle(
               fontSize:            13,
               color:               locked
-                  ? cs.onSurface.withValues(alpha: 0.3)
+                  ? cs.onSurface.withValues(alpha: colorBlindMode ? 0.45 : 0.3)
                   : cs.onSurface.withValues(alpha: 0.7),
               leadingDistribution: TextLeadingDistribution.even,
               height:              1.3,
@@ -143,9 +145,12 @@ class _AchievementTile extends StatelessWidget {
           ),
         ),
         trailing: locked
-            ? Icon(Icons.lock_outline, size: 18,
-                color: cs.onSurface.withValues(alpha: 0.25))
-            : Icon(Icons.check_circle_rounded, size: 22, color: cs.primary),
+            ? Icon(Icons.lock_rounded,
+                size:  colorBlindMode ? 22 : 18,
+                color: cs.onSurface.withValues(alpha: colorBlindMode ? 0.55 : 0.25))
+            : Icon(Icons.check_circle_rounded,
+                size:  colorBlindMode ? 26 : 22,
+                color: cs.primary),
       ),
     );
   }
@@ -284,7 +289,8 @@ class _AchievementTile extends StatelessWidget {
 class _LeadingIcon extends StatelessWidget {
   final bool isUnlocked;
   final AchievementCategory category;
-  const _LeadingIcon({required this.isUnlocked, required this.category});
+  final bool colorBlindMode;
+  const _LeadingIcon({required this.isUnlocked, required this.category, required this.colorBlindMode});
 
   @override
   Widget build(BuildContext context) {
@@ -297,20 +303,27 @@ class _LeadingIcon extends StatelessWidget {
       AchievementCategory.binaryPlus => Icons.add_circle_outline,
       AchievementCategory.secret     => Icons.help_outline_rounded,
     };
+    final size = colorBlindMode ? 48.0 : 40.0;
     return Container(
-      width: 40, height: 40,
+      width: size, height: size,
       decoration: BoxDecoration(
         color: isUnlocked
-            ? cs.primary.withValues(alpha: 0.15)
-            : cs.onSurface.withValues(alpha: 0.06),
+            ? cs.primary.withValues(alpha: colorBlindMode ? 0.22 : 0.15)
+            : cs.onSurface.withValues(alpha: colorBlindMode ? 0.10 : 0.06),
         shape: BoxShape.circle,
+        border: colorBlindMode ? Border.all(
+          color: isUnlocked
+              ? cs.primary.withValues(alpha: 0.5)
+              : cs.onSurface.withValues(alpha: 0.2),
+          width: 1.5,
+        ) : null,
       ),
       child: Icon(
         icon,
-        size: 20,
+        size: colorBlindMode ? 24 : 20,
         color: isUnlocked
             ? cs.primary
-            : cs.onSurface.withValues(alpha: 0.25),
+            : cs.onSurface.withValues(alpha: colorBlindMode ? 0.4 : 0.25),
       ),
     );
   }

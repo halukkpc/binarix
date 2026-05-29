@@ -325,5 +325,7 @@
     "placeholders": {
       "v": { "type": "String" }
     }
-  }
+  },
+  "rewardedAdFailed": "Reklam yüklenemedi. Lütfen tekrar deneyin.",
+  "allRightsReserved": "Tüm hakları saklıdır."
 }

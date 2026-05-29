@@ -891,4 +891,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String cellValueLabel(String v) {
     return 'Cell: $v';
   }
+
+  @override
+  String get rewardedAdFailed => 'Ad could not be loaded. Please try again.';
+
+  @override
+  String get allRightsReserved => 'All rights reserved.';
 }

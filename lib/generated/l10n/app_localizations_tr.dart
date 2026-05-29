@@ -879,4 +879,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String cellValueLabel(String v) {
     return 'Hücre: $v';
   }
+
+  @override
+  String get rewardedAdFailed => 'Reklam yüklenemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get allRightsReserved => 'Tüm hakları saklıdır.';
 }

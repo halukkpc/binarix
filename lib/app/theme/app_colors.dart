@@ -56,4 +56,10 @@ abstract final class AppColors {
   // ── Renk körü paleti (Wong) ───────────────────────────
   static const Color cellOneColorBlind  = Color(0xFF0072B2);
   static const Color cellZeroColorBlind = Color(0xFFE69F00);
+
+  // ── Renk körü zorluk renkleri (Wong 8-renk paleti) ────
+  static const Color difficultyEasyColorBlind   = Color(0xFF009E73); // Mavi-yeşil
+  static const Color difficultyMediumColorBlind = Color(0xFFE69F00); // Turuncu
+  static const Color difficultyHardColorBlind   = Color(0xFF0072B2); // Mavi
+  static const Color difficultyExpertColorBlind = Color(0xFFD55E00); // Vermilyon
 }

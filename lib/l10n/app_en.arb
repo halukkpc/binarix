@@ -325,5 +325,7 @@
     "placeholders": {
       "v": { "type": "String" }
     }
-  }
+  },
+  "rewardedAdFailed": "Ad could not be loaded. Please try again.",
+  "allRightsReserved": "All rights reserved."
 }

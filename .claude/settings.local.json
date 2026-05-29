@@ -15,7 +15,13 @@
       "PowerShell(keytool -list -v -keystore \"$env:USERPROFILE\\\\.android\\\\debug.keystore\" -alias androiddebugkey -storepass android -keypass android 2>&1 | Select-String \"SHA1\")",
       "PowerShell($javaCmd = Get-Command java -ErrorAction SilentlyContinue; if \\($javaCmd\\) { Split-Path $javaCmd.Source } else { $env:JAVA_HOME })",
       "PowerShell(flutterfire --version 2>&1)",
-      "PowerShell(Get-ChildItem -Path \"lib\\\\features\\\\settings\\\\presentation\\\\cubit\\\\settings_state.dart\", \"lib\\\\features\\\\settings\\\\presentation\\\\cubit\\\\settings_cubit.dart\", \"lib\\\\features\\\\game\\\\presentation\\\\widgets\\\\cell_widget.dart\" | ForEach-Object { Select-String -Path $_ -Pattern \"colorBlind|colorblind|color_blind|ColorBlind\" | Select-Object -Property Filename, LineNumber, Line }; echo \"---\"; Select-String -Path \"lib\\\\features\\\\game\\\\presentation\\\\widgets\\\\board_widget.dart\" -Pattern \"colorBlind|colorblind|color_blind|ColorBlind\" | Select-Object -Property Filename, LineNumber, Line)"
+      "PowerShell(Get-ChildItem -Path \"lib\\\\features\\\\settings\\\\presentation\\\\cubit\\\\settings_state.dart\", \"lib\\\\features\\\\settings\\\\presentation\\\\cubit\\\\settings_cubit.dart\", \"lib\\\\features\\\\game\\\\presentation\\\\widgets\\\\cell_widget.dart\" | ForEach-Object { Select-String -Path $_ -Pattern \"colorBlind|colorblind|color_blind|ColorBlind\" | Select-Object -Property Filename, LineNumber, Line }; echo \"---\"; Select-String -Path \"lib\\\\features\\\\game\\\\presentation\\\\widgets\\\\board_widget.dart\" -Pattern \"colorBlind|colorblind|color_blind|ColorBlind\" | Select-Object -Property Filename, LineNumber, Line)",
+      "Bash(Get-ChildItem -Path \"C:\\\\projects\\\\binarix\" -Force)",
+      "Bash(Select-Object Name, PSIsContainer)",
+      "Bash(git -C \"C:\\\\projects\\\\binarix\" log --oneline -10)",
+      "Bash(flutter doctor *)",
+      "Bash(\"C:\\\\Program Files\\\\Android\\\\Android Studio\\\\jbr\\\\bin\\\\keytool\" -list -v -keystore \"C:\\\\projects\\\\binarix\\\\android\\\\app\\\\binarix-release.jks\" -alias binarix -storepass 437453hk8U0)",
+      "Bash(findstr /r /s \"colorBlind\" lib\\\\features lib\\\\core --include:*.dart)"
     ]
   }
 }

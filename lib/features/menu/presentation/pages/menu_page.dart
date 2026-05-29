@@ -16,6 +16,7 @@ import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
+import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 
 const _kLockedSizes = <int>{};
 
@@ -535,9 +536,13 @@ class _StreakBanner extends StatelessWidget {
         final info = context.read<AchievementCubit>().streakInfo;
         if (info.streak == 0) return const SizedBox.shrink();
 
-        final cs       = Theme.of(context).colorScheme;
-        final isActive = info.playedToday;
-        final color    = isActive ? Colors.orange : cs.onSurfaceVariant.withValues(alpha: 0.5);
+        final cs             = Theme.of(context).colorScheme;
+        final isActive       = info.playedToday;
+        final colorBlindMode = context.read<SettingsCubit>().state.colorBlindMode;
+
+        final color = isActive
+            ? (colorBlindMode ? const Color(0xFFE69F00) : Colors.orange)
+            : cs.onSurfaceVariant.withValues(alpha: 0.5);
 
         return Padding(
           padding: const EdgeInsets.only(bottom: Spacing.sm),
@@ -547,16 +552,23 @@ class _StreakBanner extends StatelessWidget {
               Icon(
                 isActive ? Icons.local_fire_department : Icons.local_fire_department_outlined,
                 color: color,
-                size: 18,
+                size: colorBlindMode ? 22 : 18,
               ),
               const SizedBox(width: 4),
               Text(
                 AppLocalizations.of(context)!.streakDays(info.streak),
                 style: AppTextStyles.labelSmall.copyWith(
                   color:      color,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
+                  fontSize:   colorBlindMode ? 13 : null,
+                  decoration: isActive && colorBlindMode ? TextDecoration.underline : null,
+                  decorationColor: color,
                 ),
               ),
+              if (colorBlindMode && isActive) ...[
+                const SizedBox(width: 4),
+                Icon(Icons.check_circle_rounded, size: 14, color: color),
+              ],
             ],
           ),
         );

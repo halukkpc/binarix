@@ -17,7 +17,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), _navigateToMenu);
+    Future.delayed(const Duration(milliseconds: 1500), _navigateToMenu);
   }
 
   Future<void> _navigateToMenu() async {

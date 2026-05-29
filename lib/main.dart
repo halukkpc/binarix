@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:binarix/app/app.dart';
+import 'package:binarix/core/ads/ad_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/firebase_options.dart';
 
@@ -16,6 +17,8 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+
+  await AdService.instance.initialize();
 
   // Bağımlılık enjeksiyonu başlat
   try {

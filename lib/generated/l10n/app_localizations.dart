@@ -1752,6 +1752,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cell: {v}'**
   String cellValueLabel(String v);
+
+  /// No description provided for @rewardedAdFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad could not be loaded. Please try again.'**
+  String get rewardedAdFailed;
+
+  /// No description provided for @allRightsReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'All rights reserved.'**
+  String get allRightsReserved;
 }
 
 class _AppLocalizationsDelegate

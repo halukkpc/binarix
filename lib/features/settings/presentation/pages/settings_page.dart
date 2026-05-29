@@ -174,14 +174,38 @@ class _SettingsPageState extends State<SettingsPage> {
                     trailingIcon: Icons.open_in_new_rounded,
                     onTap: () => _launch(_kPrivacyUrl),
                   ),
-                  const _RowDivider(),
-                  _NavRow(
-                    icon: Icons.info_outline_rounded,
-                    label: l10n.settingsVersion,
-                    trailing: _version,
-                    onTap: () {},
-                  ),
                 ]),
+
+                const SizedBox(height: Spacing.xl),
+
+                // ── Alt bilgi ─────────────────────────────────────────────
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        'Binarix',
+                        style: AppTextStyles.titleMedium.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${l10n.settingsVersion} $_version',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '© 2026 Logiko.',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
                 const SizedBox(height: Spacing.xl),
               ],
@@ -208,8 +232,9 @@ class _SettingsPageState extends State<SettingsPage> {
     SettingsState     state,
     SettingsCubit     cubit,
   ) {
-    final cs     = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cs             = Theme.of(context).colorScheme;
+    final isDark         = Theme.of(context).brightness == Brightness.dark;
+    final colorBlindMode = state.colorBlindMode;
 
     showModalBottomSheet<void>(
       context: context,
@@ -288,9 +313,10 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 for (final theme in GameSymbolTheme.values)
                   _SymbolThemeCard(
-                    theme:    theme,
-                    selected: state.activeSymbolTheme == theme,
-                    isDark:   isDark,
+                    theme:          theme,
+                    selected:       state.activeSymbolTheme == theme,
+                    isDark:         isDark,
+                    colorBlindMode: colorBlindMode,
                     onTap: () {
                       cubit.setSymbolTheme(theme);
                       Navigator.pop(context);
@@ -679,12 +705,14 @@ class _SymbolThemeCard extends StatelessWidget {
   final GameSymbolTheme theme;
   final bool            selected;
   final bool            isDark;
+  final bool            colorBlindMode;
   final VoidCallback    onTap;
 
   const _SymbolThemeCard({
     required this.theme,
     required this.selected,
     required this.isDark,
+    required this.colorBlindMode,
     required this.onTap,
   });
 
@@ -734,9 +762,9 @@ class _SymbolThemeCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _MiniThemeCell(theme: theme, value: 1, isDark: isDark),
+                      _MiniThemeCell(theme: theme, value: 1, isDark: isDark, colorBlindMode: colorBlindMode),
                       const SizedBox(width: 8),
-                      _MiniThemeCell(theme: theme, value: 0, isDark: isDark),
+                      _MiniThemeCell(theme: theme, value: 0, isDark: isDark, colorBlindMode: colorBlindMode),
                     ],
                   ),
                 ],
@@ -775,24 +803,29 @@ class _MiniThemeCell extends StatelessWidget {
   final GameSymbolTheme theme;
   final int             value;
   final bool            isDark;
+  final bool            colorBlindMode;
 
   const _MiniThemeCell({
     required this.theme,
     required this.value,
     required this.isDark,
+    this.colorBlindMode = false,
   });
 
   Color get _bg {
     if (theme == GameSymbolTheme.blueGreen) {
       return value == 1 ? const Color(0xFF1E88E5) : const Color(0xFF43A047);
     }
-    if (value == 1) return const Color(0xFFE8B4B8); // AppColors.cellOne
-    return isDark ? const Color(0xFF3A4A5A) : const Color(0xFF8BB4D8); // cellZero
+    if (colorBlindMode) {
+      return value == 1 ? const Color(0xFF0072B2) : const Color(0xFFE69F00);
+    }
+    if (value == 1) return const Color(0xFFE8B4B8);
+    return isDark ? const Color(0xFF3A4A5A) : const Color(0xFF8BB4D8);
   }
 
   Color get _fg {
     if (theme == GameSymbolTheme.blueGreen) return Colors.white;
-    // value=1 (açık pembe) → beyaz, value=0 (mavi) → beyaz/koyu
+    if (colorBlindMode) return Colors.white;
     return value == 1
         ? Colors.white
         : isDark
