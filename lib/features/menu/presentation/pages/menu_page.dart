@@ -91,55 +91,13 @@ class _MenuPageState extends State<MenuPage> {
     ).then((_) => _refreshMenuState());
   }
 
-  void _showEnterIdDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
-    String? errorText;
-
-    showDialog<void>(
+  Future<void> _showEnterIdDialog(BuildContext context) async {
+    final args = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AlertDialog(
-          title: Text(l10n.enterPuzzleId),
-          content: TextField(
-            controller: controller,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              hintText: 'BX-6-H-C-2CRPQ7KS',
-              errorText: errorText,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.cancel),
-            ),
-            TextButton(
-              child: Text(l10n.play),
-              onPressed: () {
-                final params = PuzzleIdService().decode(controller.text);
-                if (params == null) {
-                  setModalState(() => errorText = l10n.puzzleIdInvalid);
-                  return;
-                }
-                final args = {
-                  'gridSize':   params.gridSize,
-                  'difficulty': params.difficulty.name,
-                  'seed':       params.seed,
-                  'gameMode':   params.gameMode.name,
-                };
-                Navigator.pop(ctx);
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (context.mounted) {
-                    Navigator.pushNamed(context, AppRoutes.game, arguments: args);
-                  }
-                });
-              },
-            ),
-          ],
-        ),
-      ),
-    ).then((_) => controller.dispose());
+      builder: (_) => const _EnterIdDialog(),
+    );
+    if (!context.mounted || args == null) return;
+    Navigator.pushNamed(context, AppRoutes.game, arguments: args);
   }
 
   @override
@@ -653,6 +611,62 @@ class _PlayButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _EnterIdDialog extends StatefulWidget {
+  const _EnterIdDialog();
+
+  @override
+  State<_EnterIdDialog> createState() => _EnterIdDialogState();
+}
+
+class _EnterIdDialogState extends State<_EnterIdDialog> {
+  final _controller = TextEditingController();
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.enterPuzzleId),
+      content: TextField(
+        controller: _controller,
+        textCapitalization: TextCapitalization.characters,
+        decoration: InputDecoration(
+          hintText: 'BX-6-H-C-2CRPQ7KS',
+          errorText: _errorText,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          child: Text(l10n.play),
+          onPressed: () {
+            final params = PuzzleIdService().decode(_controller.text);
+            if (params == null) {
+              setState(() => _errorText = l10n.puzzleIdInvalid);
+              return;
+            }
+            Navigator.pop(context, {
+              'gridSize':   params.gridSize,
+              'difficulty': params.difficulty.name,
+              'seed':       params.seed,
+              'gameMode':   params.gameMode.name,
+            });
+          },
+        ),
+      ],
     );
   }
 }

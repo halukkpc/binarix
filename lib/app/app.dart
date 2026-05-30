@@ -6,7 +6,6 @@ import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 import 'package:binarix/core/theme/app_theme.dart'; // Yeni dosyamızı referans alıyor
@@ -24,9 +23,6 @@ class BinarixApp extends StatelessWidget {
         ),
         BlocProvider<AchievementCubit>(
           create: (_) => di.sl<AchievementCubit>(),
-        ),
-        BlocProvider<GameBloc>(
-          create: (_) => di.sl<GameBloc>(),
         ),
         BlocProvider<AuthCubit>(
           create: (_) => di.sl<AuthCubit>()..initialize(),

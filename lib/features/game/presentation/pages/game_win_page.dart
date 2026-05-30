@@ -215,8 +215,9 @@ class _GameWinPageState extends State<GameWinPage>
                     child: AppButton(
                       label: l10n.playAgain,
                       onTap: () {
+                        final bloc = context.read<GameBloc>();
                         Navigator.pop(context);
-                        context.read<GameBloc>().add(StartGame(
+                        bloc.add(StartGame(
                           gridSize:   s.gridSize,
                           difficulty: s.difficulty,
                           gameMode:   s.gameMode,
