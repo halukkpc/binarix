@@ -259,7 +259,8 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           prev.colorBlindMode    != curr.colorBlindMode ||
           prev.showErrors        != curr.showErrors     ||
           prev.showTimer         != curr.showTimer      ||
-          prev.activeSymbolTheme != curr.activeSymbolTheme,
+          prev.activeSymbolTheme != curr.activeSymbolTheme ||
+          prev.hapticEnabled     != curr.hapticEnabled,
       builder: (context, settings) => SafeArea(
         child: Column(
           children: [
@@ -282,6 +283,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     colorBlindMode: settings.colorBlindMode,
                     showErrors:     settings.showErrors,
                     symbolTheme:    settings.activeSymbolTheme,
+                    hapticEnabled:  settings.hapticEnabled,
                   ),
                 ),
               ),

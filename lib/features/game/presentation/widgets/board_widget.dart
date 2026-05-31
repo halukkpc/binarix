@@ -33,6 +33,7 @@ class BoardWidget extends StatefulWidget {
   final bool             colorBlindMode;
   final bool             showErrors;
   final GameSymbolTheme  symbolTheme;
+  final bool             hapticEnabled;
 
   const BoardWidget({
     super.key,
@@ -44,6 +45,7 @@ class BoardWidget extends StatefulWidget {
     this.colorBlindMode = false,
     this.showErrors     = true,
     this.symbolTheme    = GameSymbolTheme.zeroOne,
+    this.hapticEnabled  = true,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -146,7 +148,7 @@ class _BoardWidgetState extends State<BoardWidget>
 
     // ── İhlal Durumu ──────────────────────────────────────
     if (isNewViolation && widget.showErrors) {
-      HapticFeedback.heavyImpact();
+      if (widget.hapticEnabled) HapticFeedback.heavyImpact();
 
       setState(() {
         _shakingRow = changedRow;
@@ -216,7 +218,7 @@ class _BoardWidgetState extends State<BoardWidget>
                                !_completedCols.contains(changedCol));
 
     if (newlyCompletedRow || newlyCompletedCol) {
-      HapticFeedback.lightImpact(); // Başarı için hafif titreşim
+      if (widget.hapticEnabled) HapticFeedback.lightImpact();
       
       setState(() {
         if (newlyCompletedRow) _flashingRows.add(changedRow);
@@ -508,6 +510,7 @@ class _BoardWidgetState extends State<BoardWidget>
       isCompleted:    isCompleted,
       colorBlindMode: widget.colorBlindMode,
       symbolTheme:    widget.symbolTheme,
+      hapticEnabled:  widget.hapticEnabled,
       onTap: widget.interactive
           ? () => context.read<GameBloc>().add(CellTapped(row: r, col: c))
           : null,

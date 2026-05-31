@@ -311,8 +311,8 @@ class _GameWinPageState extends State<GameWinPage>
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingL),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 260),
+                AspectRatio(
+                  aspectRatio: 1.0,
                   child: BoardWidget(
                     board:          widget.board,
                     constraints:    widget.constraints,

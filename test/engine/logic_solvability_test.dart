@@ -30,7 +30,7 @@ HintEngineLevel _maxAllowed(TakuzuDifficulty d) => switch (d) {
 String _fmt(String label, int ok, int total, List<String> failures) {
   final status = failures.isEmpty ? '✓' : '✗';
   return '$status $label  OK: $ok/$total'
-      '${failures.isEmpty ? '' : '\n  ' + failures.join('\n  ')}';
+      '${failures.isEmpty ? '' : '\n  ${failures.join('\n  ')}'}';
 }
 
 void main() {

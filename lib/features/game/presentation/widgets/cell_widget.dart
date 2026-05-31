@@ -33,6 +33,7 @@ class CellWidget extends StatefulWidget {
   final bool            isCompleted;
   final bool            colorBlindMode;
   final GameSymbolTheme symbolTheme;
+  final bool            hapticEnabled;
   final VoidCallback?   onTap;
 
   const CellWidget({
@@ -44,6 +45,7 @@ class CellWidget extends StatefulWidget {
     this.isCompleted    = false,
     this.colorBlindMode = false,
     this.symbolTheme    = GameSymbolTheme.zeroOne,
+    this.hapticEnabled  = true,
     this.onTap,
   });
 
@@ -55,7 +57,7 @@ class _CellWidgetState extends State<CellWidget> {
   bool _showLock = false;
 
   void _onGivenTap() {
-    HapticFeedback.lightImpact();
+    if (widget.hapticEnabled) HapticFeedback.lightImpact();
     setState(() => _showLock = true);
     Future.delayed(const Duration(milliseconds: 600), () {
       if (mounted) setState(() => _showLock = false);
@@ -157,7 +159,7 @@ class _CellWidgetState extends State<CellWidget> {
         onTap: cell.isGiven
             ? _onGivenTap
             : () {
-                HapticFeedback.lightImpact();
+                if (widget.hapticEnabled) HapticFeedback.lightImpact();
                 widget.onTap?.call();
               },
 child: AnimatedContainer(

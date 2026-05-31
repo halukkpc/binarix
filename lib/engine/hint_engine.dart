@@ -682,9 +682,9 @@ _PropStep? _findForcedCell(List<int> board, int n, int half) {
       int ones = 0, zeros = 0, firstEmpty = -1;
       for (int c = 0; c < n; c++) {
         final v = at(r, c);
-        if (v == 1) ones++;
-        else if (v == 0) zeros++;
-        else if (firstEmpty == -1) firstEmpty = c;
+        if (v == 1) { ones++; }
+        else if (v == 0) { zeros++; }
+        else if (firstEmpty == -1) { firstEmpty = c; }
       }
       if (firstEmpty != -1) {
         if (ones == half) {
@@ -775,9 +775,9 @@ _PropStep? _findForcedCell(List<int> board, int n, int half) {
       int ones = 0, zeros = 0, firstEmptyRow = -1;
       for (int r = 0; r < n; r++) {
         final v = at(r, c);
-        if (v == 1) ones++;
-        else if (v == 0) zeros++;
-        else if (firstEmptyRow == -1) firstEmptyRow = r;
+        if (v == 1) { ones++; }
+        else if (v == 0) { zeros++; }
+        else if (firstEmptyRow == -1) { firstEmptyRow = r; }
       }
       if (firstEmptyRow != -1) {
         if (ones == half) {

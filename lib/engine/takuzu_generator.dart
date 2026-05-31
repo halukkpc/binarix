@@ -14,19 +14,19 @@ class TakuzuGenerator {
   // Büyük boyutlar için garantili başlangıç şablonları (Seeds)
   static const Map<int, List<String>> _templates = {
     10: [
-      "0110011001", "1001100110", "0101100110", "1010011001", "1100101001",
-      "0011010110", "0110101001", "1001010110", "0110100110", "1001011001"
+      '0110011001', '1001100110', '0101100110', '1010011001', '1100101001',
+      '0011010110', '0110101001', '1001010110', '0110100110', '1001011001',
     ],
     12: [
-      "011010100110", "100101011001", "010110011001", "101001100110",
-      "011001101010", "100110010101", "110010100101", "001101011010",
-      "110010011001", "001101100110", "101001101001", "010110010110"
+      '011010100110', '100101011001', '010110011001', '101001100110',
+      '011001101010', '100110010101', '110010100101', '001101011010',
+      '110010011001', '001101100110', '101001101001', '010110010110',
     ],
     14: [
-      "10011001101001", "00110011001101", "11001100110010", "11001101010010",
-      "00110010101101", "11001010110010", "00101101001101", "00110100101011",
-      "11001010110100", "00110101001011", "11010110010100", "11001001101010",
-      "00110011010101", "01100110010110"
+      '10011001101001', '00110011001101', '11001100110010', '11001101010010',
+      '00110010101101', '11001010110010', '00101101001101', '00110100101011',
+      '11001010110100', '00110101001011', '11010110010100', '11001001101010',
+      '00110011010101', '01100110010110',
     ],
   };
 
@@ -114,7 +114,7 @@ class TakuzuGenerator {
 
     // Küçük boyutlar için (4, 6, 8) hala backtracking hızlıdır
     // Büyük tahtalarda (10+) geçerli bir dizilim bulmak daha zordur, deneme sayısını artıralım
-    final maxAttempts = 10;
+    const maxAttempts = 10;
     for (int attempt = 0; attempt < maxAttempts; attempt++) {
       final board = TakuzuBoard(size);
       if (_simpleFill(board, 0, 0)) {
@@ -135,7 +135,6 @@ class TakuzuGenerator {
       
       // Rastgele ipucu miktarını dinamik yapalım.
       // Çok fazla ipucu çelişki yaratır, çok azı solver'ın aynı yere takılmasına neden olur.
-      final targetHints = size + _rng.nextInt(size); 
       int hints = 0;
       while (hints < size) {
         final r = _rng.nextInt(size);
@@ -224,7 +223,7 @@ class TakuzuGenerator {
   // Basit karıştırma (SADECE 3 işlem)
   // ------------------------------------------------------------------
   TakuzuBoard _simpleShuffle(TakuzuBoard base) {
-    var board = TakuzuBoard.from(base);
+    final board = TakuzuBoard.from(base);
     final size = board.size;
 
     // 1. Transpoze (Matrisin devri) - Her zaman geçerlidir ve yapıyı tamamen değiştirir
@@ -275,8 +274,8 @@ class TakuzuGenerator {
       final v1 = board.get(r1, c);
       final v2 = board.get(r2, c);
       
-      if (v2 == -1) board.clear(r1, c); else board.set(r1, c, v2);
-      if (v1 == -1) board.clear(r2, c); else board.set(r2, c, v1);
+      if (v2 == -1) { board.clear(r1, c); } else { board.set(r1, c, v2); }
+      if (v1 == -1) { board.clear(r2, c); } else { board.set(r2, c, v1); }
     }
   }
   
@@ -285,8 +284,8 @@ class TakuzuGenerator {
       final v1 = board.get(r, c1);
       final v2 = board.get(r, c2);
 
-      if (v2 == -1) board.clear(r, c1); else board.set(r, c1, v2);
-      if (v1 == -1) board.clear(r, c2); else board.set(r, c2, v1);
+      if (v2 == -1) { board.clear(r, c1); } else { board.set(r, c1, v2); }
+      if (v1 == -1) { board.clear(r, c2); } else { board.set(r, c2, v1); }
     }
   }
   

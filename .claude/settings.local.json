@@ -21,7 +21,13 @@
       "Bash(git -C \"C:\\\\projects\\\\binarix\" log --oneline -10)",
       "Bash(flutter doctor *)",
       "Bash(\"C:\\\\Program Files\\\\Android\\\\Android Studio\\\\jbr\\\\bin\\\\keytool\" -list -v -keystore \"C:\\\\projects\\\\binarix\\\\android\\\\app\\\\binarix-release.jks\" -alias binarix -storepass 437453hk8U0)",
-      "Bash(findstr /r /s \"colorBlind\" lib\\\\features lib\\\\core --include:*.dart)"
+      "PowerShell(Remove-Item \"C:\\\\projects\\\\binarix\\\\color_tokens.dart\" -Confirm:$false)",
+      "Bash(xargs wc -l)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); [print\\(c.get\\('certificate_hash',''\\)\\) for p in d['client'] for c in p.get\\('oauth_client',[]\\)]\")",
+      "PowerShell(Get-ChildItem \"C:\\\\Program Files\\\\Java\" -ErrorAction SilentlyContinue; Get-ChildItem \"C:\\\\Program Files\\\\Android\\\\Android Studio\\\\jbr\\\\bin\\\\keytool.exe\" -ErrorAction SilentlyContinue; Get-ChildItem \"$env:LOCALAPPDATA\\\\Android\\\\Sdk\" -ErrorAction SilentlyContinue | Select-Object -First 5)",
+      "Bash(python -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); [print\\(c\\) for p in d['client'] for c in p.get\\('certificate_hash', p.get\\('android_info', {}\\)\\)]\")",
+      "Bash(python -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); print\\(json.dumps\\([p.get\\('android_info'\\) for p in d['client']], indent=2\\)\\)\")",
+      "Bash(python -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); print\\(json.dumps\\(d['client'][0].get\\('oauth_client', []\\), indent=2\\)\\)\")"
     ]
   }
 }

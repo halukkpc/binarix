@@ -137,7 +137,8 @@ class _SettingsSwitchTile extends StatelessWidget {
       subtitle: Text(subtitle, style: AppTextStyles.bodySmall.copyWith(color: ColorTokens.onSurfaceVariant)),
       value: value,
       onChanged: onChanged,
-      activeColor: ColorTokens.primary,
+      activeThumbColor: ColorTokens.primary,
+      activeTrackColor: ColorTokens.primary.withValues(alpha: 0.5),
     );
   }
 }

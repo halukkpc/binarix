@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 abstract final class ColorTokens {
   // ─── GLOBAL TOKENLAR (Ham Renkler) ───
   static const Color _dustyRose      = Color(0xFFE8B4B8);
-  static const Color _dustyRoseLight = Color(0xFFFFF0F0);
-  static const Color _dustyRoseDark  = Color(0xFFD498A0);
   static const Color _babyBlue       = Color(0xFF8BB4D8); // Daha koyu Cozy Blue
   static const Color _babyBlueDark = Color(0xFF6A94B8);
   static const Color _softGray     = Color(0xFFF5F2F0);

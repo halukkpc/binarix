@@ -383,7 +383,6 @@ class _PlusMiniBoard extends StatelessWidget {
   final double gap;
 
   const _PlusMiniBoard({
-    super.key,
     required this.board,
     required this.answers,
     required this.onCellTap,
