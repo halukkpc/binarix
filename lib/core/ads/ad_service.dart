@@ -5,11 +5,8 @@ class AdService {
   AdService._();
   static final AdService instance = AdService._();
 
-  // TODO: Yayın öncesi test ID'lerini gerçek ID'lerle değiştir:
-  // static const String _interstitialId = 'ca-app-pub-6930370096024747/7973669101';
-  // static const String _rewardedId     = 'ca-app-pub-6930370096024747/1022654859';
-  static const String _interstitialId = 'ca-app-pub-3940256099942544/1033173712';
-  static const String _rewardedId     = 'ca-app-pub-3940256099942544/5224354917';
+  static const String _interstitialId = 'ca-app-pub-6930370096024747/7973669101';
+  static const String _rewardedId     = 'ca-app-pub-6930370096024747/1022654859';
 
   InterstitialAd? _interstitialAd;
   RewardedAd?     _rewardedAd;

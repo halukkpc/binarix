@@ -27,7 +27,22 @@
       "PowerShell(Get-ChildItem \"C:\\\\Program Files\\\\Java\" -ErrorAction SilentlyContinue; Get-ChildItem \"C:\\\\Program Files\\\\Android\\\\Android Studio\\\\jbr\\\\bin\\\\keytool.exe\" -ErrorAction SilentlyContinue; Get-ChildItem \"$env:LOCALAPPDATA\\\\Android\\\\Sdk\" -ErrorAction SilentlyContinue | Select-Object -First 5)",
       "Bash(python -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); [print\\(c\\) for p in d['client'] for c in p.get\\('certificate_hash', p.get\\('android_info', {}\\)\\)]\")",
       "Bash(python -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); print\\(json.dumps\\([p.get\\('android_info'\\) for p in d['client']], indent=2\\)\\)\")",
-      "Bash(python -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); print\\(json.dumps\\(d['client'][0].get\\('oauth_client', []\\), indent=2\\)\\)\")"
+      "Bash(python -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); print\\(json.dumps\\(d['client'][0].get\\('oauth_client', []\\), indent=2\\)\\)\")",
+      "Bash(Format-Table)",
+      "Bash(git -C /c/projects/binarix log --oneline -20)",
+      "Bash(git -C /c/projects/binarix status)",
+      "Bash(python3 -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); certs=[c for client in d['client'] for cert in client.get\\('android_info',{}\\).get\\('certificate_hash_v1',[]\\) for c in [cert]] if False else [cert['certificate_hash'] for client in d['client'] for cert in client.get\\('android_info',{}\\).get\\('signing_certificates',[]\\)] if False else 'check manually'; print\\(json.dumps\\(d['client'][0].get\\('android_info',{}\\), indent=2\\)\\)\")",
+      "Bash(python3 -c \"import json; d=json.load\\(open\\('android/app/google-services.json'\\)\\); print\\(list\\(d.keys\\(\\)\\)\\); print\\(json.dumps\\(d['client'][0], indent=2\\)[:1000]\\)\")",
+      "Bash(node -e \"const d=require\\('./android/app/google-services.json'\\); const client=d.client[0]; console.log\\('Package:', client.client_info.android_client_info.package_name\\); console.log\\('OAuth clients:', JSON.stringify\\(client.oauth_client?.map\\(c=>\\({type:c.client_type,sha1:c.android_info?.certificate_hash}\\)\\),null,2\\)\\); console.log\\('API key:', client.api_key?.[0]?.current_key?.slice\\(0,20\\)+'...'\\);\")",
+      "Bash(grep -v \"^import\\\\|^//\")",
+      "Bash(python3 -c \"from PIL import Image; img=Image.open\\('/c/projects/binarix/assets/icon.png'\\); print\\(img.size\\)\")",
+      "Bash(identify /c/projects/binarix/assets/icon.png)",
+      "WebSearch",
+      "Bash(python3 -c ' *)",
+      "Bash(magick assets/icon.png -resize 512x512 assets/icon_512.png)",
+      "Bash(npm list *)",
+      "Bash(node -e \"require\\('sharp'\\)\")",
+      "Bash(npm install *)"
     ]
   }
 }
