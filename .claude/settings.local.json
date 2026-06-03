@@ -42,7 +42,8 @@
       "Bash(magick assets/icon.png -resize 512x512 assets/icon_512.png)",
       "Bash(npm list *)",
       "Bash(node -e \"require\\('sharp'\\)\")",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "WebFetch(domain:play.google.com)"
     ]
   }
 }

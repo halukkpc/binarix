@@ -14,8 +14,8 @@ import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 
 // ── URL sabitleri ─────────────────────────────────────────────────────────────
-const _kRateUrl    = 'https://play.google.com/store/apps/details?id=com.binarix';
-const _kPrivacyUrl = 'https://binarix.app/privacy';
+const _kRateUrl    = 'https://play.google.com/store/apps/details?id=com.logiko.binarix';
+const _kPrivacyUrl = 'https://gist.githubusercontent.com/hayalperest44/26e71da671b6d805e9f7ebe570b6f183/raw/0e2e1e91b864ab45678e5b41b4d9b43daddeaf6e/gistfile1.txt';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
