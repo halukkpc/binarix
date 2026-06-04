@@ -10,7 +10,6 @@ import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
-import 'package:binarix/features/game/domain/entities/hint_data.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/widgets/cell_widget.dart';
@@ -27,8 +26,6 @@ enum _ViolationType { consecutive, imbalance, duplicate }
 class BoardWidget extends StatefulWidget {
   final Board            board;
   final bool             interactive;
-  final HintData?        activeHint;
-  final int              hintStage;
   final PlusConstraints? constraints;
   final bool             colorBlindMode;
   final bool             showErrors;
@@ -39,8 +36,6 @@ class BoardWidget extends StatefulWidget {
     super.key,
     required this.board,
     this.interactive    = true,
-    this.activeHint,
-    this.hintStage      = 0,
     this.constraints,
     this.colorBlindMode = false,
     this.showErrors     = true,
@@ -485,28 +480,15 @@ class _BoardWidgetState extends State<BoardWidget>
     int          c,
     double       cellSize,
   ) {
-    final cell       = widget.board.cellAt(r, c);
-    final hint       = widget.activeHint;
-    final hintActive = hint != null && widget.hintStage >= 1;
-
-    // Hedef hücre: ipucunun doğrudan işaret ettiği hücre
-    final isHintTarget = hintActive && hint.row == r && hint.col == c;
-
-    // Bağlam vurgusu: highlightRows / highlightCols / highlightCells
-    final isHintGlow = hintActive &&
-        !isHintTarget &&
-        (hint.highlightRows.contains(r) ||
-         hint.highlightCols.contains(c) ||
-         hint.highlightCells.contains(r * 100 + c));
-
+    final cell        = widget.board.cellAt(r, c);
     final isCompleted = _completedRows.contains(r) || _completedCols.contains(c);
     final isFlashing  = _flashingCols.contains(c);
 
     final cellWidget = CellWidget(
       cell:           cell,
       size:           cellSize,
-      isHintGlow:     isHintGlow,
-      isHintTarget:   isHintTarget,
+      isHintGlow:     false,
+      isHintTarget:   false,
       isCompleted:    isCompleted,
       colorBlindMode: widget.colorBlindMode,
       symbolTheme:    widget.symbolTheme,

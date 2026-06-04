@@ -884,5 +884,40 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rewardedAdFailed => 'Reklam yüklenemedi. Lütfen tekrar deneyin.';
 
   @override
+  String get removeAdsTitle => 'Reklamları Kaldır';
+
+  @override
+  String get removeAdsPurchased => 'Reklamlar Kaldırıldı ✓';
+
+  @override
+  String get removeAdsPrice => '\$1.99';
+
+  @override
+  String get removeAdsRestore => 'Satın Almayı Geri Yükle';
+
+  @override
+  String get removeAdsFailedTitle => 'Satın alma başarısız';
+
+  @override
+  String get removeAdsFailedBody =>
+      'Lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get settingsSectionPremium => 'PREMİUM';
+
+  @override
+  String get rewardedAdDialogTitle => 'İpucu Al';
+
+  @override
+  String get rewardedAdDialogBody =>
+      'Kısa bir reklam izleyerek bu hücrenin değerini öğrenebilirsin.';
+
+  @override
+  String get rewardedAdDialogWatch => 'İzle ve Al';
+
+  @override
+  String get rewardedAdDialogCancel => 'Vazgeç';
+
+  @override
   String get allRightsReserved => 'Tüm hakları saklıdır.';
 }

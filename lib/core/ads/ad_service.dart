@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import 'package:binarix/core/ads/purchase_service.dart';
+
 class AdService {
   AdService._();
   static final AdService instance = AdService._();
@@ -10,6 +12,9 @@ class AdService {
 
   InterstitialAd? _interstitialAd;
   RewardedAd?     _rewardedAd;
+
+  int _completionCount = 0;
+  static const int _interstitialInterval = 3;
 
   bool get isInterstitialReady => _interstitialAd != null;
   bool get isRewardedReady     => _rewardedAd != null;
@@ -38,6 +43,17 @@ class AdService {
   }
 
   Future<void> showInterstitial({VoidCallback? onDismissed}) async {
+    if (PurchaseService.instance.adsRemoved) {
+      onDismissed?.call();
+      return;
+    }
+
+    _completionCount++;
+    if (_completionCount % _interstitialInterval != 0) {
+      onDismissed?.call();
+      return;
+    }
+
     if (_interstitialAd == null) {
       onDismissed?.call();
       loadInterstitial();
@@ -84,6 +100,11 @@ class AdService {
     required VoidCallback onRewarded,
     VoidCallback? onFailed,
   }) async {
+    if (PurchaseService.instance.adsRemoved) {
+      onRewarded();
+      return;
+    }
+
     if (_rewardedAd == null) {
       debugPrint('[AdService] Rewarded hazır değil');
       onFailed?.call();

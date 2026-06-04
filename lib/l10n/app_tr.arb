@@ -327,5 +327,16 @@
     }
   },
   "rewardedAdFailed": "Reklam yüklenemedi. Lütfen tekrar deneyin.",
+  "removeAdsTitle": "Reklamları Kaldır",
+  "removeAdsPurchased": "Reklamlar Kaldırıldı ✓",
+  "removeAdsPrice": "$1.99",
+  "removeAdsRestore": "Satın Almayı Geri Yükle",
+  "removeAdsFailedTitle": "Satın alma başarısız",
+  "removeAdsFailedBody": "Lütfen internet bağlantınızı kontrol edip tekrar deneyin.",
+  "settingsSectionPremium": "PREMİUM",
+  "rewardedAdDialogTitle": "İpucu Al",
+  "rewardedAdDialogBody": "Kısa bir reklam izleyerek bu hücrenin değerini öğrenebilirsin.",
+  "rewardedAdDialogWatch": "İzle ve Al",
+  "rewardedAdDialogCancel": "Vazgeç",
   "allRightsReserved": "Tüm hakları saklıdır."
 }

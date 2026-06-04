@@ -43,7 +43,8 @@
       "Bash(npm list *)",
       "Bash(node -e \"require\\('sharp'\\)\")",
       "Bash(npm install *)",
-      "WebFetch(domain:play.google.com)"
+      "WebFetch(domain:play.google.com)",
+      "Bash(flutter pub *)"
     ]
   }
 }

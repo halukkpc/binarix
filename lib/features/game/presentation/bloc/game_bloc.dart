@@ -204,72 +204,39 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
     final session = current.session;
 
-    // Kademe 1: Yeni ipucu üret
-    if (session.activeHint == null || session.hintStage == 0) {
-      final hint = await _getHint(session);
-      if (hint == null) return;
+    final hint = await _getHint(session);
+    if (hint == null) return;
 
-      if (hint.isError) {
-        // Hata ipucu: ceza yok, mesaj hemen gösterilsin (stage 2'ye atla)
-        emit(current.copyWith(
-          session: session.copyWith(
-            activeHint: hint,
-            hintStage:  2,
-          ),
-        ));
-      } else {
-        // Normal ipucu: bölge vurgula (stage 1)
-        emit(current.copyWith(
-          session: session.copyWith(
-            activeHint: hint,
-            hintStage:  1,
-            hintsUsed:  session.hintsUsed + 1,
-          ),
-        ));
-      }
+    // Hata ipucu: değer yerleştirme, sadece mesaj göster
+    if (hint.isError || hint.value == null) {
+      emit(current.copyWith(
+        session: session.copyWith(lastHintMessage: hint.message),
+      ));
       return;
     }
 
-    // Kademe 2: Strateji mesajı göster
-    if (session.hintStage == 1) {
-      emit(current.copyWith(session: session.copyWith(hintStage: 2)));
+    // Normal ipucu: değeri hemen yerleştir, mesajı kaydet
+    final newBoard = session.board.setCell(
+      hint.row,
+      hint.col,
+      Cell(value: hint.value, isGiven: true),
+    );
+
+    final newSession = session.copyWith(
+      board:           newBoard,
+      hintsUsed:       session.hintsUsed + 1,
+      lastHintMessage: hint.message,
+    );
+
+    final completed = await _checkCompletion(newBoard);
+    if (completed) {
+      _cancelTimer();
+      final score = await _calculateScore(newSession.copyWith(isCompleted: true));
+      emit(GameCompleted(session: newSession.copyWith(isCompleted: true), score: score));
       return;
     }
 
-    // Kademe 3: Değer yerleştir (veya hata ipucunu temizle)
-    if (session.hintStage == 2) {
-      final hint = session.activeHint!;
-
-      // Hata ipucu veya değersiz ipucu: sadece temizle, değer yerleştirme
-      if (hint.isError || hint.value == null) {
-        emit(current.copyWith(
-          session: session.copyWith(clearHint: true, hintStage: 0),
-        ));
-        return;
-      }
-
-      final newBoard = session.board.setCell(
-        hint.row,
-        hint.col,
-        Cell(value: hint.value, isGiven: true),
-      );
-
-      final newSession = session.copyWith(
-        board:     newBoard,
-        clearHint: true,
-        hintStage: 0,
-      );
-
-      final completed = await _checkCompletion(newBoard);
-      if (completed) {
-        _cancelTimer();
-        final score = await _calculateScore(newSession.copyWith(isCompleted: true));
-        emit(GameCompleted(session: newSession.copyWith(isCompleted: true), score: score));
-        return;
-      }
-
-      emit(current.copyWith(session: newSession));
-    }
+    emit(current.copyWith(session: newSession));
   }
 
   void _onUndoRequested(UndoRequested event, Emitter<GameState> emit) {

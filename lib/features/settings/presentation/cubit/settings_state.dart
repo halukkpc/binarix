@@ -12,6 +12,7 @@ class SettingsState extends Equatable {
   final bool            showErrors;
   final bool            showTimer;
   final GameSymbolTheme activeSymbolTheme;
+  final bool            adsRemoved;
 
   const SettingsState({
     this.soundEnabled       = true,
@@ -22,6 +23,7 @@ class SettingsState extends Equatable {
     this.showErrors         = true,
     this.showTimer          = true,
     this.activeSymbolTheme  = GameSymbolTheme.zeroOne,
+    this.adsRemoved         = false,
   });
 
   SettingsState copyWith({
@@ -33,6 +35,7 @@ class SettingsState extends Equatable {
     bool?            showErrors,
     bool?            showTimer,
     GameSymbolTheme? activeSymbolTheme,
+    bool?            adsRemoved,
   }) {
     return SettingsState(
       soundEnabled:      soundEnabled      ?? this.soundEnabled,
@@ -43,12 +46,13 @@ class SettingsState extends Equatable {
       showErrors:        showErrors        ?? this.showErrors,
       showTimer:         showTimer         ?? this.showTimer,
       activeSymbolTheme: activeSymbolTheme ?? this.activeSymbolTheme,
+      adsRemoved:        adsRemoved        ?? this.adsRemoved,
     );
   }
 
   @override
   List<Object?> get props => [
     soundEnabled, hapticEnabled, themeMode, locale,
-    colorBlindMode, showErrors, showTimer, activeSymbolTheme,
+    colorBlindMode, showErrors, showTimer, activeSymbolTheme, adsRemoved,
   ];
 }

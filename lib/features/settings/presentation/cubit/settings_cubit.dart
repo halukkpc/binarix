@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
@@ -20,6 +21,9 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   SettingsCubit(this._prefs) : super(const SettingsState()) {
     _load();
+    PurchaseService.instance.onAdsRemoved(() {
+      emit(state.copyWith(adsRemoved: true));
+    });
   }
 
   void _load() {
@@ -34,6 +38,8 @@ class SettingsCubit extends Cubit<SettingsState> {
 
     AudioService.instance.setEnabled(sound);
 
+    final adsRemoved = PurchaseService.instance.adsRemoved;
+
     emit(SettingsState(
       soundEnabled:      sound,
       hapticEnabled:     haptic,
@@ -43,6 +49,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       showErrors:        showErrors,
       showTimer:         showTimer,
       activeSymbolTheme: GameSymbolTheme.values[symbolThemeIdx.clamp(0, GameSymbolTheme.values.length - 1)],
+      adsRemoved:        adsRemoved,
     ));
   }
 
@@ -90,5 +97,15 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setSymbolTheme(GameSymbolTheme theme) async {
     await _prefs.setInt(_keySymbolTheme, theme.index);
     emit(state.copyWith(activeSymbolTheme: theme));
+  }
+
+  Future<bool> purchaseRemoveAds() =>
+      PurchaseService.instance.buyRemoveAds();
+
+  Future<void> restorePurchases() async {
+    await PurchaseService.instance.restorePurchases();
+    if (PurchaseService.instance.adsRemoved) {
+      emit(state.copyWith(adsRemoved: true));
+    }
   }
 }

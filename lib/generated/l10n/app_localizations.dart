@@ -1759,6 +1759,72 @@ abstract class AppLocalizations {
   /// **'Ad could not be loaded. Please try again.'**
   String get rewardedAdFailed;
 
+  /// No description provided for @removeAdsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ads'**
+  String get removeAdsTitle;
+
+  /// No description provided for @removeAdsPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads Removed ✓'**
+  String get removeAdsPurchased;
+
+  /// No description provided for @removeAdsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'\$1.99'**
+  String get removeAdsPrice;
+
+  /// No description provided for @removeAdsRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchase'**
+  String get removeAdsRestore;
+
+  /// No description provided for @removeAdsFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase failed'**
+  String get removeAdsFailedTitle;
+
+  /// No description provided for @removeAdsFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your internet connection and try again.'**
+  String get removeAdsFailedBody;
+
+  /// No description provided for @settingsSectionPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'PREMIUM'**
+  String get settingsSectionPremium;
+
+  /// No description provided for @rewardedAdDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a Hint'**
+  String get rewardedAdDialogTitle;
+
+  /// No description provided for @rewardedAdDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a short ad to reveal the value of this cell.'**
+  String get rewardedAdDialogBody;
+
+  /// No description provided for @rewardedAdDialogWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch & Get'**
+  String get rewardedAdDialogWatch;
+
+  /// No description provided for @rewardedAdDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get rewardedAdDialogCancel;
+
   /// No description provided for @allRightsReserved.
   ///
   /// In en, this message translates to:

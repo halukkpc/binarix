@@ -327,5 +327,16 @@
     }
   },
   "rewardedAdFailed": "Ad could not be loaded. Please try again.",
+  "removeAdsTitle": "Remove Ads",
+  "removeAdsPurchased": "Ads Removed ✓",
+  "removeAdsPrice": "$1.99",
+  "removeAdsRestore": "Restore Purchase",
+  "removeAdsFailedTitle": "Purchase failed",
+  "removeAdsFailedBody": "Please check your internet connection and try again.",
+  "settingsSectionPremium": "PREMIUM",
+  "rewardedAdDialogTitle": "Get a Hint",
+  "rewardedAdDialogBody": "Watch a short ad to reveal the value of this cell.",
+  "rewardedAdDialogWatch": "Watch & Get",
+  "rewardedAdDialogCancel": "Cancel",
   "allRightsReserved": "All rights reserved."
 }

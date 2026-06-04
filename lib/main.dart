@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'package:binarix/app/app.dart';
 import 'package:binarix/core/ads/ad_service.dart';
+import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/firebase_options.dart';
 
@@ -23,6 +24,7 @@ void main() async {
   // Bağımlılık enjeksiyonu başlat
   try {
     await di.init();
+    await PurchaseService.instance.initialize(di.sl());
   } catch (e, st) {
     // DI başlatma hatası — uygulamayı yine de göster,
     // hata FlutterError.onError üzerinden loglanır.

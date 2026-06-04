@@ -4,7 +4,6 @@ import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
-import 'package:binarix/features/game/domain/entities/hint_data.dart';
 
 /// Tek bir oyun oturumunun tüm durumunu tutar.
 class GameSession extends Equatable {
@@ -18,8 +17,7 @@ class GameSession extends Equatable {
   final int              undoCount;
   final int              moveCount;
   final bool             isCompleted;
-  final HintData?        activeHint;
-  final int              hintStage;
+  final String?          lastHintMessage;
   final List<Board>      undoStack;
   final GameMode         gameMode;
   final PlusConstraints  constraints;
@@ -36,8 +34,7 @@ class GameSession extends Equatable {
     this.undoCount   = 0,
     this.moveCount   = 0,
     this.isCompleted = false,
-    this.activeHint,
-    this.hintStage          = 0,
+    this.lastHintMessage,
     this.undoStack          = const [],
     this.gameMode           = GameMode.classic,
     this.constraints        = PlusConstraints.empty,
@@ -55,9 +52,8 @@ class GameSession extends Equatable {
     int?              undoCount,
     int?              moveCount,
     bool?             isCompleted,
-    HintData?         activeHint,
-    int?              hintStage,
-    bool              clearHint = false,
+    String?           lastHintMessage,
+    bool              clearHintMessage = false,
     List<Board>?      undoStack,
     GameMode?         gameMode,
     PlusConstraints?  constraints,
@@ -73,10 +69,9 @@ class GameSession extends Equatable {
         errorCount:  errorCount  ?? this.errorCount,
         undoCount:   undoCount   ?? this.undoCount,
         moveCount:   moveCount   ?? this.moveCount,
-        isCompleted: isCompleted ?? this.isCompleted,
-        activeHint:  clearHint ? null : (activeHint ?? this.activeHint),
-        hintStage:   hintStage   ?? this.hintStage,
-        undoStack:   undoStack   ?? this.undoStack,
+        isCompleted:     isCompleted     ?? this.isCompleted,
+        lastHintMessage: clearHintMessage ? null : (lastHintMessage ?? this.lastHintMessage),
+        undoStack:       undoStack       ?? this.undoStack,
         gameMode:    gameMode    ?? this.gameMode,
         constraints: constraints ?? this.constraints,
         puzzleId:    puzzleId    ?? this.puzzleId,
@@ -88,6 +83,6 @@ class GameSession extends Equatable {
   List<Object?> get props => [
         board, solution, difficulty, gridSize,
         elapsed, hintsUsed, moveCount, isCompleted,
-        activeHint, hintStage, puzzleId,
+        lastHintMessage, puzzleId,
       ];
 }

@@ -165,13 +165,8 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<GameBloc, GameState>(
-      listenWhen: (previous, current) {
-        if (current is GameCompleted || current is GameError) return true;
-        if (previous is GameInProgress && current is GameInProgress) {
-          return previous.session.hintStage != current.session.hintStage;
-        }
-        return false;
-      },
+      listenWhen: (previous, current) =>
+          current is GameCompleted || current is GameError,
       listener: (context, state) {
         if (state is GameCompleted) {
           _showCompletionDialog(context, state);
@@ -179,16 +174,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         } else if (state is GameError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
-          );
-        } else if (state is GameInProgress && state.session.hintStage == 2) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content:  Text(state.session.activeHint?.message ?? AppLocalizations.of(context)!.strategyHint),
-              duration: const Duration(seconds: 4),
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
           );
         }
       },
@@ -277,8 +262,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                   child: BoardWidget(
                     board:          board,
                     interactive:    state is GameInProgress,
-                    activeHint:     state is GameInProgress ? state.session.activeHint : null,
-                    hintStage:      state is GameInProgress ? state.session.hintStage  : 0,
                     constraints:    session.constraints,
                     colorBlindMode: settings.colorBlindMode,
                     showErrors:     settings.showErrors,
@@ -289,7 +272,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
               ),
             ),
 
-            // 3. BUTONLAR: Alt kısımda yatay sıra
+            // 3. İPUCU MESAJI: Butonların üzerinde
+            if (state is GameInProgress && session.lastHintMessage != null)
+              _HintMessagePanel(message: session.lastHintMessage!),
+
+            // 4. BUTONLAR: Alt kısımda yatay sıra
             if (state is GameInProgress)
               Padding(
                 padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.lg),
@@ -299,7 +286,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     _GameActionButton(
                       icon: Icons.lightbulb_outline,
                       label: l10n.hint,
-                      onTap: () => _onHintTapped(context, session.hintStage),
+                      onTap: () => _onHintTapped(context, session.hintsUsed),
                       count: session.hintsUsed,
                     ),
                     _GameActionButton(
@@ -503,30 +490,54 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     }
   }
 
-  void _onHintTapped(BuildContext context, int hintStage) {
-    // Stage 2 → değer yerleştirme adımında rewarded reklam göster
-    if (hintStage == 2) {
-      AdService.instance.showRewarded(
-        onRewarded: () {
-          if (context.mounted) {
-            context.read<GameBloc>().add(const HintRequested());
-          }
-        },
-        onFailed: () {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(AppLocalizations.of(context)!.rewardedAdFailed),
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 2),
-              ),
-            );
-          }
-        },
-      );
-      return;
+  void _onHintTapped(BuildContext context, int hintsUsed) {
+    if (hintsUsed >= 3) {
+      _showRewardedDialog(context);
+    } else {
+      context.read<GameBloc>().add(const HintRequested());
     }
-    context.read<GameBloc>().add(const HintRequested());
+  }
+
+  Future<void> _showRewardedDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.rewardedAdDialogTitle),
+        content: Text(l10n.rewardedAdDialogBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.rewardedAdDialogCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.rewardedAdDialogWatch),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    AdService.instance.showRewarded(
+      onRewarded: () {
+        if (context.mounted) {
+          context.read<GameBloc>().add(const HintRequested());
+        }
+      },
+      onFailed: () {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.rewardedAdFailed),
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      },
+    );
   }
 
   void _showCompletionDialog(BuildContext context, GameCompleted state) {
@@ -646,4 +657,41 @@ class _InfoRowCopyable extends StatelessWidget {
   }
 }
 
+class _HintMessagePanel extends StatelessWidget {
+  const _HintMessagePanel({required this.message});
+  final String message;
 
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: cs.primaryContainer,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.lightbulb_outline,
+                size: 16, color: cs.onPrimaryContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: cs.onPrimaryContainer,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

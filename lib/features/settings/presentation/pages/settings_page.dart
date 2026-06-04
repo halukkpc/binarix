@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
+
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
@@ -153,6 +154,34 @@ class _SettingsPageState extends State<SettingsPage> {
 
                 const SizedBox(height: Spacing.lg),
 
+                // ── Premium ───────────────────────────────────────────────
+                _SectionHeader(l10n.settingsSectionPremium),
+                _SettingsCard(children: [
+                  if (state.adsRemoved)
+                    _PremiumRow(
+                      icon: Icons.block_rounded,
+                      label: l10n.removeAdsPurchased,
+                      purchased: true,
+                      onTap: () {},
+                    )
+                  else ...[
+                    _PremiumRow(
+                      icon: Icons.block_rounded,
+                      label: l10n.removeAdsTitle,
+                      trailing: l10n.removeAdsPrice,
+                      onTap: () => _purchaseRemoveAds(context, cubit, l10n),
+                    ),
+                    const _RowDivider(),
+                    _NavRow(
+                      icon: Icons.restore_rounded,
+                      label: l10n.removeAdsRestore,
+                      onTap: () => cubit.restorePurchases(),
+                    ),
+                  ],
+                ]),
+
+                const SizedBox(height: Spacing.lg),
+
                 // ── Hakkında ──────────────────────────────────────────────
                 _SectionHeader(l10n.settingsSectionAbout),
                 _SettingsCard(children: [
@@ -214,6 +243,30 @@ class _SettingsPageState extends State<SettingsPage> {
         },
       ),
     );
+  }
+
+  // ── Satın alma ───────────────────────────────────────────────────────────────
+  Future<void> _purchaseRemoveAds(
+    BuildContext context,
+    SettingsCubit cubit,
+    AppLocalizations l10n,
+  ) async {
+    final success = await cubit.purchaseRemoveAds();
+    if (!success && context.mounted) {
+      showDialog<void>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text(l10n.removeAdsFailedTitle),
+          content: Text(l10n.removeAdsFailedBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Tamam'),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   // ── Sembol teması etiketleri ─────────────────────────────────────────────────
@@ -878,6 +931,80 @@ class _MiniThemeCell extends StatelessWidget {
         ],
       ),
       child: Center(child: symbol),
+    );
+  }
+}
+
+// ── Premium Row ───────────────────────────────────────────────────────────────
+
+class _PremiumRow extends StatelessWidget {
+  final IconData  icon;
+  final String    label;
+  final String?   trailing;
+  final bool      purchased;
+  final VoidCallback onTap;
+
+  const _PremiumRow({
+    required this.icon,
+    required this.label,
+    this.trailing,
+    this.purchased = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: purchased ? null : onTap,
+      borderRadius: BorderRadius.circular(Spacing.radiusLg),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: (purchased ? Colors.green : ColorTokens.primary)
+                    .withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: purchased ? Colors.green : ColorTokens.primary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyles.titleSmall.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: purchased ? Colors.green : cs.onSurface,
+                ),
+              ),
+            ),
+            if (trailing != null && !purchased)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: ColorTokens.primary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  trailing!,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

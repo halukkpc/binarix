@@ -8,7 +8,7 @@ import 'package:binarix/features/achievements/presentation/cubit/achievement_cub
 import 'package:binarix/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
-import 'package:binarix/core/theme/app_theme.dart'; // Yeni dosyamızı referans alıyor
+import 'package:binarix/core/theme/app_theme.dart';
 import 'package:binarix/app/routes.dart';
 
 class BinarixApp extends StatelessWidget {

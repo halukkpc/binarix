@@ -896,5 +896,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewardedAdFailed => 'Ad could not be loaded. Please try again.';
 
   @override
+  String get removeAdsTitle => 'Remove Ads';
+
+  @override
+  String get removeAdsPurchased => 'Ads Removed ✓';
+
+  @override
+  String get removeAdsPrice => '\$1.99';
+
+  @override
+  String get removeAdsRestore => 'Restore Purchase';
+
+  @override
+  String get removeAdsFailedTitle => 'Purchase failed';
+
+  @override
+  String get removeAdsFailedBody =>
+      'Please check your internet connection and try again.';
+
+  @override
+  String get settingsSectionPremium => 'PREMIUM';
+
+  @override
+  String get rewardedAdDialogTitle => 'Get a Hint';
+
+  @override
+  String get rewardedAdDialogBody =>
+      'Watch a short ad to reveal the value of this cell.';
+
+  @override
+  String get rewardedAdDialogWatch => 'Watch & Get';
+
+  @override
+  String get rewardedAdDialogCancel => 'Cancel';
+
+  @override
   String get allRightsReserved => 'All rights reserved.';
 }
