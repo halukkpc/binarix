@@ -338,5 +338,20 @@
   "rewardedAdDialogBody": "Watch a short ad to reveal the value of this cell.",
   "rewardedAdDialogWatch": "Watch & Get",
   "rewardedAdDialogCancel": "Cancel",
-  "allRightsReserved": "All rights reserved."
+  "allRightsReserved": "All rights reserved.",
+
+  "hintPackageOr": "or",
+  "hintPackageFailed": "Purchase failed. Please try again.",
+  "hintPackageUnavailable": "Store is currently unavailable.",
+  "hintPackageAdded": "{count} hints added!",
+  "@hintPackageAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "dailyPuzzle": "Daily Puzzle",
+  "dailyPuzzleSubtitle": "Everyone solves the same puzzle",
+  "dailyPuzzleCompletedToday": "Completed Today ✓",
+  "dailyPuzzlePlay": "Play"
 }

@@ -1830,6 +1830,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All rights reserved.'**
   String get allRightsReserved;
+
+  /// No description provided for @hintPackageOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get hintPackageOr;
+
+  /// No description provided for @hintPackageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase failed. Please try again.'**
+  String get hintPackageFailed;
+
+  /// No description provided for @hintPackageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Store is currently unavailable.'**
+  String get hintPackageUnavailable;
+
+  /// No description provided for @hintPackageAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hints added!'**
+  String hintPackageAdded(int count);
+
+  /// No description provided for @dailyPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Puzzle'**
+  String get dailyPuzzle;
+
+  /// No description provided for @dailyPuzzleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone solves the same puzzle'**
+  String get dailyPuzzleSubtitle;
+
+  /// No description provided for @dailyPuzzleCompletedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed Today ✓'**
+  String get dailyPuzzleCompletedToday;
+
+  /// No description provided for @dailyPuzzlePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get dailyPuzzlePlay;
 }
 
 class _AppLocalizationsDelegate

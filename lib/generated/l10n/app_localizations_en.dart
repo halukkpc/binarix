@@ -932,4 +932,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allRightsReserved => 'All rights reserved.';
+
+  @override
+  String get hintPackageOr => 'or';
+
+  @override
+  String get hintPackageFailed => 'Purchase failed. Please try again.';
+
+  @override
+  String get hintPackageUnavailable => 'Store is currently unavailable.';
+
+  @override
+  String hintPackageAdded(int count) {
+    return '$count hints added!';
+  }
+
+  @override
+  String get dailyPuzzle => 'Daily Puzzle';
+
+  @override
+  String get dailyPuzzleSubtitle => 'Everyone solves the same puzzle';
+
+  @override
+  String get dailyPuzzleCompletedToday => 'Completed Today ✓';
+
+  @override
+  String get dailyPuzzlePlay => 'Play';
 }

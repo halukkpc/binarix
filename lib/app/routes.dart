@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/main_wrapper.dart';
 import 'package:binarix/features/achievements/presentation/pages/achievements_page.dart';
@@ -37,8 +38,11 @@ abstract final class AppRoutes {
               as Map<String, dynamic>;
 
           // Kayıtlı oturumu devam ettirme modu
+          // isDaily bayrağını aktif oturum kaydından geri yükle —
+          // böylece günlük bulmaca resume sonrası tamamlandı olarak işaretlenir.
           if (args['resume'] == true) {
-            return const GamePage(resume: true);
+            final isDaily = di.sl<DailyPuzzleService>().hasActiveDailySession;
+            return GamePage(resume: true, isDaily: isDaily);
           }
 
           final gameModeStr = args['gameMode'] as String? ?? 'classic';
@@ -47,6 +51,7 @@ abstract final class AppRoutes {
             difficulty: args['difficulty'] as String,
             seed:       args['seed']       as int?,
             gameMode:   GameMode.values.byName(gameModeStr),
+            isDaily:    args['isDaily']    as bool? ?? false,
           );
         },
         settings:     (_) => const SettingsPage(),

@@ -920,4 +920,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get allRightsReserved => 'Tüm hakları saklıdır.';
+
+  @override
+  String get hintPackageOr => 'veya';
+
+  @override
+  String get hintPackageFailed =>
+      'Satın alma başarısız. Lütfen tekrar deneyin.';
+
+  @override
+  String get hintPackageUnavailable => 'Mağaza şu an kullanılamıyor.';
+
+  @override
+  String hintPackageAdded(int count) {
+    return '$count ipucu eklendi!';
+  }
+
+  @override
+  String get dailyPuzzle => 'Günlük Bulmaca';
+
+  @override
+  String get dailyPuzzleSubtitle => 'Herkes aynı bulmacayı çözer';
+
+  @override
+  String get dailyPuzzleCompletedToday => 'Bugün Tamamlandı ✓';
+
+  @override
+  String get dailyPuzzlePlay => 'Oyna';
 }

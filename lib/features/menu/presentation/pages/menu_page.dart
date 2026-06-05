@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
+import 'package:binarix/core/services/daily_puzzle_service.dart';
 
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
@@ -32,6 +33,10 @@ class _MenuPageState extends State<MenuPage> {
   TakuzuDifficulty _difficulty = TakuzuDifficulty.medium;
   GameMode _gameMode = GameMode.classic;
   bool _hasSavedSession = false;
+  // Synchronous ilk değer — ilk frame'de yanlış render + hızlı-tap race'i önler
+  bool _isDailyCompleted  = di.sl<DailyPuzzleService>().isCompletedToday;
+  // Double-tap koruması: save+navigate async sırasında ikinci taba engel
+  bool _isDailyNavigating = false;
 
   @override
   void initState() {
@@ -42,9 +47,11 @@ class _MenuPageState extends State<MenuPage> {
   Future<void> _refreshMenuState() async {
     final prefs      = di.sl<SharedPreferences>();
     final hasSession = prefs.containsKey('binarix_session');
+    final daily      = di.sl<DailyPuzzleService>();
     if (mounted) {
       setState(() {
-        _hasSavedSession = hasSession;
+        _hasSavedSession   = hasSession;
+        _isDailyCompleted  = daily.isCompletedToday;
       });
     }
   }
@@ -91,6 +98,38 @@ class _MenuPageState extends State<MenuPage> {
     ).then((_) => _refreshMenuState());
   }
 
+  Future<void> _startDailyPuzzle() async {
+    if (_isDailyCompleted || _isDailyNavigating) return;
+    _isDailyNavigating = true;
+
+    final daily = di.sl<DailyPuzzleService>();
+    final seed  = daily.todaySeed;
+
+    // Seed'i BEKLEYEREK kaydet: routes.dart'taki resume path bu değeri okur.
+    // await olmadan navigation race'e girer ve hasActiveDailySession false döner.
+    await daily.saveActiveDailySession(seed);
+
+    if (!mounted) {
+      _isDailyNavigating = false;
+      return;
+    }
+
+    await Navigator.pushNamed(
+      context,
+      AppRoutes.game,
+      arguments: {
+        'gridSize':   6,
+        'difficulty': TakuzuDifficulty.medium.name,
+        'gameMode':   GameMode.classic.name,
+        'seed':       seed,
+        'isDaily':    true,
+      },
+    );
+
+    _isDailyNavigating = false;
+    _refreshMenuState();
+  }
+
   Future<void> _showEnterIdDialog(BuildContext context) async {
     final args = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -122,6 +161,11 @@ class _MenuPageState extends State<MenuPage> {
                   .animate()
                   .fadeIn(duration: 500.ms)
                   .slideY(begin: 0.15, end: 0, curve: Curves.easeOut),
+              const SizedBox(height: Spacing.md),
+              _DailyPuzzleCard(
+                isCompleted: _isDailyCompleted,
+                onPlay:      _startDailyPuzzle,
+              ).animate().fadeIn(delay: 80.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
               _GameModeTab(
                 selected: _gameMode,
@@ -609,6 +653,148 @@ class _PlayButton extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Günlük Bulmaca Kartı ─────────────────────────────────────────────────────
+
+class _DailyPuzzleCard extends StatelessWidget {
+  final bool isCompleted;
+  final VoidCallback onPlay;
+
+  const _DailyPuzzleCard({
+    required this.isCompleted,
+    required this.onPlay,
+  });
+
+  String _todayLabel(String languageCode) {
+    final now = DateTime.now();
+    const monthsTr = [
+      '', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
+      'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara',
+    ];
+    const monthsEn = [
+      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final months = languageCode == 'tr' ? monthsTr : monthsEn;
+    return '${now.day} ${months[now.month]} ${now.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n         = AppLocalizations.of(context)!;
+    final languageCode = Localizations.localeOf(context).languageCode;
+
+    // Tamamlandıysa yeşil tonları, değilse turuncu tonları
+    final Color cardColor  = isCompleted
+        ? const Color(0xFF2E7D32)
+        : const Color(0xFFE65100);
+    final Color accentColor = isCompleted
+        ? const Color(0xFF43A047)
+        : const Color(0xFFFF6D00);
+
+    return GestureDetector(
+      onTap: isCompleted ? null : onPlay,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacing.md,
+          vertical: Spacing.sm + 4,
+        ),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end:   Alignment.bottomRight,
+            colors: [cardColor, accentColor],
+          ),
+          borderRadius: BorderRadius.circular(Spacing.radiusLg),
+          boxShadow: [
+            BoxShadow(
+              color:      cardColor.withValues(alpha: 0.35),
+              blurRadius: 16,
+              offset:     const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // Sol: ikon
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color:        Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                isCompleted
+                    ? Icons.check_circle_rounded
+                    : Icons.calendar_today_rounded,
+                color: Colors.white,
+                size:  24,
+              ),
+            ),
+            const SizedBox(width: Spacing.md),
+            // Orta: başlık + tarih
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.dailyPuzzle,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      color:      Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize:   14,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isCompleted
+                        ? l10n.dailyPuzzleCompletedToday
+                        : _todayLabel(languageCode),
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color:   Colors.white.withValues(alpha: 0.85),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Sağ: buton veya tamamlandı rozeti
+            if (!isCompleted)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.sm + 2,
+                  vertical:   6,
+                ),
+                decoration: BoxDecoration(
+                  color:        Colors.white.withValues(alpha: 0.20),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  l10n.dailyPuzzlePlay,
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color:      Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize:   12,
+                  ),
+                ),
+              )
+            else
+              Icon(
+                Icons.verified_rounded,
+                color: Colors.white.withValues(alpha: 0.85),
+                size:  22,
+              ),
+          ],
         ),
       ),
     );

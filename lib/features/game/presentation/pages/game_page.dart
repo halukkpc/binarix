@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -10,7 +11,10 @@ import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/ads/ad_service.dart';
+import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/daily_puzzle_service.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/widgets/binarix_scaffold.dart';
@@ -34,6 +38,8 @@ class GamePage extends StatelessWidget {
   final GameMode gameMode;
   /// true → kaydedilmiş oturumu yükle; diğer alanlar kullanılmaz.
   final bool     resume;
+  /// true → günlük bulmaca modunda başlatıldı.
+  final bool     isDaily;
 
   const GamePage({
     super.key,
@@ -42,6 +48,7 @@ class GamePage extends StatelessWidget {
     this.seed,
     this.gameMode = GameMode.classic,
     this.resume   = false,
+    this.isDaily  = false,
   });
 
   @override
@@ -61,7 +68,7 @@ class GamePage extends StatelessWidget {
         }
         return bloc;
       },
-      child: const _GameView(),
+      child: _GameView(isDaily: isDaily),
     );
   }
 }
@@ -132,13 +139,17 @@ class _GameActionButton extends StatelessWidget {
 }
 
 class _GameView extends StatefulWidget {
-  const _GameView();
+  final bool isDaily;
+  const _GameView({this.isDaily = false});
 
   @override
   State<_GameView> createState() => _GameViewState();
 }
 
 class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
+  /// Günlük tamamlanma yalnızca ilk GameCompleted'da işaretlenir.
+  /// "Tekrar Oyna" sonraki oyunları günlük olarak saymaz.
+  bool _dailyPending = true;
 
   @override
   void initState() {
@@ -148,6 +159,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    // Günlük bulmaca tamamlanmadan sayfadan çıkılıyorsa (geri tuşu, hata vb.)
+    // aktif oturum bayrağını temizle — aksi hâlde başka oyunlar "günlük" sayılır.
+    if (widget.isDaily && _dailyPending) {
+      unawaited(di.sl<DailyPuzzleService>().clearActiveDailySession());
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -166,15 +182,30 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return BlocConsumer<GameBloc, GameState>(
       listenWhen: (previous, current) =>
-          current is GameCompleted || current is GameError,
+          // GameCompleted'da previous guard'ı: "Tekrar Oyna" gibi durumda
+          // aynı state tekrar emit edilse dahi dialog iki kez açılmaz.
+          (current is GameCompleted && previous is! GameCompleted) ||
+          current is GameError,
       listener: (context, state) {
         if (state is GameCompleted) {
           _showCompletionDialog(context, state);
           _triggerAchievements(context, state);
+          // Günlük bulmacayı tamamlandı olarak işaretle —
+          // _dailyPending ile yalnızca ilk tamamlanmada çalışır.
+          // markAndClearSession: mark bittikten SONRA clear çalışır (sıra garantisi).
+          if (widget.isDaily && _dailyPending) {
+            _dailyPending = false;
+            unawaited(di.sl<DailyPuzzleService>().markAndClearSession());
+          }
         } else if (state is GameError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
           );
+          // Hata durumunda da aktif oturum bayrağını temizle.
+          // Aksi hâlde menüdeki "Devam Et" başka oyunu "günlük" sayabilir.
+          if (widget.isDaily) {
+            unawaited(di.sl<DailyPuzzleService>().clearActiveDailySession());
+          }
         }
       },
       buildWhen: (previous, current) {
@@ -491,30 +522,112 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   }
 
   void _onHintTapped(BuildContext context, int hintsUsed) {
-    if (hintsUsed >= 3) {
-      _showRewardedDialog(context);
-    } else {
+    if (hintsUsed < 3) {
       context.read<GameBloc>().add(const HintRequested());
+    } else if (PurchaseService.instance.purchasedHints > 0) {
+      PurchaseService.instance.useHint();
+      context.read<GameBloc>().add(const HintRequested());
+    } else {
+      _showRewardedDialog(context);
     }
   }
 
   Future<void> _showRewardedDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
+
+    List<ProductDetails>? products; // null = yükleniyor, [] = kullanılamıyor
+    bool productsFetched = false;
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.rewardedAdDialogTitle),
-        content: Text(l10n.rewardedAdDialogBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.rewardedAdDialogCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.rewardedAdDialogWatch),
-          ),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          if (!productsFetched) {
+            productsFetched = true;
+            PurchaseService.instance.queryHintProducts().then((p) {
+              if (ctx.mounted) setDialogState(() => products = p);
+            }).catchError((_) {
+              if (ctx.mounted) setDialogState(() => products = []);
+            });
+          }
+
+          final cs = Theme.of(ctx).colorScheme;
+
+          return AlertDialog(
+            title: Text(l10n.rewardedAdDialogTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.rewardedAdDialogBody),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    icon: const Icon(Icons.play_circle_outline, size: 18),
+                    label: Text(l10n.rewardedAdDialogWatch),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(
+                          l10n.hintPackageOr,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: cs.onSurface.withValues(alpha: 0.45),
+                          ),
+                        ),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+                ),
+                if (products == null)
+                  const SizedBox(
+                    height: 40,
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else
+                  ...products!.map((p) {
+                    final count = p.id == PurchaseService.hintsProduct5 ? 5 : 15;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.of(ctx).pop(false);
+                            _buyHints(context, p.id, count);
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('$count ${l10n.hint}'),
+                              Text(
+                                p.price,
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(l10n.rewardedAdDialogCancel),
+              ),
+            ],
+          );
+        },
       ),
     );
 
@@ -538,6 +651,36 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         }
       },
     );
+  }
+
+  Future<void> _buyHints(
+    BuildContext context,
+    String productId,
+    int count,
+  ) async {
+    final l10n      = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+
+    PurchaseService.instance.onHintsPurchased((purchasedCount) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.hintPackageAdded(purchasedCount)),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    });
+
+    final success = await PurchaseService.instance.buyHints(productId);
+    if (!success && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.hintPackageFailed),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   void _showCompletionDialog(BuildContext context, GameCompleted state) {

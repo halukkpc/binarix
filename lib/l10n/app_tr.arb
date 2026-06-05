@@ -338,5 +338,20 @@
   "rewardedAdDialogBody": "Kısa bir reklam izleyerek bu hücrenin değerini öğrenebilirsin.",
   "rewardedAdDialogWatch": "İzle ve Al",
   "rewardedAdDialogCancel": "Vazgeç",
-  "allRightsReserved": "Tüm hakları saklıdır."
+  "allRightsReserved": "Tüm hakları saklıdır.",
+
+  "hintPackageOr": "veya",
+  "hintPackageFailed": "Satın alma başarısız. Lütfen tekrar deneyin.",
+  "hintPackageUnavailable": "Mağaza şu an kullanılamıyor.",
+  "hintPackageAdded": "{count} ipucu eklendi!",
+  "@hintPackageAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "dailyPuzzle": "Günlük Bulmaca",
+  "dailyPuzzleSubtitle": "Herkes aynı bulmacayı çözer",
+  "dailyPuzzleCompletedToday": "Bugün Tamamlandı ✓",
+  "dailyPuzzlePlay": "Oyna"
 }
