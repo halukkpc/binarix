@@ -928,6 +928,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewardedAdDialogWatch => 'Watch & Get';
 
   @override
+  String get rewardedAdLoading => 'Loading ad...';
+
+  @override
   String get rewardedAdDialogCancel => 'Cancel';
 
   @override

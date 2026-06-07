@@ -916,6 +916,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rewardedAdDialogWatch => 'İzle ve Al';
 
   @override
+  String get rewardedAdLoading => 'Reklam yükleniyor...';
+
+  @override
   String get rewardedAdDialogCancel => 'Vazgeç';
 
   @override

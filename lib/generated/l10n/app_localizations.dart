@@ -1819,6 +1819,12 @@ abstract class AppLocalizations {
   /// **'Watch & Get'**
   String get rewardedAdDialogWatch;
 
+  /// No description provided for @rewardedAdLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading ad...'**
+  String get rewardedAdLoading;
+
   /// No description provided for @rewardedAdDialogCancel.
   ///
   /// In en, this message translates to:

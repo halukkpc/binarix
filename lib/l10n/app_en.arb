@@ -337,6 +337,7 @@
   "rewardedAdDialogTitle": "Get a Hint",
   "rewardedAdDialogBody": "Watch a short ad to reveal the value of this cell.",
   "rewardedAdDialogWatch": "Watch & Get",
+  "rewardedAdLoading": "Loading ad...",
   "rewardedAdDialogCancel": "Cancel",
   "allRightsReserved": "All rights reserved.",
 

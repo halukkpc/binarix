@@ -563,9 +563,19 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => Navigator.of(ctx).pop(true),
-                    icon: const Icon(Icons.play_circle_outline, size: 18),
-                    label: Text(l10n.rewardedAdDialogWatch),
+                    onPressed: AdService.instance.isRewardedReady
+                        ? () => Navigator.of(ctx).pop(true)
+                        : null,
+                    icon: AdService.instance.isRewardedReady
+                        ? const Icon(Icons.play_circle_outline, size: 18)
+                        : const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                    label: Text(AdService.instance.isRewardedReady
+                        ? l10n.rewardedAdDialogWatch
+                        : l10n.rewardedAdLoading),
                   ),
                 ),
                 Padding(

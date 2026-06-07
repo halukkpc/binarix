@@ -7,14 +7,28 @@ class AdService {
   AdService._();
   static final AdService instance = AdService._();
 
-  static const String _interstitialId = 'ca-app-pub-6930370096024747/7973669101';
-  static const String _rewardedId     = 'ca-app-pub-6930370096024747/1022654859';
+  String get _interstitialId => kDebugMode
+      ? 'ca-app-pub-3940256099942544/1033173712'
+      : 'ca-app-pub-6930370096024747/7973669101';
+
+  String get _rewardedId => kDebugMode
+      ? 'ca-app-pub-3940256099942544/5224354917'
+      : 'ca-app-pub-6930370096024747/1022654859';
 
   InterstitialAd? _interstitialAd;
   RewardedAd?     _rewardedAd;
 
-  int _completionCount = 0;
+  bool _interstitialLoading = false;
+  bool _rewardedLoading     = false;
+
+  int _interstitialRetry = 0;
+  int _rewardedRetry     = 0;
+  static const int _maxRetry = 5;
+
+  int _completionCount   = 0;
+  int _sessionShowCount  = 0;
   static const int _interstitialInterval = 3;
+  static const int _sessionShowCap       = 5;
 
   bool get isInterstitialReady => _interstitialAd != null;
   bool get isRewardedReady     => _rewardedAd != null;
@@ -26,17 +40,29 @@ class AdService {
   }
 
   void loadInterstitial() {
+    if (_interstitialLoading || _interstitialAd != null) return;
+    _interstitialLoading = true;
+
     InterstitialAd.load(
       adUnitId: _interstitialId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
-          _interstitialAd = ad;
+          _interstitialLoading = false;
+          _interstitialRetry   = 0;
+          _interstitialAd      = ad;
           _interstitialAd!.setImmersiveMode(true);
         },
         onAdFailedToLoad: (error) {
+          _interstitialLoading = false;
           debugPrint('[AdService] Interstitial yüklenemedi: $error');
-          _interstitialAd = null;
+          if (_interstitialRetry < _maxRetry) {
+            _interstitialRetry++;
+            final delay = Duration(seconds: 30 * _interstitialRetry);
+            Future.delayed(delay, loadInterstitial);
+          } else {
+            debugPrint('[AdService] Interstitial max retry aşıldı, deneme durduruldu.');
+          }
         },
       ),
     );
@@ -54,6 +80,11 @@ class AdService {
       return;
     }
 
+    if (_sessionShowCount >= _sessionShowCap) {
+      onDismissed?.call();
+      return;
+    }
+
     if (_interstitialAd == null) {
       onDismissed?.call();
       loadInterstitial();
@@ -62,17 +93,20 @@ class AdService {
 
     final ad = _interstitialAd!;
     _interstitialAd = null;
+    _sessionShowCount++;
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
         onDismissed?.call();
+        _interstitialRetry = 0;
         loadInterstitial();
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         debugPrint('[AdService] Interstitial gösterilemedi: $error');
         ad.dispose();
         onDismissed?.call();
+        _interstitialRetry = 0;
         loadInterstitial();
       },
     );
@@ -81,16 +115,28 @@ class AdService {
   }
 
   void loadRewarded() {
+    if (_rewardedLoading || _rewardedAd != null) return;
+    _rewardedLoading = true;
+
     RewardedAd.load(
       adUnitId: _rewardedId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
-          _rewardedAd = ad;
+          _rewardedLoading = false;
+          _rewardedRetry   = 0;
+          _rewardedAd      = ad;
         },
         onAdFailedToLoad: (error) {
+          _rewardedLoading = false;
           debugPrint('[AdService] Rewarded yüklenemedi: $error');
-          _rewardedAd = null;
+          if (_rewardedRetry < _maxRetry) {
+            _rewardedRetry++;
+            final delay = Duration(seconds: 30 * _rewardedRetry);
+            Future.delayed(delay, loadRewarded);
+          } else {
+            debugPrint('[AdService] Rewarded max retry aşıldı, deneme durduruldu.');
+          }
         },
       ),
     );
@@ -120,12 +166,14 @@ class AdService {
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
         if (!rewarded) onFailed?.call();
+        _rewardedRetry = 0;
         loadRewarded();
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         debugPrint('[AdService] Rewarded gösterilemedi: $error');
         ad.dispose();
         onFailed?.call();
+        _rewardedRetry = 0;
         loadRewarded();
       },
     );
