@@ -38,9 +38,14 @@ class AchievementCubit extends Cubit<AchievementState> {
   // Boyut+zorluk kombinasyonu en iyi süresi (Özellik 3)
   static String _comboBestKey(int size, TakuzuDifficulty d)  => 'ach_best_${size}_${d.name}';
   // Haftalık hedef (Özellik 6)
-  static const _keyWeeklyCount   = 'weekly_count';
-  static const _keyWeeklyIsoWeek = 'weekly_iso_week';
-  static const _keyWeeklyYear    = 'weekly_year';
+  // Haftayı hafta numarası+yıl yerine Pazartesi tarihi ("YYYY-MM-DD") ile
+  // tanımlıyoruz — Aralık sonu ISO-hafta tutarsızlığını önler.
+  static const _keyWeeklyCount = 'weekly_count';
+  static const _keyWeeklyStart = 'weekly_start'; // o haftanın Pazartesi tarihi
+
+  // Gece yarısı race önlemi: aynı oturumda son artırılan haftalık sayacı
+  // bellekte tutar; weeklyProgress bunu SharedPrefs'e gitmeden önce okur.
+  int? _sessionWeekCount;
 
   AchievementCubit(this._prefs)
       : super(const AchievementState(achievements: [])) {
@@ -371,38 +376,43 @@ class AchievementCubit extends Cubit<AchievementState> {
 
   /// Haftalık hedef ilerleme bilgisi.
   ({int goal, int count}) get weeklyProgress {
-    final now     = DateTime.now();
-    final week    = _isoWeek(now);
-    final savedW  = _prefs.getInt(_keyWeeklyIsoWeek) ?? 0;
-    final savedY  = _prefs.getInt(_keyWeeklyYear) ?? 0;
-    final count   = (savedW == week && savedY == now.year)
+    // Aynı oturumda bulmaca tamamlandıysa bellek önbelleğini kullan.
+    // Bu, Pazar 23:59 → Pazartesi 00:00 geçişindeki görsel tutarsızlığı önler.
+    if (_sessionWeekCount != null) {
+      return (goal: 7, count: _sessionWeekCount!);
+    }
+    final todayStart = _weekStart(DateTime.now());
+    final savedStart = _prefs.getString(_keyWeeklyStart) ?? '';
+    final count = (savedStart == todayStart)
         ? (_prefs.getInt(_keyWeeklyCount) ?? 0)
         : 0;
     return (goal: 7, count: count);
   }
 
   Future<void> _incrementWeeklyCount(DateTime now) async {
-    final week   = _isoWeek(now);
-    final savedW = _prefs.getInt(_keyWeeklyIsoWeek) ?? 0;
-    final savedY = _prefs.getInt(_keyWeeklyYear) ?? 0;
+    final weekStart = _weekStart(now);
+    final savedStart = _prefs.getString(_keyWeeklyStart) ?? '';
 
     int count = 0;
-    if (savedW == week && savedY == now.year) {
+    if (savedStart == weekStart) {
       count = _prefs.getInt(_keyWeeklyCount) ?? 0;
     } else {
-      // Yeni hafta: count'u önce sıfırla, sonra hafta+yıl anahtarlarını yaz.
-      // Sıra önemli: crash sonrası bile count stale değeri taşımaz.
+      // Yeni hafta: count'u önce sıfırla, sonra hafta anahtarını yaz.
       await _prefs.setInt(_keyWeeklyCount, 0);
-      await _prefs.setInt(_keyWeeklyIsoWeek, week);
-      await _prefs.setInt(_keyWeeklyYear, now.year);
+      await _prefs.setString(_keyWeeklyStart, weekStart);
     }
-    await _prefs.setInt(_keyWeeklyCount, count + 1);
+    final newCount = count + 1;
+    await _prefs.setInt(_keyWeeklyCount, newCount);
+    _sessionWeekCount = newCount;
   }
 
-  /// Yılın Pazartesi-başlangıçlı hafta numarası (1-tabanlı).
-  static int _isoWeek(DateTime date) {
-    final firstDay  = DateTime(date.year, 1, 1);
-    final dayOfYear = date.difference(firstDay).inDays + 1;
-    return ((dayOfYear + firstDay.weekday - 2) ~/ 7) + 1;
+  /// O tarihin haftasının Pazartesi gününü "YYYY-MM-DD" olarak döndürür.
+  /// Hafta numarası + yıl yerine bu kullanılır; Aralık sonu kenar durumunu
+  /// (ISO 8601'in bazı günleri gelecek yılın 1. haftasına ataması) önler.
+  static String _weekStart(DateTime date) {
+    final monday = date.subtract(Duration(days: date.weekday - 1));
+    final m = monday.month.toString().padLeft(2, '0');
+    final d = monday.day.toString().padLeft(2, '0');
+    return '${monday.year}-$m-$d';
   }
 }
