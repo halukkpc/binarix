@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/engine/takuzu_difficulty.dart';
+import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -141,6 +144,25 @@ class _StatisticsPageState extends State<StatisticsPage> {
                         _ActivityLegend(completedLabel: l10n.completed),
                       ],
                     ),
+                  ),
+
+                  const SizedBox(height: Spacing.sm),
+
+                  // ── Haftalık Hedef (Özellik 6) ───────────────────────
+                  Builder(builder: (ctx) {
+                    final weekly = ctx.read<AchievementCubit>().weeklyProgress;
+                    return _WeeklyGoalCard(
+                      count: weekly.count,
+                      goal:  weekly.goal,
+                    );
+                  }),
+
+                  const SizedBox(height: Spacing.sm),
+
+                  // ── Boyut & Zorluk Dağılımı (Özellik 2+3) ──────────
+                  _SectionCard(
+                    title: l10n.breakdownSection,
+                    child: _BreakdownTable(scores: scores),
                   ),
                   ],
                 ),
@@ -552,6 +574,223 @@ class _LegendItem extends StatelessWidget {
             fontSize: 11,
           ),
         ),
+      ],
+    );
+  }
+}
+
+// ── Haftalık Hedef Kartı (Özellik 6) ─────────────────────────────────────────
+
+class _WeeklyGoalCard extends StatelessWidget {
+  final int count;
+  final int goal;
+  const _WeeklyGoalCard({required this.count, required this.goal});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n     = AppLocalizations.of(context)!;
+    final cs       = Theme.of(context).colorScheme;
+    final progress = (count / goal).clamp(0.0, 1.0);
+    final isDone   = count >= goal;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(Spacing.md),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(Spacing.radiusLg),
+        boxShadow: [
+          BoxShadow(
+            color: cs.shadow.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 3,
+                height: 18,
+                decoration: BoxDecoration(
+                  color: isDone ? Colors.green : ColorTokens.primary,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: Spacing.sm),
+              Text(
+                l10n.weeklyGoal,
+                style: AppTextStyles.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: cs.onSurface,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                isDone
+                    ? l10n.weeklyGoalDone
+                    : l10n.weeklyGoalProgress(count, goal),
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: isDone ? Colors.green : ColorTokens.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Spacing.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: cs.outlineVariant.withValues(alpha: 0.5),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                isDone ? Colors.green : ColorTokens.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Boyut & Zorluk Dağılım Tablosu (Özellik 2+3) ─────────────────────────────
+
+class _BreakdownTable extends StatelessWidget {
+  final List<ScoreRecord> scores;
+  const _BreakdownTable({required this.scores});
+
+  static const _sizes = [4, 6, 8, 10, 12, 14];
+
+  String _fmt(int? secs) {
+    if (secs == null) return '--:--';
+    final m = (secs ~/ 60).toString().padLeft(2, '0');
+    final s = (secs % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n  = AppLocalizations.of(context)!;
+    final cs    = Theme.of(context).colorScheme;
+    const diffs = TakuzuDifficulty.values;
+
+    // Kombolar: size → difficulty → (count, bestSecs)
+    final Map<int, Map<TakuzuDifficulty, ({int count, int? bestSecs})>> matrix = {
+      for (final size in _sizes)
+        size: {
+          for (final d in diffs)
+            d: () {
+              final matching = scores
+                  .where((s) => s.gridSize == size && s.difficulty == d.name)
+                  .toList();
+              int? best;
+              for (final s in matching) {
+                final sec = s.duration.inSeconds;
+                if (best == null || sec < best) best = sec;
+              }
+              return (count: matching.length, bestSecs: best);
+            }(),
+        }
+    };
+
+    // Hiç oynanmamış boyutu gizle
+    final playedSizes = _sizes
+        .where((size) => diffs.any((d) => matrix[size]![d]!.count > 0))
+        .toList();
+
+    if (playedSizes.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+        child: Text(
+          l10n.infoPanelGuideDefault,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: cs.onSurfaceVariant.withValues(alpha: 0.5),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        // Başlık satırı
+        Row(
+          children: [
+            const SizedBox(width: 44),
+            ...diffs.map(
+              (d) => Expanded(
+                child: Text(
+                  d.localizedAbbr(l10n),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.labelSmall.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Divider(height: 1),
+        // Boyut satırları
+        ...playedSizes.map((size) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    '$size×$size',
+                    style: AppTextStyles.labelSmall.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+                ...diffs.map((d) {
+                  final cell    = matrix[size]![d]!;
+                  final isEmpty = cell.count == 0;
+                  return Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          isEmpty ? '-' : '${cell.count}',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.labelLarge.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: isEmpty
+                                ? cs.onSurface.withValues(alpha: 0.2)
+                                : ColorTokens.primary,
+                          ),
+                        ),
+                        if (!isEmpty)
+                          Text(
+                            _fmt(cell.bestSecs),
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.labelSmall.copyWith(
+                              fontSize: 9,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ),
+          );
+        }),
       ],
     );
   }

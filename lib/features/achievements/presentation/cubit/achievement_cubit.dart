@@ -33,6 +33,14 @@ class AchievementCubit extends Cubit<AchievementState> {
   static String _recordBrokenKey(int size)    => 'ach_record_broken_$size';
   // Binary+ tüm zorlukları tamamlama
   static String _plusDiffKey(TakuzuDifficulty d) => 'ach_plus_diff_${d.name}';
+  // Boyut+zorluk kombinasyonu sayacı (Özellik 2)
+  static String _comboCountKey(int size, TakuzuDifficulty d) => 'ach_count_${size}_${d.name}';
+  // Boyut+zorluk kombinasyonu en iyi süresi (Özellik 3)
+  static String _comboBestKey(int size, TakuzuDifficulty d)  => 'ach_best_${size}_${d.name}';
+  // Haftalık hedef (Özellik 6)
+  static const _keyWeeklyCount   = 'weekly_count';
+  static const _keyWeeklyIsoWeek = 'weekly_iso_week';
+  static const _keyWeeklyYear    = 'weekly_year';
 
   AchievementCubit(this._prefs)
       : super(const AchievementState(achievements: [])) {
@@ -134,6 +142,20 @@ class AchievementCubit extends Cubit<AchievementState> {
         await _prefs.setInt(_recordBrokenKey(gridSize), recordBroken);
       }
     }
+
+    // Boyut+zorluk kombo sayacı (Özellik 2)
+    final comboCount = (_prefs.getInt(_comboCountKey(gridSize, difficulty)) ?? 0) + 1;
+    await _prefs.setInt(_comboCountKey(gridSize, difficulty), comboCount);
+
+    // Boyut+zorluk kombo en iyi süresi (Özellik 3)
+    final comboBestKey  = _comboBestKey(gridSize, difficulty);
+    final prevComboBest = _prefs.getInt(comboBestKey);
+    if (prevComboBest == null || seconds < prevComboBest) {
+      await _prefs.setInt(comboBestKey, seconds);
+    }
+
+    // Haftalık sayaç (Özellik 6)
+    await _incrementWeeklyCount(now);
 
     // Binary+ sayacı ve zorluk takibi
     if (isPlus) {
@@ -332,5 +354,63 @@ class AchievementCubit extends Cubit<AchievementState> {
     // Basitleştirilmiş: 7 günlük seri + bu oyun hatasızsa
     return (_prefs.getInt(_keyStreak) ?? 0) >= 7 &&
         (_prefs.getInt(_keyPerfectStreak) ?? 0) > 0;
+  }
+
+  // ── Özellik 4: Zorluk Kilidi ──────────────────────────
+
+  /// Verilen zorluk seviyesinin açık olup olmadığını döndürür.
+  /// Easy her zaman açık; diğerleri bir önceki seviyeden 5 bulmaca gerektirir.
+  bool isDifficultyUnlocked(TakuzuDifficulty d) {
+    if (d == TakuzuDifficulty.easy) return true;
+    final prev = TakuzuDifficulty.values[d.index - 1];
+    return (_prefs.getInt(_diffKey(prev)) ?? 0) >= 5;
+  }
+
+  /// Verilen zorlukta tamamlanan bulmaca sayısı (kilid UI'ı için).
+  int difficultyCount(TakuzuDifficulty d) =>
+      _prefs.getInt(_diffKey(d)) ?? 0;
+
+  // ── Özellik 2+3: Kombo okuma (istatistik sayfası için) ──
+
+  int getComboCount(int size, TakuzuDifficulty d) =>
+      _prefs.getInt(_comboCountKey(size, d)) ?? 0;
+
+  int? getComboBest(int size, TakuzuDifficulty d) =>
+      _prefs.getInt(_comboBestKey(size, d));
+
+  // ── Özellik 6: Haftalık Hedef ────────────────────────
+
+  /// Haftalık hedef ilerleme bilgisi.
+  ({int goal, int count}) get weeklyProgress {
+    final now     = DateTime.now();
+    final week    = _isoWeek(now);
+    final savedW  = _prefs.getInt(_keyWeeklyIsoWeek) ?? 0;
+    final savedY  = _prefs.getInt(_keyWeeklyYear) ?? 0;
+    final count   = (savedW == week && savedY == now.year)
+        ? (_prefs.getInt(_keyWeeklyCount) ?? 0)
+        : 0;
+    return (goal: 7, count: count);
+  }
+
+  Future<void> _incrementWeeklyCount(DateTime now) async {
+    final week   = _isoWeek(now);
+    final savedW = _prefs.getInt(_keyWeeklyIsoWeek) ?? 0;
+    final savedY = _prefs.getInt(_keyWeeklyYear) ?? 0;
+
+    int count = 0;
+    if (savedW == week && savedY == now.year) {
+      count = _prefs.getInt(_keyWeeklyCount) ?? 0;
+    } else {
+      await _prefs.setInt(_keyWeeklyIsoWeek, week);
+      await _prefs.setInt(_keyWeeklyYear, now.year);
+    }
+    await _prefs.setInt(_keyWeeklyCount, count + 1);
+  }
+
+  /// Yılın Pazartesi-başlangıçlı hafta numarası (1-tabanlı).
+  static int _isoWeek(DateTime date) {
+    final firstDay  = DateTime(date.year, 1, 1);
+    final dayOfYear = date.difference(firstDay).inDays + 1;
+    return ((dayOfYear + firstDay.weekday - 2) ~/ 7) + 1;
   }
 }

@@ -49,9 +49,14 @@ class _MenuPageState extends State<MenuPage> {
     final hasSession = prefs.containsKey('binarix_session');
     final daily      = di.sl<DailyPuzzleService>();
     if (mounted) {
+      final cubit = context.read<AchievementCubit>();
       setState(() {
-        _hasSavedSession   = hasSession;
-        _isDailyCompleted  = daily.isCompletedToday;
+        _hasSavedSession  = hasSession;
+        _isDailyCompleted = daily.isCompletedToday;
+        // Seçili zorluk kilitliyse Easy'e geri dön (yeni kullanıcı durumu)
+        if (!cubit.isDifficultyUnlocked(_difficulty)) {
+          _difficulty = TakuzuDifficulty.easy;
+        }
       });
     }
   }
@@ -84,6 +89,21 @@ class _MenuPageState extends State<MenuPage> {
     setState(() {
       _gridSize = size;
     });
+  }
+
+  void _onDifficultyChanged(TakuzuDifficulty d) {
+    final cubit = context.read<AchievementCubit>();
+    if (!cubit.isDifficultyUnlocked(d)) {
+      final l10n = AppLocalizations.of(context)!;
+      final prev = TakuzuDifficulty.values[d.index - 1];
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.difficultyLockedHint(prev.localizedLabel(l10n))),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ));
+      return;
+    }
+    setState(() => _difficulty = d);
   }
 
   void _startGame() {
@@ -193,12 +213,21 @@ class _MenuPageState extends State<MenuPage> {
                 ),
               ),
               const SizedBox(height: Spacing.sm),
-              _DifficultyChips(
-                selected: _difficulty,
-                gridSize: _gridSize,
-                gameMode: _gameMode,
-                l10n: l10n,
-                onChanged: (d) => setState(() => _difficulty = d),
+              BlocBuilder<AchievementCubit, AchievementState>(
+                builder: (context, _) {
+                  final cubit = context.read<AchievementCubit>();
+                  final locked = TakuzuDifficulty.values
+                      .where((d) => !cubit.isDifficultyUnlocked(d))
+                      .toSet();
+                  return _DifficultyChips(
+                    selected: _difficulty,
+                    lockedDifficulties: locked,
+                    gridSize: _gridSize,
+                    gameMode: _gameMode,
+                    l10n: l10n,
+                    onChanged: _onDifficultyChanged,
+                  );
+                },
               ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
               _PlayButton(onPressed: _startGame)
@@ -400,6 +429,7 @@ class _GridSizeChips extends StatelessWidget {
 
 class _DifficultyChips extends StatelessWidget {
   final TakuzuDifficulty selected;
+  final Set<TakuzuDifficulty> lockedDifficulties;
   final int gridSize;
   final GameMode gameMode;
   final AppLocalizations l10n;
@@ -407,53 +437,40 @@ class _DifficultyChips extends StatelessWidget {
 
   const _DifficultyChips({
     required this.selected,
+    required this.lockedDifficulties,
     required this.gridSize,
     required this.gameMode,
     required this.l10n,
     required this.onChanged,
   });
 
-  List<TakuzuDifficulty> get _available {
-    return TakuzuDifficulty.values;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final difficulties = _available.toList();
-    final firstRow = difficulties.take(2).toList();   // Başlangıç, Orta
-    final secondRow = difficulties.skip(2).toList(); // Zor, Uzman
-    
+    const difficulties = TakuzuDifficulty.values;
+    final firstRow  = difficulties.take(2).toList();
+    final secondRow = difficulties.skip(2).toList();
+
+    Widget chip(TakuzuDifficulty d) {
+      final locked = lockedDifficulties.contains(d);
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: _PillChip(
+            label: d.localizedLabel(l10n),
+            isActive: d == selected,
+            isLocked: locked,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            onTap: () => onChanged(d),
+          ),
+        ),
+      );
+    }
+
     return Column(
       children: [
-        Row(
-          children: firstRow.map((d) => Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _PillChip(
-                label: d.localizedLabel(l10n),
-                isActive: d == selected,
-                isLocked: false,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                onTap: () => onChanged(d),
-              ),
-            ),
-          )).toList(),
-        ),
+        Row(children: firstRow.map(chip).toList()),
         const SizedBox(height: Spacing.sm),
-        Row(
-          children: secondRow.map((d) => Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _PillChip(
-                label: d.localizedLabel(l10n),
-                isActive: d == selected,
-                isLocked: false,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                onTap: () => onChanged(d),
-              ),
-            ),
-          )).toList(),
-        ),
+        Row(children: secondRow.map(chip).toList()),
       ],
     );
   }

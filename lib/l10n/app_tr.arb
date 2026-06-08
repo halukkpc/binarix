@@ -354,5 +354,26 @@
   "dailyPuzzle": "Günlük Bulmaca",
   "dailyPuzzleSubtitle": "Herkes aynı bulmacayı çözer",
   "dailyPuzzleCompletedToday": "Bugün Tamamlandı ✓",
-  "dailyPuzzlePlay": "Oyna"
+  "dailyPuzzlePlay": "Oyna",
+
+  "weeklyGoal": "Haftalık Hedef",
+  "weeklyGoalProgress": "{count} / {goal} bulmaca",
+  "@weeklyGoalProgress": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "goal":  { "type": "int" }
+    }
+  },
+  "weeklyGoalDone": "Tamamlandı!",
+  "breakdownSection": "Boyut & Zorluk Dağılımı",
+  "difficultyLockedHint": "5 {difficulty} bulmacasını tamamla",
+  "@difficultyLockedHint": {
+    "placeholders": {
+      "difficulty": { "type": "String" }
+    }
+  },
+  "easyAbbr": "Bşl",
+  "mediumAbbr": "Orta",
+  "hardAbbr": "Zor",
+  "expertAbbr": "Uzm"
 }

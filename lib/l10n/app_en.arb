@@ -354,5 +354,26 @@
   "dailyPuzzle": "Daily Puzzle",
   "dailyPuzzleSubtitle": "Everyone solves the same puzzle",
   "dailyPuzzleCompletedToday": "Completed Today ✓",
-  "dailyPuzzlePlay": "Play"
+  "dailyPuzzlePlay": "Play",
+
+  "weeklyGoal": "Weekly Goal",
+  "weeklyGoalProgress": "{count} / {goal} puzzles",
+  "@weeklyGoalProgress": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "goal":  { "type": "int" }
+    }
+  },
+  "weeklyGoalDone": "Completed!",
+  "breakdownSection": "Size & Difficulty Breakdown",
+  "difficultyLockedHint": "Complete 5 {difficulty} puzzles to unlock",
+  "@difficultyLockedHint": {
+    "placeholders": {
+      "difficulty": { "type": "String" }
+    }
+  },
+  "easyAbbr": "Easy",
+  "mediumAbbr": "Med",
+  "hardAbbr": "Hard",
+  "expertAbbr": "Exp"
 }
