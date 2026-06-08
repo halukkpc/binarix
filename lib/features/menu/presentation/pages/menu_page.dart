@@ -95,6 +95,9 @@ class _MenuPageState extends State<MenuPage> {
     final cubit = context.read<AchievementCubit>();
     if (!cubit.isDifficultyUnlocked(d)) {
       final l10n = AppLocalizations.of(context)!;
+      // d.index > 0 garantili: easy her zaman açık olduğundan buraya gelemez.
+      // Ama savunma amaçlı guard ekliyoruz.
+      if (d.index == 0) return;
       final prev = TakuzuDifficulty.values[d.index - 1];
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(l10n.difficultyLockedHint(prev.localizedLabel(l10n))),

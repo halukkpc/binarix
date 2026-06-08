@@ -366,17 +366,6 @@ class AchievementCubit extends Cubit<AchievementState> {
     return (_prefs.getInt(_diffKey(prev)) ?? 0) >= 5;
   }
 
-  /// Verilen zorlukta tamamlanan bulmaca sayısı (kilid UI'ı için).
-  int difficultyCount(TakuzuDifficulty d) =>
-      _prefs.getInt(_diffKey(d)) ?? 0;
-
-  // ── Özellik 2+3: Kombo okuma (istatistik sayfası için) ──
-
-  int getComboCount(int size, TakuzuDifficulty d) =>
-      _prefs.getInt(_comboCountKey(size, d)) ?? 0;
-
-  int? getComboBest(int size, TakuzuDifficulty d) =>
-      _prefs.getInt(_comboBestKey(size, d));
 
   // ── Özellik 6: Haftalık Hedef ────────────────────────
 
@@ -401,6 +390,9 @@ class AchievementCubit extends Cubit<AchievementState> {
     if (savedW == week && savedY == now.year) {
       count = _prefs.getInt(_keyWeeklyCount) ?? 0;
     } else {
+      // Yeni hafta: count'u önce sıfırla, sonra hafta+yıl anahtarlarını yaz.
+      // Sıra önemli: crash sonrası bile count stale değeri taşımaz.
+      await _prefs.setInt(_keyWeeklyCount, 0);
       await _prefs.setInt(_keyWeeklyIsoWeek, week);
       await _prefs.setInt(_keyWeeklyYear, now.year);
     }
