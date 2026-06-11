@@ -46,7 +46,22 @@
       "WebFetch(domain:play.google.com)",
       "Bash(flutter pub *)",
       "PowerShell(Get-ChildItem -Path \"C:\\\\projects\\\\binarix\" -Recurse -Directory | Select-Object -ExpandProperty FullName | ForEach-Object { $_.Replace\\(\"C:\\\\projects\\\\binarix\\\\\", \"\"\\) } | Sort-Object | Select-Object -First 50)",
-      "Bash(dir \"C:\\\\Users\\\\hayalperest44\\\\.claude\\\\projects\\\\C--projects-binarix\\\\memory\")"
+      "Bash(dir \"C:\\\\Users\\\\hayalperest44\\\\.claude\\\\projects\\\\C--projects-binarix\\\\memory\")",
+      "Bash(Get-ChildItem -Path \"C:\\\\projects\\\\binarix\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Skill(code-review)",
+      "Skill(code-review:*)",
+      "Bash(flutter --version)",
+      "Bash(flutter devices *)",
+      "Bash(flutter run *)",
+      "Bash(findstr /i \"notif permission timezone\")",
+      "Bash(git status *)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(timeout 45 cat /dev/null; sleep 45)",
+      "Bash(where python *)",
+      "Bash(where py *)",
+      "Bash(where node *)",
+      "Bash(where npx *)"
     ]
   }
 }

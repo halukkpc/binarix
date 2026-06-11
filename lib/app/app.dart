@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
@@ -51,6 +52,19 @@ class BinarixApp extends StatelessWidget {
             ],
             initialRoute: AppRoutes.splash,
             routes: AppRoutes.routes,
+            builder: (context, child) {
+              // Status bar ikonları zemine göre okunur kalsın:
+              // açık temada koyu ikon, koyu temada açık ikon.
+              final isDark =
+                  Theme.of(context).brightness == Brightness.dark;
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: (isDark
+                        ? SystemUiOverlayStyle.light
+                        : SystemUiOverlayStyle.dark)
+                    .copyWith(statusBarColor: Colors.transparent),
+                child: child!,
+              );
+            },
           );
         },
       ),

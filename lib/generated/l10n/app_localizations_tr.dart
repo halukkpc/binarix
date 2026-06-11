@@ -12,6 +12,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appTitle => 'Binarix';
 
   @override
+  String get navHome => 'Ana Sayfa';
+
+  @override
   String get play => 'Oyna';
 
   @override
@@ -19,6 +22,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get statistics => 'İstatistikler';
+
+  @override
+  String get statisticsTab => 'İstatistik';
 
   @override
   String get sound => 'Ses';
@@ -51,7 +57,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gridSize => 'Izgara Boyutu';
 
   @override
-  String get easy => 'Başlangıç';
+  String get easy => 'Kolay';
 
   @override
   String get medium => 'Orta';
@@ -114,7 +120,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievements => 'Başarımlar';
 
   @override
-  String get dailyStreak => 'Günlük Seri';
+  String get dailyStreak => 'Oynama Serisi';
 
   @override
   String get profile => 'Profil';
@@ -132,7 +138,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileTotalSolved => 'Çözülen';
 
   @override
-  String get profileStreak => 'Seri';
+  String get profileStreak => 'Oynama Serisi';
 
   @override
   String get profileSyncNow => 'Buluta Senkronize Et';
@@ -652,7 +658,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get puzzleIdCopied => 'Bulmaca ID kopyalandı!';
 
   @override
-  String get enterPuzzleId => 'ID ile Aç';
+  String get enterPuzzleId => 'ID Gir';
+
+  @override
+  String get enterPuzzleIdHint => 'Bulmaca ID gir...';
+
+  @override
+  String get goToPuzzle => 'Git';
 
   @override
   String get puzzleIdInvalid => 'Geçersiz ID. Örnek: BX-6-H-C-2CRPQ7KS';
@@ -750,6 +762,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tutorialReady => 'Artık Hazırsın!';
 
   @override
+  String get tutorialCompleteTitle => 'Harika İş!';
+
+  @override
   String get tutorial_p_4_title => 'Uygulama Turu';
 
   @override
@@ -785,12 +800,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeSystem => 'Sistem';
-
-  @override
-  String get symbolThemeLabel => 'Sembol Teması';
-
-  @override
-  String get symbolThemeBlueGreen => 'Mavi / Yeşil';
 
   @override
   String get settingsShareApp => 'Arkadaşlarınla Paylaş';
@@ -840,6 +849,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get continueGame => 'Devam Et';
+
+  @override
+  String get newGame => 'Yeni Oyun';
+
+  @override
+  String get discardSavedGameMessage =>
+      'Yarım kalan bulmacan silinecek, emin misin?';
 
   @override
   String get constrainedBinaryPuzzle => 'Kısıtlı Binary Puzzle';
@@ -943,11 +959,91 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dailyPuzzle => 'Günlük Bulmaca';
 
   @override
-  String get dailyPuzzleSubtitle => 'Herkes aynı bulmacayı çözer';
+  String get dailyPuzzlesTitle => 'Günlük Bulmacalar';
 
   @override
-  String get dailyPuzzleCompletedToday => 'Bugün Tamamlandı ✓';
+  String dailyPuzzleMonthProgress(int completed, int total) {
+    return '$completed/$total tamamlandı';
+  }
 
   @override
-  String get dailyPuzzlePlay => 'Oyna';
+  String get dailyPuzzleMedalsSection => 'Madalyalar';
+
+  @override
+  String get dailyPuzzleFutureLocked => 'Bu bulmaca henüz hazır değil';
+
+  @override
+  String get dailyPuzzleStartStreak => 'Seriyi başlat!';
+
+  @override
+  String get dailyPuzzleKeepStreak => 'Bugünkü bulmacayı çöz!';
+
+  @override
+  String get dailyPuzzleComeBackTomorrow => 'Yarın tekrar gel';
+
+  @override
+  String get dailyPuzzleDayUnit => 'günlük seri';
+
+  @override
+  String get dailyPuzzleOpenWithId => 'ID ile bulmaca aç';
+
+  @override
+  String get dailyReminderDialogTitle => 'Hatırlatalım mı?';
+
+  @override
+  String get dailyReminderDialogMessage =>
+      'Yarınki bulmacayı hatırlatmamı ister misin?';
+
+  @override
+  String get dailyReminderYes => 'Evet';
+
+  @override
+  String get dailyReminderNotNow => 'Şimdi değil';
+
+  @override
+  String get dailyReminderNotificationTitle => 'Binarix';
+
+  @override
+  String get dailyReminderNotificationBody => 'Bugünün bulmacası hazır 🧩';
+
+  @override
+  String get weeklyGoal => 'Haftalık Hedef';
+
+  @override
+  String weeklyGoalProgress(int count, int goal) {
+    return '$count / $goal bulmaca';
+  }
+
+  @override
+  String get weeklyGoalDone => 'Tamamlandı!';
+
+  @override
+  String get breakdownSection => 'Boyut & Zorluk Dağılımı';
+
+  @override
+  String difficultyLockedHint(String difficulty) {
+    return '5 $difficulty bulmacasını tamamla';
+  }
+
+  @override
+  String gridSizeLockedHint(int count, int size) {
+    return '$count bulmaca daha çöz, $size×$size açılsın';
+  }
+
+  @override
+  String gridSizeUnlocked(int size) {
+    return '🎉 $size×$size açıldı!';
+  }
+
+  @override
+  String get easyAbbr => 'Bşl';
+
+  @override
+  String get mediumAbbr => 'Orta';
+
+  @override
+  String get hardAbbr => 'Zor';
+
+  @override
+  String get expertAbbr => 'Uzm';
 }

@@ -1,9 +1,11 @@
 {
   "@@locale": "en",
   "appTitle": "Binarix",
+  "navHome": "Home",
   "play": "Play",
   "settings": "Settings",
   "statistics": "Statistics",
+  "statisticsTab": "Statistics",
   "sound": "Sound",
   "soundDescription": "Turn game sounds on / off",
   "haptic": "Haptic feedback",
@@ -35,13 +37,13 @@
   "colorBlindMode": "Color Blind Mode",
   "colorBlindModeDescription": "Use blue/orange high-contrast palette",
   "achievements": "Achievements",
-  "dailyStreak": "Daily Streak",
+  "dailyStreak": "Play Streak",
   "profile": "Profile",
   "profileGuest": "Guest",
   "profileSignIn": "Sign in with Google",
   "profileSignOut": "Sign Out",
   "profileTotalSolved": "Solved",
-  "profileStreak": "Streak",
+  "profileStreak": "Play Streak",
   "profileSyncNow": "Sync to Cloud",
   "profileSyncSuccess": "Sync complete",
   "profileSyncFailed": "Sync failed",
@@ -220,7 +222,9 @@
   "cancel": "Cancel",
   "infoPanelPuzzleId": "Puzzle ID",
   "puzzleIdCopied": "Puzzle ID copied!",
-  "enterPuzzleId": "Open by ID",
+  "enterPuzzleId": "Enter ID",
+  "enterPuzzleIdHint": "Enter puzzle ID...",
+  "goToPuzzle": "Go",
   "puzzleIdInvalid": "Invalid ID. Example: BX-6-H-C-2CRPQ7KS",
   "tutorialSkip": "Skip",
   "tutorialNext": "Continue",
@@ -250,6 +254,7 @@
   "tutorialCorrect": "Correct! Moving on...",
   "tutorialCorrectMove": "Correct Move!",
   "tutorialReady": "Now You're Ready!",
+  "tutorialCompleteTitle": "Great Job!",
   "tutorial_p_4_title": "Practice Round",
   "tutorial_p_4_desc": "Use = and × constraints along with Takuzu rules to fill the empty cells!",
   "showErrors": "Show Errors",
@@ -263,9 +268,6 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "System",
-
-  "symbolThemeLabel": "Symbol Theme",
-  "symbolThemeBlueGreen": "Blue / Green",
 
   "settingsShareApp": "Share with Friends",
   "settingsRateApp": "Rate the App",
@@ -297,6 +299,8 @@
   },
 
   "continueGame": "Continue",
+  "newGame": "New Game",
+  "discardSavedGameMessage": "Your unfinished puzzle will be deleted. Are you sure?",
   "constrainedBinaryPuzzle": "Constrained Binary Puzzle",
   "notPlayed": "Not played",
   "consistency": "Consistency",
@@ -352,9 +356,29 @@
   },
 
   "dailyPuzzle": "Daily Puzzle",
-  "dailyPuzzleSubtitle": "Everyone solves the same puzzle",
-  "dailyPuzzleCompletedToday": "Completed Today ✓",
-  "dailyPuzzlePlay": "Play",
+  "dailyPuzzlesTitle": "Daily Puzzles",
+  "dailyPuzzleMonthProgress": "{completed}/{total} completed",
+  "@dailyPuzzleMonthProgress": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "dailyPuzzleMedalsSection": "Medals",
+  "dailyPuzzleFutureLocked": "This puzzle isn't available yet",
+
+  "dailyPuzzleStartStreak": "Start your streak!",
+  "dailyPuzzleKeepStreak": "Solve today's puzzle!",
+  "dailyPuzzleComeBackTomorrow": "Come back tomorrow",
+  "dailyPuzzleDayUnit": "day streak",
+  "dailyPuzzleOpenWithId": "Open puzzle with ID",
+
+  "dailyReminderDialogTitle": "Send a reminder?",
+  "dailyReminderDialogMessage": "Would you like a reminder for tomorrow's puzzle?",
+  "dailyReminderYes": "Yes",
+  "dailyReminderNotNow": "Not now",
+  "dailyReminderNotificationTitle": "Binarix",
+  "dailyReminderNotificationBody": "Today's puzzle is ready 🧩",
 
   "weeklyGoal": "Weekly Goal",
   "weeklyGoalProgress": "{count} / {goal} puzzles",
@@ -370,6 +394,19 @@
   "@difficultyLockedHint": {
     "placeholders": {
       "difficulty": { "type": "String" }
+    }
+  },
+  "gridSizeLockedHint": "Solve {count} more puzzles to unlock {size}×{size}",
+  "@gridSizeLockedHint": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "size":  { "type": "int" }
+    }
+  },
+  "gridSizeUnlocked": "🎉 {size}×{size} unlocked!",
+  "@gridSizeUnlocked": {
+    "placeholders": {
+      "size": { "type": "int" }
     }
   },
   "easyAbbr": "Easy",

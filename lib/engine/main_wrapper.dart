@@ -76,9 +76,9 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      _NavItem(icon: Icons.leaderboard_outlined,      activeIcon: Icons.leaderboard,           label: l10n.statistics),
-      _NavItem(icon: Icons.emoji_events_outlined,     activeIcon: Icons.emoji_events_rounded,  label: l10n.achievements),
-      _NavItem(icon: Icons.home_outlined,             activeIcon: Icons.home,                  label: l10n.appTitle,   isLarge: true),
+      _NavItem(icon: Icons.grid_view_outlined,        activeIcon: Icons.grid_view_rounded,     label: l10n.statisticsTab),
+      _NavItem(icon: Icons.emoji_events_outlined,     activeIcon: Icons.emoji_events_rounded,  label: l10n.achievements, hasBadge: true),
+      _NavItem(icon: Icons.home_outlined,             activeIcon: Icons.home,                  label: l10n.navHome,     isLarge: true),
       _NavItem(icon: Icons.person_outline_rounded,    activeIcon: Icons.person_rounded,        label: l10n.profile),
       _NavItem(icon: Icons.settings_outlined,         activeIcon: Icons.settings_rounded,      label: l10n.settings),
     ];
@@ -106,11 +106,31 @@ class _BottomNav extends StatelessWidget {
                     children: [
                       Opacity(
                         opacity: isSelected ? 1.0 : 0.60,
-                        child: Icon(
-                          isSelected ? items[i].activeIcon : items[i].icon,
-                          color: color,
-                          size: items[i].isLarge ? 32 : 24,
-                        ),
+                        child: items[i].hasBadge
+                            ? Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Icon(
+                                    isSelected ? items[i].activeIcon : items[i].icon,
+                                    color: color,
+                                    size: items[i].isLarge ? 35 : 27,
+                                  ),
+                                  Positioned(
+                                    top:   -2,
+                                    right: -4,
+                                    child: Icon(
+                                      Icons.star_rounded,
+                                      size:  13,
+                                      color: Colors.amber.shade600,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Icon(
+                                isSelected ? items[i].activeIcon : items[i].icon,
+                                color: color,
+                                size: items[i].isLarge ? 35 : 27,
+                              ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -138,11 +158,13 @@ class _NavItem {
   final IconData activeIcon;
   final String   label;
   final bool     isLarge;
+  final bool     hasBadge;
 
   const _NavItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
     this.isLarge = false,
+    this.hasBadge = false,
   });
 }

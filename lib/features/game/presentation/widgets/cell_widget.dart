@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:binarix/app/theme/app_colors.dart';
-import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/features/game/domain/entities/cell.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
@@ -32,7 +31,6 @@ class CellWidget extends StatefulWidget {
 
   final bool            isCompleted;
   final bool            colorBlindMode;
-  final GameSymbolTheme symbolTheme;
   final bool            hapticEnabled;
   final VoidCallback?   onTap;
 
@@ -44,7 +42,6 @@ class CellWidget extends StatefulWidget {
     this.isHintTarget   = false,
     this.isCompleted    = false,
     this.colorBlindMode = false,
-    this.symbolTheme    = GameSymbolTheme.zeroOne,
     this.hapticEnabled  = true,
     this.onTap,
   });
@@ -81,9 +78,6 @@ class _CellWidgetState extends State<CellWidget> {
     if (colorBlindMode) {
       one  = AppColors.cellOneColorBlind;
       zero = AppColors.cellZeroColorBlind;
-    } else if (widget.symbolTheme == GameSymbolTheme.blueGreen) {
-      one  = const Color(0xFF1E88E5); // Mavi
-      zero = const Color(0xFF43A047); // Yeşil
     } else {
       one  = AppColors.cellOne;
       zero = isDark ? AppColors.cellZeroDark : AppColors.cellZero;
@@ -97,9 +91,8 @@ class _CellWidgetState extends State<CellWidget> {
       _          => isDark ? AppColors.cellEmptyDark : AppColors.cellEmpty,
     };
 
-    // blueGreen ve colorBlind temalarında her iki değer de beyaz metin kullanır
-    final bool forceWhiteText = colorBlindMode || widget.symbolTheme == GameSymbolTheme.blueGreen;
-    final Color textColor = (cell.isOne || forceWhiteText)
+    // colorBlind modunda her iki değer de beyaz metin kullanır
+    final Color textColor = (cell.isOne || colorBlindMode)
         ? Colors.white
         : isDark
             ? Colors.white.withValues(alpha: 0.95)
@@ -201,7 +194,7 @@ child: AnimatedContainer(
                   fit: BoxFit.contain,
                   child: _buildCellContent(textColor, fontSize, fontWeight)
                       .animate(
-                        key: ValueKey('${cell.value}_${colorBlindMode}_${widget.symbolTheme.index}'),
+                        key: ValueKey('${cell.value}_$colorBlindMode'),
                       )
 .scale(
                          begin:    const Offset(0.8, 0.8),
@@ -247,33 +240,16 @@ child: AnimatedContainer(
       ),
     ] : null;
 
-    return switch (widget.symbolTheme) {
-      GameSymbolTheme.sunMoon => Icon(
-          cell.isOne ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-          color: textColor,
-          size:  fontSize * 1.1,
-        ),
-      GameSymbolTheme.ox => Text(
-          cell.isOne ? 'X' : 'O',
-          style: TextStyle(
-            fontSize:   fontSize,
-            fontWeight: FontWeight.w900,
-            color:      textColor,
-            height:     1,
-            shadows:    shadows,
-          ),
-        ),
-      _ => Text(
-          '${cell.value}',
-          style: TextStyle(
-            fontSize:   fontSize,
-            fontWeight: fontWeight,
-            color:      textColor,
-            height:     1,
-            shadows:    shadows,
-          ),
-        ),
-    };
+    return Text(
+      '${cell.value}',
+      style: TextStyle(
+        fontSize:   fontSize,
+        fontWeight: fontWeight,
+        color:      textColor,
+        height:     1,
+        shadows:    shadows,
+      ),
+    );
   }
 
   String _semanticsLabel(AppLocalizations l10n) {

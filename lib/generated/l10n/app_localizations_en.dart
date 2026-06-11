@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Binarix';
 
   @override
+  String get navHome => 'Home';
+
+  @override
   String get play => 'Play';
 
   @override
@@ -19,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statistics => 'Statistics';
+
+  @override
+  String get statisticsTab => 'Statistics';
 
   @override
   String get sound => 'Sound';
@@ -115,7 +121,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievements => 'Achievements';
 
   @override
-  String get dailyStreak => 'Daily Streak';
+  String get dailyStreak => 'Play Streak';
 
   @override
   String get profile => 'Profile';
@@ -133,7 +139,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTotalSolved => 'Solved';
 
   @override
-  String get profileStreak => 'Streak';
+  String get profileStreak => 'Play Streak';
 
   @override
   String get profileSyncNow => 'Sync to Cloud';
@@ -664,7 +670,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get puzzleIdCopied => 'Puzzle ID copied!';
 
   @override
-  String get enterPuzzleId => 'Open by ID';
+  String get enterPuzzleId => 'Enter ID';
+
+  @override
+  String get enterPuzzleIdHint => 'Enter puzzle ID...';
+
+  @override
+  String get goToPuzzle => 'Go';
 
   @override
   String get puzzleIdInvalid => 'Invalid ID. Example: BX-6-H-C-2CRPQ7KS';
@@ -762,6 +774,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialReady => 'Now You\'re Ready!';
 
   @override
+  String get tutorialCompleteTitle => 'Great Job!';
+
+  @override
   String get tutorial_p_4_title => 'Practice Round';
 
   @override
@@ -797,12 +812,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeSystem => 'System';
-
-  @override
-  String get symbolThemeLabel => 'Symbol Theme';
-
-  @override
-  String get symbolThemeBlueGreen => 'Blue / Green';
 
   @override
   String get settingsShareApp => 'Share with Friends';
@@ -852,6 +861,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueGame => 'Continue';
+
+  @override
+  String get newGame => 'New Game';
+
+  @override
+  String get discardSavedGameMessage =>
+      'Your unfinished puzzle will be deleted. Are you sure?';
 
   @override
   String get constrainedBinaryPuzzle => 'Constrained Binary Puzzle';
@@ -954,11 +970,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyPuzzle => 'Daily Puzzle';
 
   @override
-  String get dailyPuzzleSubtitle => 'Everyone solves the same puzzle';
+  String get dailyPuzzlesTitle => 'Daily Puzzles';
 
   @override
-  String get dailyPuzzleCompletedToday => 'Completed Today ✓';
+  String dailyPuzzleMonthProgress(int completed, int total) {
+    return '$completed/$total completed';
+  }
 
   @override
-  String get dailyPuzzlePlay => 'Play';
+  String get dailyPuzzleMedalsSection => 'Medals';
+
+  @override
+  String get dailyPuzzleFutureLocked => 'This puzzle isn\'t available yet';
+
+  @override
+  String get dailyPuzzleStartStreak => 'Start your streak!';
+
+  @override
+  String get dailyPuzzleKeepStreak => 'Solve today\'s puzzle!';
+
+  @override
+  String get dailyPuzzleComeBackTomorrow => 'Come back tomorrow';
+
+  @override
+  String get dailyPuzzleDayUnit => 'day streak';
+
+  @override
+  String get dailyPuzzleOpenWithId => 'Open puzzle with ID';
+
+  @override
+  String get dailyReminderDialogTitle => 'Send a reminder?';
+
+  @override
+  String get dailyReminderDialogMessage =>
+      'Would you like a reminder for tomorrow\'s puzzle?';
+
+  @override
+  String get dailyReminderYes => 'Yes';
+
+  @override
+  String get dailyReminderNotNow => 'Not now';
+
+  @override
+  String get dailyReminderNotificationTitle => 'Binarix';
+
+  @override
+  String get dailyReminderNotificationBody => 'Today\'s puzzle is ready 🧩';
+
+  @override
+  String get weeklyGoal => 'Weekly Goal';
+
+  @override
+  String weeklyGoalProgress(int count, int goal) {
+    return '$count / $goal puzzles';
+  }
+
+  @override
+  String get weeklyGoalDone => 'Completed!';
+
+  @override
+  String get breakdownSection => 'Size & Difficulty Breakdown';
+
+  @override
+  String difficultyLockedHint(String difficulty) {
+    return 'Complete 5 $difficulty puzzles to unlock';
+  }
+
+  @override
+  String gridSizeLockedHint(int count, int size) {
+    return 'Solve $count more puzzles to unlock $size×$size';
+  }
+
+  @override
+  String gridSizeUnlocked(int size) {
+    return '🎉 $size×$size unlocked!';
+  }
+
+  @override
+  String get easyAbbr => 'Easy';
+
+  @override
+  String get mediumAbbr => 'Med';
+
+  @override
+  String get hardAbbr => 'Hard';
+
+  @override
+  String get expertAbbr => 'Exp';
 }

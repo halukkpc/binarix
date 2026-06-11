@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:binarix/core/constants/app_constants.dart';
-import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/engine/plus_constraints.dart';
@@ -29,7 +28,6 @@ class BoardWidget extends StatefulWidget {
   final PlusConstraints? constraints;
   final bool             colorBlindMode;
   final bool             showErrors;
-  final GameSymbolTheme  symbolTheme;
   final bool             hapticEnabled;
 
   const BoardWidget({
@@ -39,7 +37,6 @@ class BoardWidget extends StatefulWidget {
     this.constraints,
     this.colorBlindMode = false,
     this.showErrors     = true,
-    this.symbolTheme    = GameSymbolTheme.zeroOne,
     this.hapticEnabled  = true,
   });
 
@@ -491,7 +488,6 @@ class _BoardWidgetState extends State<BoardWidget>
       isHintTarget:   false,
       isCompleted:    isCompleted,
       colorBlindMode: widget.colorBlindMode,
-      symbolTheme:    widget.symbolTheme,
       hapticEnabled:  widget.hapticEnabled,
       onTap: widget.interactive
           ? () => context.read<GameBloc>().add(CellTapped(row: r, col: c))
@@ -604,11 +600,11 @@ class _ConstraintBadge extends StatelessWidget {
     final cs     = Theme.of(context).colorScheme;
     final symbol = type == ConstraintType.equal ? '=' : '×';
 
-    final double borderWidth = colorBlindMode ? 1.8 : 0.8;
-    final double borderAlpha = colorBlindMode ? 0.55 : 0.18;
-    final double textAlpha   = colorBlindMode ? 1.0  : 0.82;
-    final double fontRatio   = colorBlindMode ? 0.68 : 0.60;
-    final double shadowAlpha = colorBlindMode ? 0.14 : 0.08;
+    final double borderWidth = colorBlindMode ? 1.8 : 1.2;
+    final double borderAlpha = colorBlindMode ? 0.55 : 0.32;
+    final double textAlpha   = colorBlindMode ? 1.0  : 1.0;
+    final double fontRatio   = colorBlindMode ? 0.68 : 0.66;
+    final double shadowAlpha = colorBlindMode ? 0.14 : 0.10;
 
     return SizedBox(
       width:  size,
@@ -640,7 +636,7 @@ class _ConstraintBadge extends StatelessWidget {
               ),
               style: TextStyle(
                 fontSize:            size * fontRatio,
-                fontWeight:          FontWeight.w800,
+                fontWeight:          FontWeight.w900,
                 color:               cs.onSurface.withValues(alpha: textAlpha),
                 height:              1,
                 leadingDistribution: TextLeadingDistribution.even,

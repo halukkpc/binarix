@@ -6,6 +6,7 @@ import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/main_wrapper.dart';
 import 'package:binarix/features/achievements/presentation/pages/achievements_page.dart';
+import 'package:binarix/features/daily_puzzle/presentation/pages/daily_puzzle_calendar_page.dart';
 import 'package:binarix/features/game/presentation/pages/game_page.dart';
 import 'package:binarix/features/settings/presentation/pages/settings_page.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
@@ -26,6 +27,7 @@ abstract final class AppRoutes {
   static const String settings        = '/settings';
   static const String statistics      = '/statistics';
   static const String achievements    = '/achievements';
+  static const String dailyPuzzleCalendar = '/daily-puzzle-calendar';
   static const String tutorial        = '/tutorial';
   static const String tutorialClassic = '/tutorial-classic';
   static const String tutorialPlus    = '/tutorial-plus';
@@ -60,6 +62,7 @@ abstract final class AppRoutes {
               child:  const StatisticsPage(),
             ),
         achievements: (_) => const AchievementsPage(),
+        dailyPuzzleCalendar: (_) => const DailyPuzzleCalendarPage(),
         tutorial:    (_) => const TutorialPage(),
         tutorialClassic: (ctx) {
           final args = ModalRoute.of(ctx)?.settings.arguments

@@ -10,6 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:path/path.dart' as path;
 
 import 'package:binarix/core/services/daily_puzzle_service.dart';
+import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/sync/sync_service.dart';
 import 'package:binarix/engine/takuzu_generator.dart';
 import 'package:binarix/engine/takuzu_solver.dart';
@@ -123,6 +124,10 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SettingsCubit(sl<SharedPreferences>()));
   sl.registerLazySingleton(() => AchievementCubit(sl<SharedPreferences>()));
   sl.registerFactory(() => StatisticsCubit(sl<GetAllScores>()));
+
+  // ── Bildirimler ───────────────────────────────────────
+  sl.registerLazySingleton(() => NotificationService(sl<SharedPreferences>()));
+  await sl<NotificationService>().init();
 }
 
 Future<Database> _openDatabase() async {

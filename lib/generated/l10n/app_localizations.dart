@@ -104,6 +104,12 @@ abstract class AppLocalizations {
   /// **'Binarix'**
   String get appTitle;
 
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
   /// No description provided for @play.
   ///
   /// In en, this message translates to:
@@ -121,6 +127,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statistics'**
   String get statistics;
+
+  /// No description provided for @statisticsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statisticsTab;
 
   /// No description provided for @sound.
   ///
@@ -311,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyStreak.
   ///
   /// In en, this message translates to:
-  /// **'Daily Streak'**
+  /// **'Play Streak'**
   String get dailyStreak;
 
   /// No description provided for @profile.
@@ -347,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileStreak.
   ///
   /// In en, this message translates to:
-  /// **'Streak'**
+  /// **'Play Streak'**
   String get profileStreak;
 
   /// No description provided for @profileSyncNow.
@@ -1342,8 +1354,20 @@ abstract class AppLocalizations {
   /// No description provided for @enterPuzzleId.
   ///
   /// In en, this message translates to:
-  /// **'Open by ID'**
+  /// **'Enter ID'**
   String get enterPuzzleId;
+
+  /// No description provided for @enterPuzzleIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter puzzle ID...'**
+  String get enterPuzzleIdHint;
+
+  /// No description provided for @goToPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get goToPuzzle;
 
   /// No description provided for @puzzleIdInvalid.
   ///
@@ -1519,6 +1543,12 @@ abstract class AppLocalizations {
   /// **'Now You\'re Ready!'**
   String get tutorialReady;
 
+  /// No description provided for @tutorialCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Great Job!'**
+  String get tutorialCompleteTitle;
+
   /// No description provided for @tutorial_p_4_title.
   ///
   /// In en, this message translates to:
@@ -1590,18 +1620,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get themeSystem;
-
-  /// No description provided for @symbolThemeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Symbol Theme'**
-  String get symbolThemeLabel;
-
-  /// No description provided for @symbolThemeBlueGreen.
-  ///
-  /// In en, this message translates to:
-  /// **'Blue / Green'**
-  String get symbolThemeBlueGreen;
 
   /// No description provided for @settingsShareApp.
   ///
@@ -1686,6 +1704,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get continueGame;
+
+  /// No description provided for @newGame.
+  ///
+  /// In en, this message translates to:
+  /// **'New Game'**
+  String get newGame;
+
+  /// No description provided for @discardSavedGameMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unfinished puzzle will be deleted. Are you sure?'**
+  String get discardSavedGameMessage;
 
   /// No description provided for @constrainedBinaryPuzzle.
   ///
@@ -1867,23 +1897,161 @@ abstract class AppLocalizations {
   /// **'Daily Puzzle'**
   String get dailyPuzzle;
 
-  /// No description provided for @dailyPuzzleSubtitle.
+  /// No description provided for @dailyPuzzlesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Everyone solves the same puzzle'**
-  String get dailyPuzzleSubtitle;
+  /// **'Daily Puzzles'**
+  String get dailyPuzzlesTitle;
 
-  /// No description provided for @dailyPuzzleCompletedToday.
+  /// No description provided for @dailyPuzzleMonthProgress.
   ///
   /// In en, this message translates to:
-  /// **'Completed Today ✓'**
-  String get dailyPuzzleCompletedToday;
+  /// **'{completed}/{total} completed'**
+  String dailyPuzzleMonthProgress(int completed, int total);
 
-  /// No description provided for @dailyPuzzlePlay.
+  /// No description provided for @dailyPuzzleMedalsSection.
   ///
   /// In en, this message translates to:
-  /// **'Play'**
-  String get dailyPuzzlePlay;
+  /// **'Medals'**
+  String get dailyPuzzleMedalsSection;
+
+  /// No description provided for @dailyPuzzleFutureLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This puzzle isn\'t available yet'**
+  String get dailyPuzzleFutureLocked;
+
+  /// No description provided for @dailyPuzzleStartStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your streak!'**
+  String get dailyPuzzleStartStreak;
+
+  /// No description provided for @dailyPuzzleKeepStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve today\'s puzzle!'**
+  String get dailyPuzzleKeepStreak;
+
+  /// No description provided for @dailyPuzzleComeBackTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back tomorrow'**
+  String get dailyPuzzleComeBackTomorrow;
+
+  /// No description provided for @dailyPuzzleDayUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'day streak'**
+  String get dailyPuzzleDayUnit;
+
+  /// No description provided for @dailyPuzzleOpenWithId.
+  ///
+  /// In en, this message translates to:
+  /// **'Open puzzle with ID'**
+  String get dailyPuzzleOpenWithId;
+
+  /// No description provided for @dailyReminderDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a reminder?'**
+  String get dailyReminderDialogTitle;
+
+  /// No description provided for @dailyReminderDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like a reminder for tomorrow\'s puzzle?'**
+  String get dailyReminderDialogMessage;
+
+  /// No description provided for @dailyReminderYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get dailyReminderYes;
+
+  /// No description provided for @dailyReminderNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get dailyReminderNotNow;
+
+  /// No description provided for @dailyReminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Binarix'**
+  String get dailyReminderNotificationTitle;
+
+  /// No description provided for @dailyReminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s puzzle is ready 🧩'**
+  String get dailyReminderNotificationBody;
+
+  /// No description provided for @weeklyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Goal'**
+  String get weeklyGoal;
+
+  /// No description provided for @weeklyGoalProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {goal} puzzles'**
+  String weeklyGoalProgress(int count, int goal);
+
+  /// No description provided for @weeklyGoalDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed!'**
+  String get weeklyGoalDone;
+
+  /// No description provided for @breakdownSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Size & Difficulty Breakdown'**
+  String get breakdownSection;
+
+  /// No description provided for @difficultyLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 5 {difficulty} puzzles to unlock'**
+  String difficultyLockedHint(String difficulty);
+
+  /// No description provided for @gridSizeLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve {count} more puzzles to unlock {size}×{size}'**
+  String gridSizeLockedHint(int count, int size);
+
+  /// No description provided for @gridSizeUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 {size}×{size} unlocked!'**
+  String gridSizeUnlocked(int size);
+
+  /// No description provided for @easyAbbr.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get easyAbbr;
+
+  /// No description provided for @mediumAbbr.
+  ///
+  /// In en, this message translates to:
+  /// **'Med'**
+  String get mediumAbbr;
+
+  /// No description provided for @hardAbbr.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get hardAbbr;
+
+  /// No description provided for @expertAbbr.
+  ///
+  /// In en, this message translates to:
+  /// **'Exp'**
+  String get expertAbbr;
 }
 
 class _AppLocalizationsDelegate

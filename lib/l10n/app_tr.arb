@@ -1,9 +1,11 @@
 {
   "@@locale": "tr",
   "appTitle": "Binarix",
+  "navHome": "Ana Sayfa",
   "play": "Oyna",
   "settings": "Ayarlar",
   "statistics": "İstatistikler",
+  "statisticsTab": "İstatistik",
   "sound": "Ses",
   "soundDescription": "Oyun seslerini aç / kapat",
   "haptic": "Dokunsal geri bildirim",
@@ -14,7 +16,7 @@
   "english": "İngilizce",
   "difficulty": "Zorluk",
   "gridSize": "Izgara Boyutu",
-  "easy": "Başlangıç",
+  "easy": "Kolay",
   "medium": "Orta",
   "hard": "Zor",
   "expert": "Uzman",
@@ -35,13 +37,13 @@
   "colorBlindMode": "Renk Körü Modu",
   "colorBlindModeDescription": "Mavi/turuncu kontrast paleti kullan",
   "achievements": "Başarımlar",
-  "dailyStreak": "Günlük Seri",
+  "dailyStreak": "Oynama Serisi",
   "profile": "Profil",
   "profileGuest": "Misafir",
   "profileSignIn": "Google ile Giriş Yap",
   "profileSignOut": "Çıkış Yap",
   "profileTotalSolved": "Çözülen",
-  "profileStreak": "Seri",
+  "profileStreak": "Oynama Serisi",
   "profileSyncNow": "Buluta Senkronize Et",
   "profileSyncSuccess": "Senkronizasyon tamamlandı",
   "profileSyncFailed": "Senkronizasyon başarısız",
@@ -220,7 +222,9 @@
   "cancel": "İptal",
   "infoPanelPuzzleId": "Bulmaca ID",
   "puzzleIdCopied": "Bulmaca ID kopyalandı!",
-  "enterPuzzleId": "ID ile Aç",
+  "enterPuzzleId": "ID Gir",
+  "enterPuzzleIdHint": "Bulmaca ID gir...",
+  "goToPuzzle": "Git",
   "puzzleIdInvalid": "Geçersiz ID. Örnek: BX-6-H-C-2CRPQ7KS",
   "tutorialSkip": "Atla",
   "tutorialNext": "Devam",
@@ -250,6 +254,7 @@
   "tutorialCorrect": "Doğru! Devam ediyoruz...",
   "tutorialCorrectMove": "Doğru Hamle!",
   "tutorialReady": "Artık Hazırsın!",
+  "tutorialCompleteTitle": "Harika İş!",
   "tutorial_p_4_title": "Uygulama Turu",
   "tutorial_p_4_desc": "= ve × kısıtlarını ve Takuzu kurallarını kullanarak boş hücreleri doldur!",
   "showErrors": "Hataları Göster",
@@ -263,9 +268,6 @@
   "themeLight": "Açık",
   "themeDark": "Koyu",
   "themeSystem": "Sistem",
-
-  "symbolThemeLabel": "Sembol Teması",
-  "symbolThemeBlueGreen": "Mavi / Yeşil",
 
   "settingsShareApp": "Arkadaşlarınla Paylaş",
   "settingsRateApp": "Uygulamayı Değerlendir",
@@ -297,6 +299,8 @@
   },
 
   "continueGame": "Devam Et",
+  "newGame": "Yeni Oyun",
+  "discardSavedGameMessage": "Yarım kalan bulmacan silinecek, emin misin?",
   "constrainedBinaryPuzzle": "Kısıtlı Binary Puzzle",
   "notPlayed": "Oynamadı",
   "consistency": "Devamlılık",
@@ -352,9 +356,29 @@
   },
 
   "dailyPuzzle": "Günlük Bulmaca",
-  "dailyPuzzleSubtitle": "Herkes aynı bulmacayı çözer",
-  "dailyPuzzleCompletedToday": "Bugün Tamamlandı ✓",
-  "dailyPuzzlePlay": "Oyna",
+  "dailyPuzzlesTitle": "Günlük Bulmacalar",
+  "dailyPuzzleMonthProgress": "{completed}/{total} tamamlandı",
+  "@dailyPuzzleMonthProgress": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "dailyPuzzleMedalsSection": "Madalyalar",
+  "dailyPuzzleFutureLocked": "Bu bulmaca henüz hazır değil",
+
+  "dailyPuzzleStartStreak": "Seriyi başlat!",
+  "dailyPuzzleKeepStreak": "Bugünkü bulmacayı çöz!",
+  "dailyPuzzleComeBackTomorrow": "Yarın tekrar gel",
+  "dailyPuzzleDayUnit": "günlük seri",
+  "dailyPuzzleOpenWithId": "ID ile bulmaca aç",
+
+  "dailyReminderDialogTitle": "Hatırlatalım mı?",
+  "dailyReminderDialogMessage": "Yarınki bulmacayı hatırlatmamı ister misin?",
+  "dailyReminderYes": "Evet",
+  "dailyReminderNotNow": "Şimdi değil",
+  "dailyReminderNotificationTitle": "Binarix",
+  "dailyReminderNotificationBody": "Bugünün bulmacası hazır 🧩",
 
   "weeklyGoal": "Haftalık Hedef",
   "weeklyGoalProgress": "{count} / {goal} bulmaca",
@@ -370,6 +394,19 @@
   "@difficultyLockedHint": {
     "placeholders": {
       "difficulty": { "type": "String" }
+    }
+  },
+  "gridSizeLockedHint": "{count} bulmaca daha çöz, {size}×{size} açılsın",
+  "@gridSizeLockedHint": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "size":  { "type": "int" }
+    }
+  },
+  "gridSizeUnlocked": "🎉 {size}×{size} açıldı!",
+  "@gridSizeUnlocked": {
+    "placeholders": {
+      "size": { "type": "int" }
     }
   },
   "easyAbbr": "Bşl",

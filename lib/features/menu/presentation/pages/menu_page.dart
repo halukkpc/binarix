@@ -3,10 +3,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
-import 'package:binarix/core/services/daily_puzzle_service.dart';
 
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/puzzle_id_service.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_state.dart';
@@ -15,11 +15,12 @@ import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
-import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
-
-const _kLockedSizes = <int>{};
+import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_card.dart';
+import 'package:binarix/features/game/domain/entities/game_session.dart';
+import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -33,10 +34,13 @@ class _MenuPageState extends State<MenuPage> {
   TakuzuDifficulty _difficulty = TakuzuDifficulty.medium;
   GameMode _gameMode = GameMode.classic;
   bool _hasSavedSession = false;
+  GameSession? _savedSession;
   // Synchronous ilk değer — ilk frame'de yanlış render + hızlı-tap race'i önler
   bool _isDailyCompleted  = di.sl<DailyPuzzleService>().isCompletedToday;
+  int  _dailyStreak       = di.sl<DailyPuzzleService>().currentStreak;
   // Double-tap koruması: save+navigate async sırasında ikinci taba engel
   bool _isDailyNavigating = false;
+  final _puzzleIdController = TextEditingController();
 
   @override
   void initState() {
@@ -44,17 +48,30 @@ class _MenuPageState extends State<MenuPage> {
     _refreshMenuState();
   }
 
+  @override
+  void dispose() {
+    _puzzleIdController.dispose();
+    super.dispose();
+  }
+
   Future<void> _refreshMenuState() async {
     final prefs      = di.sl<SharedPreferences>();
     final hasSession = prefs.containsKey('binarix_session');
     final daily      = di.sl<DailyPuzzleService>();
+    final saved      = hasSession
+        ? await di.sl<GameRepository>().loadSavedSession()
+        : null;
     if (mounted) {
       final cubit = context.read<AchievementCubit>();
       setState(() {
-        _hasSavedSession  = hasSession;
+        _hasSavedSession  = hasSession && saved != null;
+        _savedSession     = saved;
         _isDailyCompleted = daily.isCompletedToday;
-        // Seçili zorluk kilitliyse Easy'e geri dön (yeni kullanıcı durumu)
-        if (!cubit.isDifficultyUnlocked(_difficulty)) {
+        _dailyStreak      = daily.currentStreak;
+        // Seçili zorluk kilitliyse Easy'e geri dön (yeni kullanıcı durumu).
+        // Binarix+ modunda kilit uygulanmaz.
+        if (_gameMode == GameMode.classic &&
+            !cubit.isDifficultyUnlocked(_difficulty)) {
           _difficulty = TakuzuDifficulty.easy;
         }
       });
@@ -76,14 +93,59 @@ class _MenuPageState extends State<MenuPage> {
     ).then((_) => _refreshMenuState());
   }
 
+  Future<void> _confirmNewGame() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title:   Text(l10n.newGame),
+        content: Text(l10n.discardSavedGameMessage),
+        actions: [
+          AppButton(
+            label:    l10n.cancel,
+            onTap:    () => Navigator.pop(context, false),
+            isActive: false,
+          ),
+          const SizedBox(width: 8),
+          AppButton(
+            label: l10n.newGame,
+            onTap: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await di.sl<GameRepository>().clearSavedSession();
+      if (!mounted) return;
+      setState(() {
+        _hasSavedSession = false;
+        _savedSession    = null;
+      });
+      _startGame();
+    }
+  }
+
   void _onGameModeChanged(GameMode mode) {
+    final cubit = context.read<AchievementCubit>();
     setState(() {
       _gameMode = mode;
+      // Klasik moda dönüşte kilitli bir zorluk seçili kalmasın
+      if (mode == GameMode.classic && !cubit.isDifficultyUnlocked(_difficulty)) {
+        _difficulty = TakuzuDifficulty.easy;
+      }
     });
   }
 
   void _onGridSizeChanged(int size) {
-    if (_kLockedSizes.contains(size)) {
+    final cubit = context.read<AchievementCubit>();
+    if (!cubit.isGridSizeUnlocked(size)) {
+      final l10n = AppLocalizations.of(context)!;
+      final remaining = cubit.puzzlesUntilGridSizeUnlock(size);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.gridSizeLockedHint(remaining, size)),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ));
       return;
     }
     setState(() {
@@ -93,7 +155,9 @@ class _MenuPageState extends State<MenuPage> {
 
   void _onDifficultyChanged(TakuzuDifficulty d) {
     final cubit = context.read<AchievementCubit>();
-    if (!cubit.isDifficultyUnlocked(d)) {
+    // Zorluk kilidi yalnızca klasik mod ilerlemesine bağlıdır;
+    // Binarix+ modunda tüm zorluklar serbesttir.
+    if (_gameMode == GameMode.classic && !cubit.isDifficultyUnlocked(d)) {
       final l10n = AppLocalizations.of(context)!;
       // d.index > 0 garantili: easy her zaman açık olduğundan buraya gelemez.
       // Ama savunma amaçlı guard ekliyoruz.
@@ -119,6 +183,15 @@ class _MenuPageState extends State<MenuPage> {
         'gameMode':   _gameMode.name,
       },
     ).then((_) => _refreshMenuState());
+  }
+
+  /// Günlük bulmaca: tamamlanmadıysa başlat, tamamlandıysa takvimi aç.
+  void _onDailyTap() {
+    if (_isDailyCompleted) {
+      _openDailyCalendar();
+    } else {
+      _startDailyPuzzle();
+    }
   }
 
   Future<void> _startDailyPuzzle() async {
@@ -153,42 +226,91 @@ class _MenuPageState extends State<MenuPage> {
     _refreshMenuState();
   }
 
-  Future<void> _showEnterIdDialog(BuildContext context) async {
-    final args = await showDialog<Map<String, dynamic>>(
+  void _openDailyCalendar() {
+    Navigator.pushNamed(context, AppRoutes.dailyPuzzleCalendar)
+        .then((_) => _refreshMenuState());
+  }
+
+  Future<void> _showPuzzleIdDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+    _puzzleIdController.clear();
+
+    final submitted = await showDialog<bool>(
       context: context,
-      builder: (_) => const _EnterIdDialog(),
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(l10n.enterPuzzleId),
+        content: TextField(
+          controller: _puzzleIdController,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(hintText: l10n.enterPuzzleIdHint),
+          onSubmitted: (_) => Navigator.pop(dialogCtx, true),
+        ),
+        actions: [
+          AppButton(
+            label: l10n.goToPuzzle,
+            onTap: () => Navigator.pop(dialogCtx, true),
+          ),
+          const SizedBox(width: 8),
+          AppButton(
+            label:    l10n.cancel,
+            onTap:    () => Navigator.pop(dialogCtx, false),
+            isActive: false,
+          ),
+        ],
+      ),
     );
-    if (!context.mounted || args == null) return;
-    Navigator.pushNamed(context, AppRoutes.game, arguments: args);
+
+    if (submitted == true && mounted) _submitPuzzleId();
+  }
+
+  void _submitPuzzleId() {
+    final l10n = AppLocalizations.of(context)!;
+    final params = PuzzleIdService().decode(_puzzleIdController.text);
+    if (params == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.puzzleIdInvalid),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ));
+      return;
+    }
+    Navigator.pushNamed(context, AppRoutes.game, arguments: {
+      'gridSize':   params.gridSize,
+      'difficulty': params.difficulty.name,
+      'seed':       params.seed,
+      'gameMode':   params.gameMode.name,
+    }).then((_) => _refreshMenuState());
+  }
+
+  String _savedSessionSubtitle(AppLocalizations l10n, GameSession session) {
+    final size    = session.gridSize;
+    final minutes = session.elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = session.elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$size×$size · ${session.difficulty.localizedLabel(l10n)} · $minutes:$seconds';
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isPlus = _gameMode == GameMode.plus;
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.lg,
-            vertical: Spacing.md,
-          ),
-          child: Column(
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: viewport.maxHeight),
+              child: IntrinsicHeight(
+                child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _StreakBanner()
-                  .animate()
-                  .fadeIn(duration: 400.ms),
-              _HeaderSection(isPlus: isPlus)
-                  .animate()
-                  .fadeIn(duration: 500.ms)
-                  .slideY(begin: 0.15, end: 0, curve: Curves.easeOut),
               const SizedBox(height: Spacing.md),
-              _DailyPuzzleCard(
-                isCompleted: _isDailyCompleted,
-                onPlay:      _startDailyPuzzle,
-              ).animate().fadeIn(delay: 80.ms, duration: 400.ms),
+              // Üst çizgi — oyun kurulumu bölümünün başlangıcı
+              Container(
+                height: 1.2,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
               const SizedBox(height: Spacing.lg),
               _GameModeTab(
                 selected: _gameMode,
@@ -198,30 +320,45 @@ class _MenuPageState extends State<MenuPage> {
               Text(
                 l10n.gridSize.toUpperCase(),
                 style: AppTextStyles.labelSmall.copyWith(
+                  fontSize:      12,
+                  fontWeight:    FontWeight.w700,
                   letterSpacing: 1.0,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: Spacing.sm),
-              _GridSizeChips(
-                selected: _gridSize,
-                onChanged: _onGridSizeChanged,
-              ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
-              const SizedBox(height: Spacing.lg),
-              Text(
-                l10n.difficulty.toUpperCase(),
-                style: AppTextStyles.labelSmall.copyWith(
-                  letterSpacing: 1.0,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color:         Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: Spacing.sm),
               BlocBuilder<AchievementCubit, AchievementState>(
                 builder: (context, _) {
                   final cubit = context.read<AchievementCubit>();
-                  final locked = TakuzuDifficulty.values
-                      .where((d) => !cubit.isDifficultyUnlocked(d))
+                  final lockedSizes = AppConstants.availableGridSizes
+                      .where((size) => !cubit.isGridSizeUnlocked(size))
                       .toSet();
+                  return _GridSizeChips(
+                    selected:    _gridSize,
+                    lockedSizes: lockedSizes,
+                    onChanged:   _onGridSizeChanged,
+                  );
+                },
+              ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
+              const SizedBox(height: Spacing.lg),
+              Text(
+                l10n.difficulty.toUpperCase(),
+                style: AppTextStyles.labelSmall.copyWith(
+                  fontSize:      12,
+                  fontWeight:    FontWeight.w700,
+                  letterSpacing: 1.0,
+                  color:         Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: Spacing.sm),
+              BlocBuilder<AchievementCubit, AchievementState>(
+                builder: (context, _) {
+                  final cubit = context.read<AchievementCubit>();
+                  final locked = _gameMode == GameMode.plus
+                      ? const <TakuzuDifficulty>{}
+                      : TakuzuDifficulty.values
+                          .where((d) => !cubit.isDifficultyUnlocked(d))
+                          .toSet();
                   return _DifficultyChips(
                     selected: _difficulty,
                     lockedDifficulties: locked,
@@ -233,57 +370,44 @@ class _MenuPageState extends State<MenuPage> {
                 },
               ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
-              _PlayButton(onPressed: _startGame)
-                  .animate()
-                  .fadeIn(delay: 270.ms, duration: 400.ms),
-              if (_hasSavedSession) ...[
+              if (_hasSavedSession && _savedSession != null) ...[
+                _ResumeButton(
+                  onPressed: _continueGame,
+                  subtitle:  _savedSessionSubtitle(l10n, _savedSession!),
+                ).animate().fadeIn(delay: 270.ms, duration: 400.ms),
                 const SizedBox(height: Spacing.sm),
-                _ContinueButton(onPressed: _continueGame)
+                _NewGameTextButton(onPressed: _confirmNewGame)
                     .animate()
                     .fadeIn(delay: 300.ms, duration: 400.ms),
-              ],
-              const SizedBox(height: Spacing.sm),
-              TextButton.icon(
-                icon: const Icon(Icons.key_outlined, size: 16),
-                label: Text(l10n.enterPuzzleId),
-                onPressed: () => _showEnterIdDialog(context),
+              ] else
+                FractionallySizedBox(
+                  widthFactor: 0.75,
+                  child: _PlayButton(onPressed: _startGame)
+                      .animate()
+                      .fadeIn(delay: 270.ms, duration: 400.ms),
+                ),
+              const SizedBox(height: Spacing.lg),
+              // Alt çizgi — üsttekiyle birlikte kurulum + Oyna grubunu çerçeveler
+              Container(
+                height: 1.2,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              const Spacer(),
+              DailyPuzzleCard(
+                streakCount:    _dailyStreak,
+                todayCompleted: _isDailyCompleted,
+                onPlay:         _onDailyTap,
+                onOpenWithId:   _showPuzzleIdDialog,
               ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
+              const Spacer(),
               const SizedBox(height: Spacing.md),
             ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _HeaderSection extends StatelessWidget {
-  final bool isPlus;
-  const _HeaderSection({required this.isPlus});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          isPlus ? 'Binarix+' : 'Binarix',
-          textAlign: TextAlign.center,
-          style: AppTextStyles.headlineMedium.copyWith(
-            fontWeight: FontWeight.w700,
-            color: ColorTokens.primary,
-          ),
-        ),
-        const SizedBox(height: Spacing.xs),
-        Text(
-          isPlus
-              ? AppLocalizations.of(context)!.constrainedBinaryPuzzle
-              : 'Binary Puzzle',
-          textAlign: TextAlign.center,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -323,10 +447,9 @@ class _GameModeTab extends StatelessWidget {
           ),
           Expanded(
             child: _TabItem(
-              label: 'Binarix+',
+              label: '✨ Binarix+',
               isSelected: selected == GameMode.plus,
               onTap: () => onChanged(GameMode.plus),
-              hasPlus: true,
             ),
           ),
         ],
@@ -338,14 +461,12 @@ class _GameModeTab extends StatelessWidget {
 class _TabItem extends StatelessWidget {
   final String label;
   final bool isSelected;
-  final bool hasPlus;
   final VoidCallback onTap;
 
   const _TabItem({
     required this.label,
     required this.isSelected,
     required this.onTap,
-    this.hasPlus = false,
   });
 
   @override
@@ -366,10 +487,6 @@ class _TabItem extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (hasPlus) ...[
-              Icon(Icons.add_circle_outline_rounded, size: 15, color: textColor),
-              const SizedBox(width: 4),
-            ],
             Text(
               label,
               style: AppTextStyles.labelLarge.copyWith(
@@ -386,10 +503,12 @@ class _TabItem extends StatelessWidget {
 
 class _GridSizeChips extends StatelessWidget {
   final int selected;
+  final Set<int> lockedSizes;
   final ValueChanged<int> onChanged;
 
   const _GridSizeChips({
     required this.selected,
+    required this.lockedSizes,
     required this.onChanged,
   });
 
@@ -405,7 +524,8 @@ class _GridSizeChips extends StatelessWidget {
               child: _PillChip(
                 label: '$size×$size',
                 isActive: size == selected,
-                isLocked: _kLockedSizes.contains(size),
+                isLocked: lockedSizes.contains(size),
+                accentLocked: false,
                 onTap: () => onChanged(size),
               ),
             ),
@@ -419,7 +539,8 @@ class _GridSizeChips extends StatelessWidget {
               child: _PillChip(
                 label: '$size×$size',
                 isActive: size == selected,
-                isLocked: _kLockedSizes.contains(size),
+                isLocked: lockedSizes.contains(size),
+                accentLocked: false,
                 onTap: () => onChanged(size),
               ),
             ),
@@ -462,6 +583,7 @@ class _DifficultyChips extends StatelessWidget {
             label: d.localizedLabel(l10n),
             isActive: d == selected,
             isLocked: locked,
+            accentLocked: false,
             padding: const EdgeInsets.symmetric(vertical: 12),
             onTap: () => onChanged(d),
           ),
@@ -483,6 +605,7 @@ class _PillChip extends StatelessWidget {
   final String label;
   final bool isActive;
   final bool isLocked;
+  final bool accentLocked;
   final EdgeInsets? padding;
   final VoidCallback onTap;
 
@@ -490,6 +613,7 @@ class _PillChip extends StatelessWidget {
     required this.label,
     required this.isActive,
     required this.isLocked,
+    this.accentLocked = true,
     this.padding,
     required this.onTap,
   });
@@ -497,50 +621,131 @@ class _PillChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final bgColor   = isActive ? ColorTokens.primary : cs.surfaceContainerHighest;
-    final textColor = isActive ? ColorTokens.onPrimary : cs.onSurface;
+    final bool useLockAccent = isLocked && accentLocked;
+    // Kilitli çipler amber/apricot tonuyla "özel, kilidi aç" hissi verir.
+    final Color bgColor = useLockAccent
+        ? ColorTokens.error.withValues(alpha: 0.22)
+        : isActive
+            ? ColorTokens.primary
+            : cs.surfaceContainerHighest;
+    final Color textColor = useLockAccent
+        ? Colors.brown.shade600
+        : isActive
+            ? ColorTokens.onPrimary
+            : cs.onSurface;
 
-    return Opacity(
-      opacity: isLocked ? 0.55 : 1.0,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          alignment: Alignment.center,
-          padding: padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(Spacing.radiusMd),
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: ColorTokens.primary.withValues(alpha: 0.30),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isLocked) ...[
-                Icon(Icons.lock_rounded, size: 13, color: textColor),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: textColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        alignment: Alignment.center,
+        padding: padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(Spacing.radiusMd),
+          border: useLockAccent
+              ? Border.all(color: Colors.amber.shade300, width: 1.2)
+              : null,
+          boxShadow: useLockAccent
+              ? null
+              : isActive
+                  ? [
+                      BoxShadow(
+                        color: ColorTokens.primary.withValues(alpha: 0.30),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isLocked) ...[
+              Icon(Icons.lock_rounded, size: 20, color: textColor),
+              const SizedBox(width: 4),
             ],
+            Text(
+              label,
+              style: AppTextStyles.labelLarge.copyWith(
+                color: textColor,
+                fontWeight: isLocked ? FontWeight.w600 : FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ResumeButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  final String subtitle;
+  const _ResumeButton({required this.onPressed, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Spacing.radiusLg),
+        // _PlayButton ile aynı CTA vurgusu
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end:   Alignment.bottomCenter,
+          colors: [ColorTokens.primary, ColorTokens.primaryDark],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: ColorTokens.primaryDark.withValues(alpha: 0.45),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Spacing.radiusLg),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.play_arrow_rounded, color: ColorTokens.onPrimary, size: 22),
+                      const SizedBox(width: Spacing.sm),
+                      Text(
+                        AppLocalizations.of(context)!.continueGame,
+                        style: const TextStyle(
+                          fontFamily: 'Nunito',
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: ColorTokens.onPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: ColorTokens.onPrimary.withValues(alpha: 0.75),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -548,81 +753,24 @@ class _PillChip extends StatelessWidget {
   }
 }
 
-class _StreakBanner extends StatelessWidget {
-  const _StreakBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<AchievementCubit, AchievementState>(
-      builder: (context, _) {
-        final info = context.read<AchievementCubit>().streakInfo;
-        if (info.streak == 0) return const SizedBox.shrink();
-
-        final cs             = Theme.of(context).colorScheme;
-        final isActive       = info.playedToday;
-        final colorBlindMode = context.read<SettingsCubit>().state.colorBlindMode;
-
-        final color = isActive
-            ? (colorBlindMode ? const Color(0xFFE69F00) : Colors.orange)
-            : cs.onSurfaceVariant.withValues(alpha: 0.5);
-
-        return Padding(
-          padding: const EdgeInsets.only(bottom: Spacing.sm),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                isActive ? Icons.local_fire_department : Icons.local_fire_department_outlined,
-                color: color,
-                size: colorBlindMode ? 22 : 18,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                AppLocalizations.of(context)!.streakDays(info.streak),
-                style: AppTextStyles.labelSmall.copyWith(
-                  color:      color,
-                  fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
-                  fontSize:   colorBlindMode ? 13 : null,
-                  decoration: isActive && colorBlindMode ? TextDecoration.underline : null,
-                  decorationColor: color,
-                ),
-              ),
-              if (colorBlindMode && isActive) ...[
-                const SizedBox(width: 4),
-                Icon(Icons.check_circle_rounded, size: 14, color: color),
-              ],
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ContinueButton extends StatelessWidget {
+class _NewGameTextButton extends StatelessWidget {
   final VoidCallback onPressed;
-  const _ContinueButton({required this.onPressed});
+  const _NewGameTextButton({required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return OutlinedButton.icon(
+    return TextButton(
       onPressed: onPressed,
-      icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
-      label: Text(
-        AppLocalizations.of(context)!.continueGame,
-        style: const TextStyle(
-          fontFamily:  'Nunito',
-          fontSize:    16,
-          fontWeight:  FontWeight.w700,
-        ),
+      style: TextButton.styleFrom(
+        foregroundColor: cs.onSurfaceVariant,
+        minimumSize: const Size.fromHeight(40),
       ),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: cs.primary,
-        side: BorderSide(color: cs.primary.withValues(alpha: 0.6), width: 1.5),
-        minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Spacing.radiusLg),
+      child: Text(
+        AppLocalizations.of(context)!.newGame,
+        style: AppTextStyles.labelLarge.copyWith(
+          color: cs.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -638,23 +786,28 @@ class _PlayButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Spacing.radiusLg),
+        // Seçim çiplerinden ayrışması için gradyan + koyu tonlu güçlü gölge
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end:   Alignment.bottomCenter,
+          colors: [ColorTokens.primary, ColorTokens.primaryDark],
+        ),
         boxShadow: [
           BoxShadow(
-            color: ColorTokens.primary.withValues(alpha: 0.35),
-            blurRadius: 20,
-            spreadRadius: 2,
-            offset: Offset.zero,
+            color: ColorTokens.primaryDark.withValues(alpha: 0.45),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Spacing.radiusLg),
         child: Material(
-          color: ColorTokens.primary,
+          color: Colors.transparent,
           child: InkWell(
             onTap: onPressed,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: 13),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -679,200 +832,3 @@ class _PlayButton extends StatelessWidget {
   }
 }
 
-// ── Günlük Bulmaca Kartı ─────────────────────────────────────────────────────
-
-class _DailyPuzzleCard extends StatelessWidget {
-  final bool isCompleted;
-  final VoidCallback onPlay;
-
-  const _DailyPuzzleCard({
-    required this.isCompleted,
-    required this.onPlay,
-  });
-
-  String _todayLabel(String languageCode) {
-    final now = DateTime.now();
-    const monthsTr = [
-      '', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
-      'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara',
-    ];
-    const monthsEn = [
-      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    final months = languageCode == 'tr' ? monthsTr : monthsEn;
-    return '${now.day} ${months[now.month]} ${now.year}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n         = AppLocalizations.of(context)!;
-    final languageCode = Localizations.localeOf(context).languageCode;
-
-    // Tamamlandıysa yeşil tonları, değilse turuncu tonları
-    final Color cardColor  = isCompleted
-        ? const Color(0xFF2E7D32)
-        : const Color(0xFFE65100);
-    final Color accentColor = isCompleted
-        ? const Color(0xFF43A047)
-        : const Color(0xFFFF6D00);
-
-    return GestureDetector(
-      onTap: isCompleted ? null : onPlay,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: Spacing.sm + 4,
-        ),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end:   Alignment.bottomRight,
-            colors: [cardColor, accentColor],
-          ),
-          borderRadius: BorderRadius.circular(Spacing.radiusLg),
-          boxShadow: [
-            BoxShadow(
-              color:      cardColor.withValues(alpha: 0.35),
-              blurRadius: 16,
-              offset:     const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Sol: ikon
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color:        Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                isCompleted
-                    ? Icons.check_circle_rounded
-                    : Icons.calendar_today_rounded,
-                color: Colors.white,
-                size:  24,
-              ),
-            ),
-            const SizedBox(width: Spacing.md),
-            // Orta: başlık + tarih
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.dailyPuzzle,
-                    style: AppTextStyles.labelLarge.copyWith(
-                      color:      Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize:   14,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    isCompleted
-                        ? l10n.dailyPuzzleCompletedToday
-                        : _todayLabel(languageCode),
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color:   Colors.white.withValues(alpha: 0.85),
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Sağ: buton veya tamamlandı rozeti
-            if (!isCompleted)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.sm + 2,
-                  vertical:   6,
-                ),
-                decoration: BoxDecoration(
-                  color:        Colors.white.withValues(alpha: 0.20),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    width: 1,
-                  ),
-                ),
-                child: Text(
-                  l10n.dailyPuzzlePlay,
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color:      Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize:   12,
-                  ),
-                ),
-              )
-            else
-              Icon(
-                Icons.verified_rounded,
-                color: Colors.white.withValues(alpha: 0.85),
-                size:  22,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EnterIdDialog extends StatefulWidget {
-  const _EnterIdDialog();
-
-  @override
-  State<_EnterIdDialog> createState() => _EnterIdDialogState();
-}
-
-class _EnterIdDialogState extends State<_EnterIdDialog> {
-  final _controller = TextEditingController();
-  String? _errorText;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Text(l10n.enterPuzzleId),
-      content: TextField(
-        controller: _controller,
-        textCapitalization: TextCapitalization.characters,
-        decoration: InputDecoration(
-          hintText: 'BX-6-H-C-2CRPQ7KS',
-          errorText: _errorText,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          child: Text(l10n.play),
-          onPressed: () {
-            final params = PuzzleIdService().decode(_controller.text);
-            if (params == null) {
-              setState(() => _errorText = l10n.puzzleIdInvalid);
-              return;
-            }
-            Navigator.pop(context, {
-              'gridSize':   params.gridSize,
-              'difficulty': params.difficulty.name,
-              'seed':       params.seed,
-              'gameMode':   params.gameMode.name,
-            });
-          },
-        ),
-      ],
-    );
-  }
-}

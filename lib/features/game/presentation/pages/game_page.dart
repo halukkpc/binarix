@@ -159,6 +159,12 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    // Geri tuşu ile tamamlanmadan çıkılan oyunu da kaydet — "Devam Et"
+    // yalnızca app-pause'a değil, normal navigasyona da güvenilir olsun.
+    final state = context.read<GameBloc>().state;
+    if (state is GameInProgress) {
+      unawaited(di.sl<GameRepository>().saveSession(state.session));
+    }
     // Günlük bulmaca tamamlanmadan sayfadan çıkılıyorsa (geri tuşu, hata vb.)
     // aktif oturum bayrağını temizle — aksi hâlde başka oyunlar "günlük" sayılır.
     if (widget.isDaily && _dailyPending) {
@@ -272,11 +278,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
 
     return BlocBuilder<SettingsCubit, SettingsState>(
       buildWhen: (prev, curr) =>
-          prev.colorBlindMode    != curr.colorBlindMode ||
-          prev.showErrors        != curr.showErrors     ||
-          prev.showTimer         != curr.showTimer      ||
-          prev.activeSymbolTheme != curr.activeSymbolTheme ||
-          prev.hapticEnabled     != curr.hapticEnabled,
+          prev.colorBlindMode != curr.colorBlindMode ||
+          prev.showErrors     != curr.showErrors     ||
+          prev.showTimer      != curr.showTimer      ||
+          prev.hapticEnabled  != curr.hapticEnabled,
       builder: (context, settings) => SafeArea(
         child: Column(
           children: [
@@ -296,7 +301,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     constraints:    session.constraints,
                     colorBlindMode: settings.colorBlindMode,
                     showErrors:     settings.showErrors,
-                    symbolTheme:    settings.activeSymbolTheme,
                     hapticEnabled:  settings.hapticEnabled,
                   ),
                 ),
@@ -486,7 +490,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     // Bulmaca tamamlandı — kaydedilmiş oturumu temizle
     await di.sl<GameRepository>().clearSavedSession();
     final s = state.session;
-    final unlocked = await cubit.checkAfterGame(
+    final result = await cubit.checkAfterGame(
       gridSize:   s.gridSize,
       difficulty: s.difficulty,
       elapsed:    s.elapsed,
@@ -495,7 +499,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       undoCount:  s.undoCount,
       gameMode:   s.gameMode,
     );
-    if (!context.mounted || unlocked.isEmpty) return;
+    final unlocked          = result.achievements;
+    final unlockedGridSizes = result.unlockedGridSizes;
+    if (!context.mounted || (unlocked.isEmpty && unlockedGridSizes.isEmpty)) {
+      return;
+    }
     // Kısa bir gecikme — tamamlama dialogu açılsın, sonra toast göster
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (!context.mounted) return;
@@ -506,6 +514,25 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         SnackBar(
           content: Text(
             '🏆 ${l10n.achievementUnlocked}',
+            style: const TextStyle(
+              fontWeight:          FontWeight.w700,
+              leadingDistribution: TextLeadingDistribution.even,
+            ),
+          ),
+          duration:        const Duration(seconds: 2),
+          behavior:        SnackBarBehavior.floating,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 2200));
+    }
+    for (final size in unlockedGridSizes) {
+      if (!context.mounted) break;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.gridSizeUnlocked(size),
             style: const TextStyle(
               fontWeight:          FontWeight.w700,
               leadingDistribution: TextLeadingDistribution.even,
@@ -708,7 +735,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
               board:          state.session.board,
               constraints:    state.session.constraints,
               colorBlindMode: settingsState.colorBlindMode,
-              symbolTheme:    settingsState.activeSymbolTheme,
+              isDaily:        widget.isDaily,
             ),
           ),
         ),

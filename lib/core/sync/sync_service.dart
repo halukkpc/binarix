@@ -83,7 +83,6 @@ class SyncService {
         'themeMode':     _prefs.getInt('settings_theme')          ?? 2,
         'locale':        _prefs.getString('settings_locale')      ?? 'tr',
         'colorBlindMode':_prefs.getBool('settings_color_blind')   ?? false,
-        'symbolTheme':   _prefs.getInt('settings_symbol_theme')   ?? 0,
         'updatedAt':     FieldValue.serverTimestamp(),
       };
 
@@ -195,9 +194,6 @@ class SyncService {
     }
     if (cloud['colorBlindMode'] is bool) {
       await _prefs.setBool('settings_color_blind', cloud['colorBlindMode'] as bool);
-    }
-    if (cloud['symbolTheme'] is int) {
-      await _prefs.setInt('settings_symbol_theme', cloud['symbolTheme'] as int);
     }
   }
 

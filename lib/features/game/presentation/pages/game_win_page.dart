@@ -10,7 +10,8 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/constants/app_constants.dart';
-import 'package:binarix/core/constants/enums.dart';
+import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/plus_constraints.dart';
@@ -27,7 +28,7 @@ class GameWinPage extends StatefulWidget {
   final Board            board;
   final PlusConstraints? constraints;
   final bool             colorBlindMode;
-  final GameSymbolTheme  symbolTheme;
+  final bool             isDaily;
 
   const GameWinPage({
     super.key,
@@ -35,7 +36,7 @@ class GameWinPage extends StatefulWidget {
     required this.board,
     this.constraints,
     required this.colorBlindMode,
-    this.symbolTheme = GameSymbolTheme.zeroOne,
+    this.isDaily = false,
   });
 
   @override
@@ -64,6 +65,48 @@ class _GameWinPageState extends State<GameWinPage>
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) _titleCtrl.forward();
     });
+
+    // Günlük bulmaca tamamlandıktan sonra — kutlama animasyonları
+    // bittiğinde — bağlamlı bildirim izni diyaloğunu göster.
+    if (widget.isDaily && di.sl<NotificationService>().shouldShowSoftPrompt) {
+      Future.delayed(const Duration(milliseconds: 2500), () {
+        if (mounted) _showReminderPrompt();
+      });
+    }
+  }
+
+  Future<void> _showReminderPrompt() async {
+    final l10n = AppLocalizations.of(context)!;
+    final notifications = di.sl<NotificationService>();
+
+    final wantsReminder = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title:   Text(l10n.dailyReminderDialogTitle),
+        content: Text(l10n.dailyReminderDialogMessage),
+        actions: [
+          AppButton(
+            label:    l10n.dailyReminderNotNow,
+            onTap:    () => Navigator.pop(context, false),
+            isActive: false,
+          ),
+          const SizedBox(width: 8),
+          AppButton(
+            label: l10n.dailyReminderYes,
+            onTap: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+
+    if (wantsReminder == true) {
+      await notifications.requestPermissionAndSchedule(
+        title: l10n.dailyReminderNotificationTitle,
+        body:  l10n.dailyReminderNotificationBody,
+      );
+    } else if (wantsReminder == false) {
+      await notifications.recordSoftDecline();
+    }
   }
 
   @override
@@ -317,7 +360,6 @@ class _GameWinPageState extends State<GameWinPage>
                     board:          widget.board,
                     constraints:    widget.constraints,
                     colorBlindMode: widget.colorBlindMode,
-                    symbolTheme:    widget.symbolTheme,
                     interactive:    false,
                   ),
                 ),

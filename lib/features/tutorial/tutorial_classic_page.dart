@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:binarix/app/routes.dart';
@@ -16,11 +18,13 @@ class _StepBoard {
   final List<List<int?>> given; // null = no given value (target or filler)
   final Map<String, int> targets; // "row,col" → correct value
   final int? highlightedRow;
+  final bool showRowCounter;
 
   const _StepBoard({
     required this.given,
     required this.targets,
     this.highlightedRow,
+    this.showRowCounter = false,
   });
 }
 
@@ -44,6 +48,8 @@ const _kBoards = [
       [1, 0, 0, 1],
     ],
     targets: {'1,3': 1},
+    highlightedRow: 1,
+    showRowCounter: true,
   ),
   // Step 2: Uniqueness — row 0: [0,1,1,0] highlighted; row 1: [0,1,?,?] targets (1,2)=0 (1,3)=1
   _StepBoard(
@@ -94,6 +100,9 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
   final Map<String, int?> _answers = {};
   bool _showError = false;
   bool _stepDone = false;
+  bool _showCelebration = false;
+  int _errorTick = 0;
+  int _correctTick = 0;
 
   @override
   void initState() {
@@ -122,9 +131,14 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
     if (next == null) return;
 
     if (next == board.targets[key]) {
+      HapticFeedback.lightImpact();
+      setState(() => _correctTick++);
       _checkDone();
     } else {
-      setState(() => _showError = true);
+      setState(() {
+        _showError = true;
+        _errorTick++;
+      });
       final correctVal = board.targets[key];
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (!mounted) return;
@@ -164,8 +178,17 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
         _stepDone = false;
       });
     } else {
-      _finish();
+      _completeTutorial();
     }
+  }
+
+  /// Tüm adımlar tamamlandı — kutlama animasyonunu göster, ardından yönlendir.
+  void _completeTutorial() {
+    setState(() => _showCelebration = true);
+    Future.delayed(const Duration(milliseconds: 1800), () {
+      if (!mounted) return;
+      _finish();
+    });
   }
 
   void _finish() {
@@ -193,18 +216,25 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
             color: ColorTokens.primary,
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: _finish,
-            child: Text(
-              l10n.tutorialSkip,
-              style: TextStyle(color: cs.onSurfaceVariant),
-            ),
-          ),
-        ],
+        actions: _showCelebration
+            ? null
+            : [
+                TextButton(
+                  onPressed: _finish,
+                  child: Text(
+                    l10n.tutorialSkip,
+                    style: TextStyle(color: cs.onSurfaceVariant),
+                  ),
+                ),
+              ],
       ),
       body: SafeArea(
-        child: Column(
+        child: _showCelebration
+            ? _CelebrationView(
+                title: l10n.tutorialCompleteTitle,
+                subtitle: l10n.tutorialReady,
+              )
+            : Column(
           children: [
             // Progress dots
             Padding(
@@ -230,6 +260,8 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
                     onCellTap: _onCellTap,
                     cellSize: _cellSize,
                     gap: _gap,
+                    errorTick: _errorTick,
+                    correctTick: _correctTick,
                   ),
                 ),
               ),
@@ -309,6 +341,8 @@ class _StepContent extends StatelessWidget {
   final void Function(int, int) onCellTap;
   final double cellSize;
   final double gap;
+  final int errorTick;
+  final int correctTick;
 
   const _StepContent({
     super.key,
@@ -320,6 +354,8 @@ class _StepContent extends StatelessWidget {
     required this.onCellTap,
     required this.cellSize,
     required this.gap,
+    required this.errorTick,
+    required this.correctTick,
   });
 
   @override
@@ -358,10 +394,30 @@ class _StepContent extends StatelessWidget {
           onCellTap: onCellTap,
           cellSize: cellSize,
           gap: gap,
+          errorTick: errorTick,
+          correctTick: correctTick,
         ),
+        if (board.showRowCounter && board.highlightedRow != null) ...[
+          const SizedBox(height: 16),
+          _RowCounter(
+            zeros: _countInRow(board, answers, 0),
+            ones: _countInRow(board, answers, 1),
+            target: board.given[board.highlightedRow!].length ~/ 2,
+          ),
+        ],
         const SizedBox(height: 8),
       ],
     );
+  }
+
+  int _countInRow(_StepBoard board, Map<String, int?> answers, int wanted) {
+    final row = board.highlightedRow!;
+    var count = 0;
+    for (var col = 0; col < board.given[row].length; col++) {
+      final value = board.given[row][col] ?? answers['$row,$col'];
+      if (value == wanted) count++;
+    }
+    return count;
   }
 }
 
@@ -373,6 +429,8 @@ class _MiniBoard extends StatelessWidget {
   final void Function(int, int) onCellTap;
   final double cellSize;
   final double gap;
+  final int errorTick;
+  final int correctTick;
 
   const _MiniBoard({
     required this.board,
@@ -380,6 +438,8 @@ class _MiniBoard extends StatelessWidget {
     required this.onCellTap,
     required this.cellSize,
     required this.gap,
+    required this.errorTick,
+    required this.correctTick,
   });
 
   @override
@@ -401,6 +461,8 @@ class _MiniBoard extends StatelessWidget {
                   correctAnswer: board.targets['$row,$col'],
                   isHighlighted: board.highlightedRow == row,
                   size: cellSize,
+                  errorTick: errorTick,
+                  correctTick: correctTick,
                   onTap: () => onCellTap(row, col),
                 ),
               );
@@ -421,6 +483,8 @@ class _TutorialCell extends StatelessWidget {
   final int? correctAnswer;
   final bool isHighlighted;
   final double size;
+  final int errorTick;
+  final int correctTick;
   final VoidCallback onTap;
 
   const _TutorialCell({
@@ -430,6 +494,8 @@ class _TutorialCell extends StatelessWidget {
     required this.correctAnswer,
     required this.isHighlighted,
     required this.size,
+    required this.errorTick,
+    required this.correctTick,
     required this.onTap,
   });
 
@@ -529,6 +595,26 @@ class _TutorialCell extends StatelessWidget {
             duration: 800.ms,
             curve: Curves.easeInOut,
           );
+    } else if (isWrong) {
+      cell = cell
+          .animate(key: ValueKey('shake_$errorTick'))
+          .shake(duration: 400.ms, hz: 6, offset: const Offset(4, 0));
+    } else if (isCorrect) {
+      cell = cell
+          .animate(key: ValueKey('correct_$correctTick'))
+          .scaleXY(
+            begin: 1.0,
+            end: 1.18,
+            duration: 180.ms,
+            curve: Curves.easeOut,
+          )
+          .then()
+          .scaleXY(
+            begin: 1.18,
+            end: 1.0,
+            duration: 180.ms,
+            curve: Curves.easeIn,
+          );
     }
 
     return cell;
@@ -574,5 +660,145 @@ class _ProgressDots extends StatelessWidget {
         );
       }),
     );
+  }
+}
+
+// ── Row Counter ───────────────────────────────────────────────────────────────
+
+class _RowCounter extends StatelessWidget {
+  final int zeros;
+  final int ones;
+  final int target;
+
+  const _RowCounter({
+    required this.zeros,
+    required this.ones,
+    required this.target,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Spacing.lg,
+        vertical: Spacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(Spacing.radiusMd),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _CounterPill(label: '0', count: zeros, target: target),
+          const SizedBox(width: Spacing.lg),
+          _CounterPill(label: '1', count: ones, target: target),
+        ],
+      ),
+    );
+  }
+}
+
+class _CounterPill extends StatelessWidget {
+  final String label;
+  final int count;
+  final int target;
+
+  const _CounterPill({
+    required this.label,
+    required this.count,
+    required this.target,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isOne = label == '1';
+    final isComplete = count == target;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isOne ? ColorTokens.primary : cs.surface,
+            borderRadius: BorderRadius.circular(Spacing.radiusSm),
+            border: isOne ? null : Border.all(color: cs.outline, width: 1.5),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: isOne ? ColorTokens.onPrimary : cs.onSurface,
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '$count/$target',
+          style: AppTextStyles.labelMedium.copyWith(
+            fontWeight: FontWeight.w800,
+            color: isComplete ? Colors.green.shade700 : cs.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Celebration ───────────────────────────────────────────────────────────────
+
+class _CelebrationView extends StatelessWidget {
+  final String title;
+  final String subtitle;
+
+  const _CelebrationView({required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 160,
+            child: Lottie.asset(
+              'assets/animations/confetti.json',
+              repeat: false,
+              errorBuilder: (_, __, ___) => const Icon(
+                Icons.celebration_rounded,
+                size: 72,
+                color: ColorTokens.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: Spacing.lg),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.titleLarge.copyWith(
+              fontWeight: FontWeight.w800,
+              color: cs.onSurface,
+            ),
+          ),
+          const SizedBox(height: Spacing.sm),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    )
+        .animate()
+        .fadeIn(duration: 300.ms)
+        .scaleXY(begin: 0.9, end: 1.0, duration: 300.ms);
   }
 }
