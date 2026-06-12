@@ -35,27 +35,6 @@ abstract final class AppRoutes {
   static Map<String, WidgetBuilder> get routes => {
         splash: (_) => const SplashPage(),
         menu:   (_) => const MainWrapper(),
-        game: (ctx) {
-          final args = ModalRoute.of(ctx)!.settings.arguments
-              as Map<String, dynamic>;
-
-          // Kayıtlı oturumu devam ettirme modu
-          // isDaily bayrağını aktif oturum kaydından geri yükle —
-          // böylece günlük bulmaca resume sonrası tamamlandı olarak işaretlenir.
-          if (args['resume'] == true) {
-            final isDaily = di.sl<DailyPuzzleService>().hasActiveDailySession;
-            return GamePage(resume: true, isDaily: isDaily);
-          }
-
-          final gameModeStr = args['gameMode'] as String? ?? 'classic';
-          return GamePage(
-            gridSize:   args['gridSize']   as int,
-            difficulty: args['difficulty'] as String,
-            seed:       args['seed']       as int?,
-            gameMode:   GameMode.values.byName(gameModeStr),
-            isDaily:    args['isDaily']    as bool? ?? false,
-          );
-        },
         settings:     (_) => const SettingsPage(),
         statistics:   (_) => BlocProvider(
               create: (context) => di.sl<StatisticsCubit>()..loadScores(),
@@ -73,4 +52,48 @@ abstract final class AppRoutes {
         },
         tutorialPlus: (_) => const TutorialPlusPage(),
       };
+
+  /// `/game` için özel fade + scale geçişi sağlar.
+  ///
+  /// `routes` haritasında bulunmayan rota adları buraya düşer; diğer tüm
+  /// rotalar [routes] üzerinden varsayılan [MaterialPageRoute] ile açılır.
+  static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    if (settings.name != game) return null;
+
+    final args = settings.arguments as Map<String, dynamic>;
+
+    return PageRouteBuilder<void>(
+      settings: settings,
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (context, animation, secondaryAnimation) {
+        // Kayıtlı oturumu devam ettirme modu
+        // isDaily bayrağını aktif oturum kaydından geri yükle —
+        // böylece günlük bulmaca resume sonrası tamamlandı olarak işaretlenir.
+        if (args['resume'] == true) {
+          final isDaily = di.sl<DailyPuzzleService>().hasActiveDailySession;
+          return GamePage(resume: true, isDaily: isDaily);
+        }
+
+        final gameModeStr = args['gameMode'] as String? ?? 'classic';
+        return GamePage(
+          gridSize:   args['gridSize']   as int,
+          difficulty: args['difficulty'] as String,
+          seed:       args['seed']       as int?,
+          gameMode:   GameMode.values.byName(gameModeStr),
+          isDaily:    args['isDaily']    as bool? ?? false,
+        );
+      },
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(parent: animation, curve: Curves.easeInOut);
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.95, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
 }

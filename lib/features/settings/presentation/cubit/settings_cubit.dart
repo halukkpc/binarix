@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/services/audio_service.dart';
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
@@ -34,6 +35,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     final showTimer  = _prefs.getBool(_keyShowTimer)      ?? true;
 
     AudioService.instance.setEnabled(sound);
+    HapticService.instance.setEnabled(haptic);
 
     final adsRemoved = PurchaseService.instance.adsRemoved;
 
@@ -59,6 +61,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> toggleHaptic() async {
     final next = !state.hapticEnabled;
     await _prefs.setBool(_keyHapticEnabled, next);
+    HapticService.instance.setEnabled(next);
     emit(state.copyWith(hapticEnabled: next));
   }
 

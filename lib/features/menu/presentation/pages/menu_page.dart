@@ -7,6 +7,7 @@ import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/puzzle_id_service.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_state.dart';
@@ -16,6 +17,7 @@ import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
+import 'package:binarix/core/widgets/atoms/pressable_scale.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_card.dart';
@@ -312,6 +314,13 @@ class _MenuPageState extends State<MenuPage> {
                 color: Theme.of(context).colorScheme.outlineVariant,
               ),
               const SizedBox(height: Spacing.lg),
+              Text(
+                l10n.menuSetupTitle,
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ).animate().fadeIn(delay: 50.ms, duration: 400.ms),
+              const SizedBox(height: Spacing.md),
               _GameModeTab(
                 selected: _gameMode,
                 onChanged: _onGameModeChanged,
@@ -323,7 +332,7 @@ class _MenuPageState extends State<MenuPage> {
                   fontSize:      12,
                   fontWeight:    FontWeight.w700,
                   letterSpacing: 1.0,
-                  color:         Theme.of(context).colorScheme.onSurface,
+                  color:         Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: Spacing.sm),
@@ -347,7 +356,7 @@ class _MenuPageState extends State<MenuPage> {
                   fontSize:      12,
                   fontWeight:    FontWeight.w700,
                   letterSpacing: 1.0,
-                  color:         Theme.of(context).colorScheme.onSurface,
+                  color:         Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: Spacing.sm),
@@ -376,7 +385,7 @@ class _MenuPageState extends State<MenuPage> {
                   subtitle:  _savedSessionSubtitle(l10n, _savedSession!),
                 ).animate().fadeIn(delay: 270.ms, duration: 400.ms),
                 const SizedBox(height: Spacing.sm),
-                _NewGameTextButton(onPressed: _confirmNewGame)
+                _NewGameButton(onPressed: _confirmNewGame)
                     .animate()
                     .fadeIn(delay: 300.ms, duration: 400.ms),
               ] else
@@ -399,8 +408,7 @@ class _MenuPageState extends State<MenuPage> {
                 onPlay:         _onDailyTap,
                 onOpenWithId:   _showPuzzleIdDialog,
               ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
-              const Spacer(),
-              const SizedBox(height: Spacing.md),
+              const SizedBox(height: Spacing.lg),
             ],
                 ),
               ),
@@ -450,6 +458,7 @@ class _GameModeTab extends StatelessWidget {
               label: '✨ Binarix+',
               isSelected: selected == GameMode.plus,
               onTap: () => onChanged(GameMode.plus),
+              onInfoTap: () => _showBinarixPlusInfo(context),
             ),
           ),
         ],
@@ -458,43 +467,125 @@ class _GameModeTab extends StatelessWidget {
   }
 }
 
-class _TabItem extends StatelessWidget {
+/// Binarix+ modunun ek '=' / '×' bitişik hücre kurallarını açıklayan diyalog.
+void _showBinarixPlusInfo(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  showDialog<void>(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: Text(l10n.binarixPlusInfoTitle),
+      content: Text(l10n.binarixPlusInfoBody),
+      actions: [
+        AppButton(
+          label: l10n.gotIt,
+          onTap: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
+}
+
+class _TabItem extends StatefulWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback? onInfoTap;
 
   const _TabItem({
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.onInfoTap,
   });
+
+  @override
+  State<_TabItem> createState() => _TabItemState();
+}
+
+class _TabItemState extends State<_TabItem> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this);
+    _scale = Tween<double>(begin: 1.0, end: 0.96).animate(_controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _scaleDown() => _controller.animateTo(
+        1.0,
+        duration: const Duration(milliseconds: 80),
+        curve: Curves.easeOut,
+      );
+
+  void _scaleUp() => _controller.animateTo(
+        0.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+      );
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final textColor = isSelected ? cs.onPrimary : cs.onSurfaceVariant;
+    // ColorTokens.primary (Cozy Blue) arka plan her iki temada da sabit kalır,
+    // bu yüzden üzerindeki metin de cs.onPrimary (dark modda beyaz) değil
+    // ColorTokens.onPrimary (koyu metin) olmalı — aksi halde dark modda
+    // kontrast ~2.2:1'e düşer.
+    final textColor = widget.isSelected ? ColorTokens.onPrimary : cs.onSurfaceVariant;
 
     return GestureDetector(
-      onTap: onTap,
+      onTapDown:   (_) => _scaleDown(),
+      onTapUp:     (_) => _scaleUp(),
+      onTapCancel: _scaleUp,
+      onTap: () {
+        HapticService.instance.selectionClick();
+        widget.onTap();
+      },
       behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? ColorTokens.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(Spacing.radiusMd),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: AppTextStyles.labelLarge.copyWith(
-                color: textColor,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+      child: ScaleTransition(
+        scale: _scale,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: widget.isSelected ? ColorTokens.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(Spacing.radiusMd),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                widget.label,
+                style: AppTextStyles.labelLarge.copyWith(
+                  color: textColor,
+                  fontWeight: widget.isSelected ? FontWeight.w700 : FontWeight.w600,
+                ),
               ),
-            ),
-          ],
+              if (widget.onInfoTap != null)
+                GestureDetector(
+                  onTap: () {
+                    HapticService.instance.selectionClick();
+                    widget.onInfoTap!();
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: textColor.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -634,9 +725,11 @@ class _PillChip extends StatelessWidget {
             ? ColorTokens.onPrimary
             : cs.onSurface;
 
-    return GestureDetector(
+    return PressableScale(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
         width: double.infinity,
         alignment: Alignment.center,
         padding: padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -711,39 +804,41 @@ class _ResumeButton extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.play_arrow_rounded, color: ColorTokens.onPrimary, size: 22),
-                      const SizedBox(width: Spacing.sm),
-                      Text(
-                        AppLocalizations.of(context)!.continueGame,
-                        style: const TextStyle(
-                          fontFamily: 'Nunito',
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: ColorTokens.onPrimary,
+        child: PressableScale(
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onPressed,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.play_arrow_rounded, color: ColorTokens.onPrimary, size: 22),
+                        const SizedBox(width: Spacing.sm),
+                        Text(
+                          AppLocalizations.of(context)!.continueGame,
+                          style: const TextStyle(
+                            fontFamily: 'Nunito',
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: ColorTokens.onPrimary,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: ColorTokens.onPrimary.withValues(alpha: 0.75),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: ColorTokens.onPrimary.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -753,24 +848,26 @@ class _ResumeButton extends StatelessWidget {
   }
 }
 
-class _NewGameTextButton extends StatelessWidget {
+class _NewGameButton extends StatelessWidget {
   final VoidCallback onPressed;
-  const _NewGameTextButton({required this.onPressed});
+  const _NewGameButton({required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        foregroundColor: cs.onSurfaceVariant,
-        minimumSize: const Size.fromHeight(40),
-      ),
-      child: Text(
-        AppLocalizations.of(context)!.newGame,
-        style: AppTextStyles.labelLarge.copyWith(
-          color: cs.onSurfaceVariant,
-          fontWeight: FontWeight.w700,
+    return PressableScale(
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: cs.onSurface,
+          minimumSize: const Size.fromHeight(48),
+        ),
+        child: Text(
+          AppLocalizations.of(context)!.newGame,
+          style: AppTextStyles.labelLarge.copyWith(
+            color: cs.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -802,27 +899,29 @@ class _PlayButton extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.play_arrow_rounded, color: ColorTokens.onPrimary, size: 22),
-                  const SizedBox(width: Spacing.sm),
-                  Text(
-                    AppLocalizations.of(context)!.play,
-                    style: const TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: ColorTokens.onPrimary,
+        child: PressableScale(
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onPressed,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.play_arrow_rounded, color: ColorTokens.onPrimary, size: 22),
+                    const SizedBox(width: Spacing.sm),
+                    Text(
+                      AppLocalizations.of(context)!.play,
+                      style: const TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: ColorTokens.onPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

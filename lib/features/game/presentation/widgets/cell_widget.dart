@@ -91,12 +91,8 @@ class _CellWidgetState extends State<CellWidget> {
       _          => isDark ? AppColors.cellEmptyDark : AppColors.cellEmpty,
     };
 
-    // colorBlind modunda her iki değer de beyaz metin kullanır
-    final Color textColor = (cell.isOne || colorBlindMode)
-        ? Colors.white
-        : isDark
-            ? Colors.white.withValues(alpha: 0.95)
-            : cs.onSurface;
+    // Her iki değer de aynı (beyaz) metin rengini kullanır
+    const Color textColor = Colors.white;
 
     // ── Font — renk körü modunda çift boyutlu ayrım ───────
     final double     fontSize;

@@ -2052,6 +2052,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exp'**
   String get expertAbbr;
+
+  /// No description provided for @menuSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzle Settings'**
+  String get menuSetupTitle;
+
+  /// No description provided for @binarixPlusInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is Binarix+?'**
+  String get binarixPlusInfoTitle;
+
+  /// No description provided for @binarixPlusInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In Binarix+ mode, some adjacent cell pairs show \'=\' or \'×\' marks. Cells linked by \'=\' must share the same value, while \'×\' pairs must differ. These extra rules add a fresh layer of challenge.'**
+  String get binarixPlusInfoBody;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
 }
 
 class _AppLocalizationsDelegate

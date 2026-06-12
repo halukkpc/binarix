@@ -412,5 +412,9 @@
   "easyAbbr": "Easy",
   "mediumAbbr": "Med",
   "hardAbbr": "Hard",
-  "expertAbbr": "Exp"
+  "expertAbbr": "Exp",
+  "menuSetupTitle": "Puzzle Settings",
+  "binarixPlusInfoTitle": "What is Binarix+?",
+  "binarixPlusInfoBody": "In Binarix+ mode, some adjacent cell pairs show '=' or '×' marks. Cells linked by '=' must share the same value, while '×' pairs must differ. These extra rules add a fresh layer of challenge.",
+  "gotIt": "Got it"
 }

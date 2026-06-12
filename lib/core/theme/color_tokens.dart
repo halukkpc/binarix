@@ -13,6 +13,9 @@ abstract final class ColorTokens {
   static const Color _textPrimary       = Color(0xFF2D3436);
   static const Color _textSecondary   = Color(0xFF636E72);
   static const Color _textOnPrimary   = Color(0xFFFFFFFF);
+  // Light moddaki _textSecondary (#636E72), backgroundDk üzerinde ~3.4:1
+  // kontrast verir (AA 4.5:1'in altında). Dark mod için ayrı, daha açık ton.
+  static const Color _textSecondaryDk = Color(0xFFA39B94);
 
   // ─── PUBLIC ACCESSORS ───
   static const Color primary = _babyBlue; // Cozy Blue (daha koyu)
@@ -43,7 +46,7 @@ abstract final class ColorTokens {
   static const Color errorDk = _apricot;
   static const Color errorContainerDk = Color(0xFF4A3A20);
   static const Color onSurfaceDk = Color(0xFFF0E8E0);
-  static const Color onSurfaceVariantDk = _textSecondary;
+  static const Color onSurfaceVariantDk = _textSecondaryDk;
   static const Color outlineDk = Color(0xFF3A3634);
   static const Color outlineVariantDk = Color(0xFF4A4642);
 

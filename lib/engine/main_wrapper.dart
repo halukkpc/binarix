@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/widgets/atoms/pressable_scale.dart';
 import 'package:binarix/features/achievements/presentation/pages/achievements_page.dart';
 import 'package:binarix/features/menu/presentation/pages/menu_page.dart';
 import 'package:binarix/features/profile/presentation/pages/profile_page.dart';
@@ -78,7 +79,7 @@ class _BottomNav extends StatelessWidget {
     final items = [
       _NavItem(icon: Icons.grid_view_outlined,        activeIcon: Icons.grid_view_rounded,     label: l10n.statisticsTab),
       _NavItem(icon: Icons.emoji_events_outlined,     activeIcon: Icons.emoji_events_rounded,  label: l10n.achievements, hasBadge: true),
-      _NavItem(icon: Icons.home_outlined,             activeIcon: Icons.home,                  label: l10n.navHome,     isLarge: true),
+      _NavItem(icon: Icons.home_outlined,             activeIcon: Icons.home,                  label: l10n.navHome),
       _NavItem(icon: Icons.person_outline_rounded,    activeIcon: Icons.person_rounded,        label: l10n.profile),
       _NavItem(icon: Icons.settings_outlined,         activeIcon: Icons.settings_rounded,      label: l10n.settings),
     ];
@@ -93,52 +94,77 @@ class _BottomNav extends StatelessWidget {
         child: Row(
           children: List.generate(items.length, (i) {
             final isSelected = i == selectedIndex;
-            final color = isSelected ? ColorTokens.primary : ColorTokens.onSurfaceVariant;
+            final item = items[i];
+
+            final iconCircle = Container(
+              width:  44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected ? null : ColorTokens.cellEmpty,
+                gradient: isSelected
+                    ? const LinearGradient(
+                        begin:  Alignment.topCenter,
+                        end:    Alignment.bottomCenter,
+                        colors: [ColorTokens.primary, ColorTokens.primaryDark],
+                      )
+                    : null,
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: ColorTokens.primaryDark.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Icon(
+                isSelected ? item.activeIcon : item.icon,
+                color: isSelected ? ColorTokens.onPrimaryDk : ColorTokens.onSurfaceVariant,
+                size: 22,
+              ),
+            );
 
             return Expanded(
-              child: GestureDetector(
+              child: PressableScale(
+                scaleFactor: 0.92,
                 onTap: () => onTap(i),
-                behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Opacity(
-                        opacity: isSelected ? 1.0 : 0.60,
-                        child: items[i].hasBadge
-                            ? Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Icon(
-                                    isSelected ? items[i].activeIcon : items[i].icon,
-                                    color: color,
-                                    size: items[i].isLarge ? 35 : 27,
-                                  ),
-                                  Positioned(
-                                    top:   -2,
-                                    right: -4,
-                                    child: Icon(
-                                      Icons.star_rounded,
-                                      size:  13,
-                                      color: Colors.amber.shade600,
+                      item.hasBadge
+                          ? Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                iconCircle,
+                                Positioned(
+                                  top:   -2,
+                                  right: -2,
+                                  child: Container(
+                                    width:  10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      shape:  BoxShape.circle,
+                                      color:  Colors.amber.shade600,
+                                      border: Border.all(color: ColorTokens.surface, width: 1.5),
                                     ),
                                   ),
-                                ],
-                              )
-                            : Icon(
-                                isSelected ? items[i].activeIcon : items[i].icon,
-                                color: color,
-                                size: items[i].isLarge ? 35 : 27,
-                              ),
-                      ),
-                      const SizedBox(height: 2),
+                                ),
+                              ],
+                            )
+                          : iconCircle,
+                      const SizedBox(height: 4),
                       Text(
-                        items[i].label,
+                        item.label,
                         style: AppTextStyles.labelSmall.copyWith(
-                          fontSize: 10,
+                          fontSize:   10,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                          color: color,
+                          color: isSelected
+                              ? ColorTokens.primaryDark
+                              : ColorTokens.onSurfaceVariant.withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -157,14 +183,12 @@ class _NavItem {
   final IconData icon;
   final IconData activeIcon;
   final String   label;
-  final bool     isLarge;
   final bool     hasBadge;
 
   const _NavItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
-    this.isLarge = false,
     this.hasBadge = false,
   });
 }

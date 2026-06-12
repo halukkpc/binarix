@@ -1057,4 +1057,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expertAbbr => 'Exp';
+
+  @override
+  String get menuSetupTitle => 'Puzzle Settings';
+
+  @override
+  String get binarixPlusInfoTitle => 'What is Binarix+?';
+
+  @override
+  String get binarixPlusInfoBody =>
+      'In Binarix+ mode, some adjacent cell pairs show \'=\' or \'×\' marks. Cells linked by \'=\' must share the same value, while \'×\' pairs must differ. These extra rules add a fresh layer of challenge.';
+
+  @override
+  String get gotIt => 'Got it';
 }

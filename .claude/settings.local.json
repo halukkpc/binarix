@@ -61,7 +61,12 @@
       "Bash(where python *)",
       "Bash(where py *)",
       "Bash(where node *)",
-      "Bash(where npx *)"
+      "Bash(where npx *)",
+      "mcp__visualize__read_me",
+      "mcp__visualize__show_widget",
+      "Bash(findstr /i \"web pubspec\")",
+      "Bash(curl -s -o /dev/null -w \"status=%{http_code} bytes=%{size_download} time=%{time_total}s\\\\n\" --max-time 240 http://localhost:8080/main.dart.js)",
+      "PowerShell(\\(Get-Content \"C:\\\\projects\\\\binarix\\\\lib\\\\l10n\\\\app_tr.arb\"\\).Count)"
     ]
   }
 }

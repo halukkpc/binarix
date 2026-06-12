@@ -30,11 +30,11 @@ abstract final class AppColors {
   static const Color onError = Color(0xFFFFFFFF);
 
   // ── Oyun renkleri ───────────────────────────────────────
-  /// Hücre değeri 1 — Dusty Rose
-  static const Color cellOne  = Color(0xFFE8B4B8);
+  /// Hücre değeri 1 — Splash ekranıyla eşleşen pembe
+  static const Color cellOne  = Color(0xFFC47B8F);
 
-  /// Hücre değeri 0 — Cozy Blue
-  static const Color cellZero      = Color(0xFF8BB4D8);
+  /// Hücre değeri 0 — Splash ekranıyla eşleşen mavi
+  static const Color cellZero      = Color(0xFF7BA7C4);
   static const Color cellZeroDark  = Color(0xFF3A4A5A);
 
   /// Boş hücre arka planı

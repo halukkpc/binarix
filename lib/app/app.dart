@@ -52,6 +52,7 @@ class BinarixApp extends StatelessWidget {
             ],
             initialRoute: AppRoutes.splash,
             routes: AppRoutes.routes,
+            onGenerateRoute: AppRoutes.onGenerateRoute,
             builder: (context, child) {
               // Status bar ikonları zemine göre okunur kalsın:
               // açık temada koyu ikon, koyu temada açık ikon.

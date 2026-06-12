@@ -5,14 +5,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/engine/takuzu_difficulty.dart';
+import 'package:binarix/engine/takuzu_generator.dart';
 import 'package:binarix/features/tutorial/tutorial_manager.dart';
 
-// Valid 4×4 binary grid: each row/col has exactly 2 zeros and 2 ones,
-// no three consecutive identical values.
-// Each row/col: exactly 2 zeros and 2 ones.
-// No three consecutive identical values.
-// No duplicate rows or columns.
-const _grid = [
+// Üretim başarısız olursa kullanılan yedek 4×4 geçerli ızgara
+// (her satır/sütunda 2 sıfır + 2 bir, art arda 3 aynı değer yok,
+// tekrarlayan satır/sütun yok).
+const _fallbackGrid = [
   [0, 1, 0, 1],
   [1, 0, 1, 0],
   [0, 1, 1, 0],
@@ -35,6 +35,7 @@ class _SplashPageState extends State<SplashPage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   late final List<int> _cellOrder;
+  late final List<List<int>> _grid;
 
   // ── Timeline (total 2500 ms) ──────────────────────────────────────────────
   // 0 – 950 ms  : grid cells appear (50 ms stagger × 15 gaps + 200 ms fade)
@@ -57,6 +58,16 @@ class _SplashPageState extends State<SplashPage>
 
     final rng     = Random();
     _cellOrder    = List.generate(16, (i) => i)..shuffle(rng);
+
+    // Her açılışta rastgele dolu bir 4×4 çözüm üret; başarısız olursa
+    // (teorik olarak) sabit yedek ızgaraya düş.
+    final generated = TakuzuGenerator().generate(
+      size:       4,
+      difficulty: TakuzuDifficulty.easy,
+    );
+    _grid = generated != null
+        ? List.generate(4, (r) => List.generate(4, (c) => generated.solution.get(r, c)))
+        : _fallbackGrid;
 
     _ctrl = AnimationController(
       vsync:    this,
@@ -122,7 +133,7 @@ class _SplashPageState extends State<SplashPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _Grid(ctrl: _ctrl, cellOrder: _cellOrder, cellAnim: _cellAnim),
+            _Grid(ctrl: _ctrl, cellOrder: _cellOrder, cellAnim: _cellAnim, grid: _grid),
             const SizedBox(height: 32),
             _FadeText(
               anim: _titleAnim,
@@ -159,11 +170,13 @@ class _Grid extends StatelessWidget {
     required this.ctrl,
     required this.cellOrder,
     required this.cellAnim,
+    required this.grid,
   });
 
   final AnimationController         ctrl;
   final List<int>                   cellOrder;
   final Animation<double> Function(int order) cellAnim;
+  final List<List<int>>             grid;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +198,7 @@ class _Grid extends StatelessWidget {
                   scale: 0.7 + 0.3 * anim.value,
                   child: Opacity(
                     opacity: anim.value,
-                    child:   _Cell(value: _grid[row][col]),
+                    child:   _Cell(value: grid[row][col]),
                   ),
                 ),
               );

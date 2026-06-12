@@ -1046,4 +1046,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get expertAbbr => 'Uzm';
+
+  @override
+  String get menuSetupTitle => 'Bulmaca Ayarları';
+
+  @override
+  String get binarixPlusInfoTitle => 'Binarix+ Nedir?';
+
+  @override
+  String get binarixPlusInfoBody =>
+      'Binarix+ modunda bazı bitişik hücre çiftleri arasında \'=\' veya \'×\' işaretleri görünür. \'=\' işaretli çiftler aynı değeri, \'×\' işaretli çiftler farklı değerleri içermelidir. Bu ekstra kurallar bulmacaya yeni bir boyut katar.';
+
+  @override
+  String get gotIt => 'Anladım';
 }

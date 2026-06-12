@@ -412,5 +412,9 @@
   "easyAbbr": "Bşl",
   "mediumAbbr": "Orta",
   "hardAbbr": "Zor",
-  "expertAbbr": "Uzm"
+  "expertAbbr": "Uzm",
+  "menuSetupTitle": "Bulmaca Ayarları",
+  "binarixPlusInfoTitle": "Binarix+ Nedir?",
+  "binarixPlusInfoBody": "Binarix+ modunda bazı bitişik hücre çiftleri arasında '=' veya '×' işaretleri görünür. '=' işaretli çiftler aynı değeri, '×' işaretli çiftler farklı değerleri içermelidir. Bu ekstra kurallar bulmacaya yeni bir boyut katar.",
+  "gotIt": "Anladım"
 }
