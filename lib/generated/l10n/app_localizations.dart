@@ -1591,6 +1591,12 @@ abstract class AppLocalizations {
   /// **'THEME'**
   String get settingsSectionTheme;
 
+  /// No description provided for @settingsSectionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'NOTIFICATIONS'**
+  String get settingsSectionNotifications;
+
   /// No description provided for @settingsSectionPreferences.
   ///
   /// In en, this message translates to:
@@ -1602,6 +1608,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ABOUT'**
   String get settingsSectionAbout;
+
+  /// No description provided for @dailyReminderToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Puzzle Reminder'**
+  String get dailyReminderToggleLabel;
+
+  /// No description provided for @dailyReminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission denied. You can enable it in system settings.'**
+  String get dailyReminderPermissionDenied;
+
+  /// No description provided for @dailyReminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Time'**
+  String get dailyReminderTimeLabel;
+
+  /// No description provided for @dailyReminderTimePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What time would you like the reminder?'**
+  String get dailyReminderTimePickerTitle;
 
   /// No description provided for @themeLight.
   ///

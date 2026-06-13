@@ -121,13 +121,16 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton(() => DailyPuzzleService(sl<SharedPreferences>()));
-  sl.registerLazySingleton(() => SettingsCubit(sl<SharedPreferences>()));
   sl.registerLazySingleton(() => AchievementCubit(sl<SharedPreferences>()));
   sl.registerFactory(() => StatisticsCubit(sl<GetAllScores>()));
 
   // ── Bildirimler ───────────────────────────────────────
   sl.registerLazySingleton(() => NotificationService(sl<SharedPreferences>()));
   await sl<NotificationService>().init();
+
+  sl.registerLazySingleton(
+    () => SettingsCubit(sl<SharedPreferences>(), sl<NotificationService>()),
+  );
 }
 
 Future<Database> _openDatabase() async {

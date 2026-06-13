@@ -14,6 +14,7 @@ import 'package:binarix/core/ads/ad_service.dart';
 import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
@@ -92,7 +93,12 @@ class _GameActionButton extends StatelessWidget {
     final color = isActive ? ColorTokens.primary : ColorTokens.onSurfaceVariant.withValues(alpha: 0.38);
 
     return InkWell(
-      onTap: onTap,
+      onTap: onTap == null
+          ? null
+          : () {
+              HapticService.instance.selectionClick();
+              onTap!();
+            },
       borderRadius: BorderRadius.circular(Spacing.radiusMd),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -231,7 +237,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
               IconButton(
                 icon:    const Icon(Icons.info_outline_rounded),
                 tooltip: l10n.infoTooltip,
-                onPressed: () => _showInfoDialog(context, state.session),
+                onPressed: () {
+                  HapticService.instance.selectionClick();
+                  _showInfoDialog(context, state.session);
+                },
               ),
             ],
           ],
@@ -591,7 +600,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: AdService.instance.isRewardedReady
-                        ? () => Navigator.of(ctx).pop(true)
+                        ? () {
+                            HapticService.instance.selectionClick();
+                            Navigator.of(ctx).pop(true);
+                          }
                         : null,
                     icon: AdService.instance.isRewardedReady
                         ? const Icon(Icons.play_circle_outline, size: 18)
@@ -638,6 +650,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                         width: double.infinity,
                         child: OutlinedButton(
                           onPressed: () {
+                            HapticService.instance.selectionClick();
                             Navigator.of(ctx).pop(false);
                             _buyHints(context, p.id, count);
                           },
@@ -659,7 +672,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
+                onPressed: () {
+                  HapticService.instance.selectionClick();
+                  Navigator.of(ctx).pop(false);
+                },
                 child: Text(l10n.rewardedAdDialogCancel),
               ),
             ],
@@ -816,7 +832,10 @@ class _InfoRowCopyable extends StatelessWidget {
                 iconSize: 16,
                 icon: Icon(Icons.copy_outlined,
                     color: cs.onSurface.withValues(alpha: 0.5)),
-                onPressed: onCopy,
+                onPressed: () {
+                  HapticService.instance.selectionClick();
+                  onCopy();
+                },
               ),
             ),
           ],

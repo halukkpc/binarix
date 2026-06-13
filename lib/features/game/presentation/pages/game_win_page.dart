@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/engine/game_mode.dart';
@@ -100,10 +101,29 @@ class _GameWinPageState extends State<GameWinPage>
     );
 
     if (wantsReminder == true) {
-      await notifications.requestPermissionAndSchedule(
-        title: l10n.dailyReminderNotificationTitle,
-        body:  l10n.dailyReminderNotificationBody,
+      if (!mounted) return;
+      final initialTime = TimeOfDay(
+        hour: notifications.reminderHour,
+        minute: notifications.reminderMinute,
       );
+      final pickedTime = await showTimePicker(
+            context: context,
+            initialTime: initialTime,
+            helpText: l10n.dailyReminderTimePickerTitle,
+          ) ??
+          initialTime;
+
+      final granted = await notifications.requestPermissionAndSchedule(
+        title:  l10n.dailyReminderNotificationTitle,
+        body:   l10n.dailyReminderNotificationBody,
+        hour:   pickedTime.hour,
+        minute: pickedTime.minute,
+      );
+      // Sistem izni reddedilirse de bir "reddediş" olarak say — aksi halde
+      // her günlük bulmaca sonrası aynı diyalog sonsuza dek tekrar çıkar.
+      if (!granted) {
+        await notifications.recordSoftDecline();
+      }
     } else if (wantsReminder == false) {
       await notifications.recordSoftDecline();
     }
@@ -226,7 +246,12 @@ class _GameWinPageState extends State<GameWinPage>
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: _isSharing ? null : () => _shareResult(l10n),
+                  onPressed: _isSharing
+                      ? null
+                      : () {
+                          HapticService.instance.selectionClick();
+                          _shareResult(l10n);
+                        },
                   icon: _isSharing
                       ? const SizedBox(
                           width: 18,

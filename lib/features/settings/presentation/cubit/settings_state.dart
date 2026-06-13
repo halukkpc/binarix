@@ -10,16 +10,22 @@ class SettingsState extends Equatable {
   final bool      showErrors;
   final bool      showTimer;
   final bool      adsRemoved;
+  final bool      reminderEnabled;
+  final int       reminderHour;
+  final int       reminderMinute;
 
   const SettingsState({
-    this.soundEnabled   = true,
-    this.hapticEnabled  = true,
-    this.themeMode      = ThemeMode.system,
-    this.locale         = const Locale('tr'),
-    this.colorBlindMode = false,
-    this.showErrors     = true,
-    this.showTimer      = true,
-    this.adsRemoved     = false,
+    this.soundEnabled    = true,
+    this.hapticEnabled   = true,
+    this.themeMode       = ThemeMode.system,
+    this.locale          = const Locale('tr'),
+    this.colorBlindMode  = false,
+    this.showErrors      = true,
+    this.showTimer       = true,
+    this.adsRemoved      = false,
+    this.reminderEnabled = false,
+    this.reminderHour    = 19,
+    this.reminderMinute  = 0,
   });
 
   SettingsState copyWith({
@@ -31,22 +37,29 @@ class SettingsState extends Equatable {
     bool?      showErrors,
     bool?      showTimer,
     bool?      adsRemoved,
+    bool?      reminderEnabled,
+    int?       reminderHour,
+    int?       reminderMinute,
   }) {
     return SettingsState(
-      soundEnabled:   soundEnabled   ?? this.soundEnabled,
-      hapticEnabled:  hapticEnabled  ?? this.hapticEnabled,
-      themeMode:      themeMode      ?? this.themeMode,
-      locale:         locale         ?? this.locale,
-      colorBlindMode: colorBlindMode ?? this.colorBlindMode,
-      showErrors:     showErrors     ?? this.showErrors,
-      showTimer:      showTimer      ?? this.showTimer,
-      adsRemoved:     adsRemoved     ?? this.adsRemoved,
+      soundEnabled:    soundEnabled    ?? this.soundEnabled,
+      hapticEnabled:   hapticEnabled   ?? this.hapticEnabled,
+      themeMode:       themeMode       ?? this.themeMode,
+      locale:          locale          ?? this.locale,
+      colorBlindMode:  colorBlindMode  ?? this.colorBlindMode,
+      showErrors:      showErrors      ?? this.showErrors,
+      showTimer:       showTimer       ?? this.showTimer,
+      adsRemoved:      adsRemoved      ?? this.adsRemoved,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderHour:    reminderHour    ?? this.reminderHour,
+      reminderMinute:  reminderMinute  ?? this.reminderMinute,
     );
   }
 
   @override
   List<Object?> get props => [
     soundEnabled, hapticEnabled, themeMode, locale,
-    colorBlindMode, showErrors, showTimer, adsRemoved,
+    colorBlindMode, showErrors, showTimer, adsRemoved, reminderEnabled,
+    reminderHour, reminderMinute,
   ];
 }

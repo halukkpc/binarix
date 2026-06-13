@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:binarix/app/routes.dart';
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -81,7 +82,10 @@ class _TutorialCard extends StatelessWidget {
       color: cs.surface,
       borderRadius: BorderRadius.circular(Spacing.radiusLg),
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          HapticService.instance.selectionClick();
+          onTap();
+        },
         borderRadius: BorderRadius.circular(Spacing.radiusLg),
         child: Container(
           padding: const EdgeInsets.all(Spacing.md),

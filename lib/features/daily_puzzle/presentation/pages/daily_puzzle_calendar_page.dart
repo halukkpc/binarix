@@ -5,6 +5,7 @@ import 'package:binarix/app/routes.dart';
 import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -164,7 +165,10 @@ class _MonthHeader extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          onPressed: onPrev,
+          onPressed: () {
+            HapticService.instance.selectionClick();
+            onPrev();
+          },
           icon: Icon(Icons.chevron_left_rounded, color: cs.onSurface),
         ),
         Expanded(
@@ -179,7 +183,12 @@ class _MonthHeader extends StatelessWidget {
           ),
         ),
         IconButton(
-          onPressed: onNext,
+          onPressed: onNext == null
+              ? null
+              : () {
+                  HapticService.instance.selectionClick();
+                  onNext!();
+                },
           icon: Icon(
             Icons.chevron_right_rounded,
             color: onNext == null ? cs.onSurfaceVariant.withValues(alpha: 0.3) : cs.onSurface,
@@ -335,7 +344,12 @@ class _DayCell extends StatelessWidget {
     }
 
     return GestureDetector(
-      onTap: isFuture ? null : onTap,
+      onTap: isFuture
+          ? null
+          : () {
+              HapticService.instance.selectionClick();
+              onTap();
+            },
       child: Container(
         decoration: BoxDecoration(
           color: bg,

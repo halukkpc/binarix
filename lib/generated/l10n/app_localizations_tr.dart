@@ -787,10 +787,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSectionTheme => 'TEMA';
 
   @override
+  String get settingsSectionNotifications => 'BİLDİRİMLER';
+
+  @override
   String get settingsSectionPreferences => 'TERCİHLER & YARDIM';
 
   @override
   String get settingsSectionAbout => 'HAKKINDA';
+
+  @override
+  String get dailyReminderToggleLabel => 'Günlük Bulmaca Hatırlatması';
+
+  @override
+  String get dailyReminderPermissionDenied =>
+      'Bildirim izni verilmedi. Sistem ayarlarından etkinleştirebilirsin.';
+
+  @override
+  String get dailyReminderTimeLabel => 'Hatırlatma Saati';
+
+  @override
+  String get dailyReminderTimePickerTitle =>
+      'Saat kaçta hatırlatmayı istersiniz?';
 
   @override
   String get themeLight => 'Açık';

@@ -7,6 +7,7 @@ import 'package:binarix/generated/l10n/app_localizations.dart';
 
 
 import 'package:binarix/app/routes.dart';
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -35,6 +36,7 @@ class _SettingsPageState extends State<SettingsPage> {
         setState(() => _version = '${info.version} (b${info.buildNumber})');
       }
     });
+    context.read<SettingsCubit>().refreshReminderState();
   }
 
   Future<void> _launch(String url) async {
@@ -107,6 +109,31 @@ class _SettingsPageState extends State<SettingsPage> {
                     value: state.showTimer,
                     onTap: cubit.toggleShowTimer,
                   ),
+                ]),
+
+                const SizedBox(height: Spacing.lg),
+
+                // ── Bildirimler ───────────────────────────────────────────
+                _SectionHeader(l10n.settingsSectionNotifications),
+                _SettingsCard(children: [
+                  _ToggleRow(
+                    icon: Icons.notifications_active_outlined,
+                    label: l10n.dailyReminderToggleLabel,
+                    value: state.reminderEnabled,
+                    onTap: () => _toggleReminder(context, cubit, state, l10n),
+                  ),
+                  if (state.reminderEnabled) ...[
+                    const _RowDivider(),
+                    _NavRow(
+                      icon: Icons.schedule_rounded,
+                      label: l10n.dailyReminderTimeLabel,
+                      trailing: TimeOfDay(
+                        hour:   state.reminderHour,
+                        minute: state.reminderMinute,
+                      ).format(context),
+                      onTap: () => _pickReminderTime(context, cubit, state, l10n),
+                    ),
+                  ],
                 ]),
 
                 const SizedBox(height: Spacing.lg),
@@ -234,6 +261,64 @@ class _SettingsPageState extends State<SettingsPage> {
           );
         },
       ),
+    );
+  }
+
+  // ── Bildirim hatırlatması ──────────────────────────────────────────────────
+  Future<void> _toggleReminder(
+    BuildContext context,
+    SettingsCubit cubit,
+    SettingsState state,
+    AppLocalizations l10n,
+  ) async {
+    int? hour;
+    int? minute;
+
+    if (!state.reminderEnabled) {
+      final initialTime = TimeOfDay(hour: state.reminderHour, minute: state.reminderMinute);
+      final pickedTime = await showTimePicker(
+            context: context,
+            initialTime: initialTime,
+            helpText: l10n.dailyReminderTimePickerTitle,
+          ) ??
+          initialTime;
+      hour = pickedTime.hour;
+      minute = pickedTime.minute;
+    }
+
+    if (!context.mounted) return;
+    final granted = await cubit.toggleReminder(
+      title:  l10n.dailyReminderNotificationTitle,
+      body:   l10n.dailyReminderNotificationBody,
+      hour:   hour,
+      minute: minute,
+    );
+    if (!granted && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.dailyReminderPermissionDenied)),
+      );
+    }
+  }
+
+  /// Hatırlatma zaten açıkken saati değiştirmek için.
+  Future<void> _pickReminderTime(
+    BuildContext context,
+    SettingsCubit cubit,
+    SettingsState state,
+    AppLocalizations l10n,
+  ) async {
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: state.reminderHour, minute: state.reminderMinute),
+      helpText: l10n.dailyReminderTimePickerTitle,
+    );
+    if (pickedTime == null) return;
+
+    await cubit.setReminderTime(
+      hour:   pickedTime.hour,
+      minute: pickedTime.minute,
+      title:  l10n.dailyReminderNotificationTitle,
+      body:   l10n.dailyReminderNotificationBody,
     );
   }
 
@@ -461,7 +546,10 @@ class _ThemeTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Expanded(
       child: GestureDetector(
-        onTap: onTap,
+        onTap: () {
+          HapticService.instance.selectionClick();
+          onTap();
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -515,7 +603,10 @@ class _NavRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        HapticService.instance.selectionClick();
+        onTap();
+      },
       borderRadius: BorderRadius.circular(Spacing.radiusLg),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -592,7 +683,10 @@ class _SheetOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        HapticService.instance.selectionClick();
+        onTap();
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: double.infinity,
@@ -651,7 +745,12 @@ class _PremiumRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return InkWell(
-      onTap: purchased ? null : onTap,
+      onTap: purchased
+          ? null
+          : () {
+              HapticService.instance.selectionClick();
+              onTap();
+            },
       borderRadius: BorderRadius.circular(Spacing.radiusLg),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 12),
@@ -723,7 +822,14 @@ class _ToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        // Sıra önemli: "Dokunsal geri bildirim" anahtarının kendisi için
+        // önce onTap() çalışıp HapticService._enabled güncellensin, sonra
+        // selectionClick() güncel duruma göre tetiklensin (açarken anında
+        // geri bildirim, kapatırken sessizlik).
+        onTap();
+        HapticService.instance.selectionClick();
+      },
       borderRadius: BorderRadius.circular(Spacing.radiusLg),
       child: Padding(
         padding: const EdgeInsets.symmetric(

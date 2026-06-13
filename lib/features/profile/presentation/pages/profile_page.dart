@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/player_rank_service.dart';
 import 'package:binarix/core/sync/sync_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
@@ -436,7 +437,12 @@ class _ActionTile extends StatelessWidget {
     return Column(
       children: [
         InkWell(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticService.instance.selectionClick();
+                  onTap!();
+                },
           borderRadius: BorderRadius.circular(Spacing.radiusMd),
           child: Padding(
             padding: const EdgeInsets.symmetric(

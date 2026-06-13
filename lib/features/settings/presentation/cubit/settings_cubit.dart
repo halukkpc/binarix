@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
+import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
@@ -17,8 +18,9 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyShowTimer       = 'settings_show_timer';
 
   final SharedPreferences _prefs;
+  final NotificationService _notifications;
 
-  SettingsCubit(this._prefs) : super(const SettingsState()) {
+  SettingsCubit(this._prefs, this._notifications) : super(const SettingsState()) {
     _load();
     PurchaseService.instance.onAdsRemoved(() {
       emit(state.copyWith(adsRemoved: true));
@@ -40,14 +42,17 @@ class SettingsCubit extends Cubit<SettingsState> {
     final adsRemoved = PurchaseService.instance.adsRemoved;
 
     emit(SettingsState(
-      soundEnabled:   sound,
-      hapticEnabled:  haptic,
-      themeMode:      ThemeMode.values[themeIndex],
-      locale:         Locale(localeCode),
-      colorBlindMode: colorBlind,
-      showErrors:     showErrors,
-      showTimer:      showTimer,
-      adsRemoved:     adsRemoved,
+      soundEnabled:    sound,
+      hapticEnabled:   haptic,
+      themeMode:       ThemeMode.values[themeIndex],
+      locale:          Locale(localeCode),
+      colorBlindMode:  colorBlind,
+      showErrors:      showErrors,
+      showTimer:       showTimer,
+      adsRemoved:      adsRemoved,
+      reminderEnabled: _notifications.isReminderEnabled,
+      reminderHour:    _notifications.reminderHour,
+      reminderMinute:  _notifications.reminderMinute,
     ));
   }
 
@@ -60,8 +65,10 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> toggleHaptic() async {
     final next = !state.hapticEnabled;
-    await _prefs.setBool(_keyHapticEnabled, next);
+    // Senkron olarak hemen uygula — _ToggleRow'daki dokunma haptiği bu
+    // yeni durumu kullanarak tetiklenebilsin (açarken anında geri bildirim).
     HapticService.instance.setEnabled(next);
+    await _prefs.setBool(_keyHapticEnabled, next);
     emit(state.copyWith(hapticEnabled: next));
   }
 
@@ -91,6 +98,69 @@ class SettingsCubit extends Cubit<SettingsState> {
     final next = !state.showTimer;
     await _prefs.setBool(_keyShowTimer, next);
     emit(state.copyWith(showTimer: next));
+  }
+
+  /// Hatırlatma durumunu [NotificationService]'ten yeniden okur.
+  /// Oyun içi yumuşak izin diyaloğu durumu değiştirmiş olabileceğinden
+  /// Ayarlar sayfası açılırken çağrılır.
+  void refreshReminderState() {
+    final enabled = _notifications.isReminderEnabled;
+    if (enabled != state.reminderEnabled ||
+        _notifications.reminderHour   != state.reminderHour ||
+        _notifications.reminderMinute != state.reminderMinute) {
+      emit(state.copyWith(
+        reminderEnabled: enabled,
+        reminderHour:    _notifications.reminderHour,
+        reminderMinute:  _notifications.reminderMinute,
+      ));
+    }
+  }
+
+  /// Günlük bulmaca hatırlatma bildirimini açar/kapatır. Açarken OS
+  /// bildirim izni istenir; izin verilmezse `false` döner ve durum
+  /// değişmez. [hour]/[minute] verilirse hatırlatma o saate planlanır.
+  Future<bool> toggleReminder({
+    required String title,
+    required String body,
+    int? hour,
+    int? minute,
+  }) async {
+    if (state.reminderEnabled) {
+      await _notifications.cancelReminder();
+      emit(state.copyWith(reminderEnabled: false));
+      return true;
+    }
+
+    final granted = await _notifications.requestPermissionAndSchedule(
+      title: title,
+      body: body,
+      hour: hour,
+      minute: minute,
+    );
+    if (granted) {
+      emit(state.copyWith(
+        reminderEnabled: true,
+        reminderHour:    _notifications.reminderHour,
+        reminderMinute:  _notifications.reminderMinute,
+      ));
+    }
+    return granted;
+  }
+
+  /// Hatırlatma saatini değiştirir; hatırlatma açıksa planı yeniden kurar.
+  Future<void> setReminderTime({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  }) async {
+    await _notifications.updateReminderTime(
+      hour: hour,
+      minute: minute,
+      title: title,
+      body: body,
+    );
+    emit(state.copyWith(reminderHour: hour, reminderMinute: minute));
   }
 
   Future<bool> purchaseRemoveAds() =>

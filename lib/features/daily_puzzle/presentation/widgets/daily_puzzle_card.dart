@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:binarix/generated/l10n/app_localizations.dart';
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -43,7 +44,10 @@ class DailyPuzzleCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GestureDetector(
-          onTap: onPlay,
+          onTap: () {
+            HapticService.instance.selectionClick();
+            onPlay();
+          },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
             decoration: BoxDecoration(
@@ -150,7 +154,10 @@ class DailyPuzzleCard extends StatelessWidget {
         const SizedBox(height: Spacing.sm),
         Center(
           child: TextButton.icon(
-            onPressed: onOpenWithId,
+            onPressed: () {
+              HapticService.instance.selectionClick();
+              onOpenWithId();
+            },
             icon: const Icon(Icons.key_rounded, size: 18, color: ColorTokens.primaryDark),
             label: Text(
               l10n.dailyPuzzleOpenWithId,

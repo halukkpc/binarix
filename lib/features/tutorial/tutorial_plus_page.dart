@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -141,6 +142,7 @@ class _TutorialPlusPageState extends State<TutorialPlusPage> {
     if (next == null) return;
 
     if (next == board.targets[key]) {
+      HapticService.instance.lightImpact();
       _checkDone();
     } else {
       setState(() => _showError = true);

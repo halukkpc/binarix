@@ -799,10 +799,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionTheme => 'THEME';
 
   @override
+  String get settingsSectionNotifications => 'NOTIFICATIONS';
+
+  @override
   String get settingsSectionPreferences => 'PREFERENCES & HELP';
 
   @override
   String get settingsSectionAbout => 'ABOUT';
+
+  @override
+  String get dailyReminderToggleLabel => 'Daily Puzzle Reminder';
+
+  @override
+  String get dailyReminderPermissionDenied =>
+      'Notification permission denied. You can enable it in system settings.';
+
+  @override
+  String get dailyReminderTimeLabel => 'Reminder Time';
+
+  @override
+  String get dailyReminderTimePickerTitle =>
+      'What time would you like the reminder?';
 
   @override
   String get themeLight => 'Light';

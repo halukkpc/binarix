@@ -262,8 +262,14 @@
   "resetConfirmMessage": "Tahtayı sıfırlamak istediğine emin misin?",
   "settingsSectionGeneral": "GENEL & OYUN",
   "settingsSectionTheme": "TEMA",
+  "settingsSectionNotifications": "BİLDİRİMLER",
   "settingsSectionPreferences": "TERCİHLER & YARDIM",
   "settingsSectionAbout": "HAKKINDA",
+
+  "dailyReminderToggleLabel": "Günlük Bulmaca Hatırlatması",
+  "dailyReminderPermissionDenied": "Bildirim izni verilmedi. Sistem ayarlarından etkinleştirebilirsin.",
+  "dailyReminderTimeLabel": "Hatırlatma Saati",
+  "dailyReminderTimePickerTitle": "Saat kaçta hatırlatmayı istersiniz?",
 
   "themeLight": "Açık",
   "themeDark": "Koyu",

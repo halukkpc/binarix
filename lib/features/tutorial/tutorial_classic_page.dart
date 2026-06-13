@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -131,7 +131,7 @@ class _TutorialClassicPageState extends State<TutorialClassicPage> {
     if (next == null) return;
 
     if (next == board.targets[key]) {
-      HapticFeedback.lightImpact();
+      HapticService.instance.lightImpact();
       setState(() => _correctTick++);
       _checkDone();
     } else {
