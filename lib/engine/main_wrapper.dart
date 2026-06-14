@@ -78,7 +78,7 @@ class _BottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       _NavItem(icon: Icons.grid_view_outlined,        activeIcon: Icons.grid_view_rounded,     label: l10n.statisticsTab),
-      _NavItem(icon: Icons.emoji_events_outlined,     activeIcon: Icons.emoji_events_rounded,  label: l10n.achievements, hasBadge: true),
+      _NavItem(icon: Icons.emoji_events_outlined,     activeIcon: Icons.emoji_events_rounded,  label: l10n.achievements),
       _NavItem(icon: Icons.home_outlined,             activeIcon: Icons.home,                  label: l10n.navHome),
       _NavItem(icon: Icons.person_outline_rounded,    activeIcon: Icons.person_rounded,        label: l10n.profile),
       _NavItem(icon: Icons.settings_outlined,         activeIcon: Icons.settings_rounded,      label: l10n.settings),
@@ -135,27 +135,7 @@ class _BottomNav extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      item.hasBadge
-                          ? Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                iconCircle,
-                                Positioned(
-                                  top:   -2,
-                                  right: -2,
-                                  child: Container(
-                                    width:  10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      shape:  BoxShape.circle,
-                                      color:  Colors.amber.shade600,
-                                      border: Border.all(color: ColorTokens.surface, width: 1.5),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : iconCircle,
+                      iconCircle,
                       const SizedBox(height: 4),
                       Text(
                         item.label,
@@ -183,12 +163,10 @@ class _NavItem {
   final IconData icon;
   final IconData activeIcon;
   final String   label;
-  final bool     hasBadge;
 
   const _NavItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
-    this.hasBadge = false,
   });
 }

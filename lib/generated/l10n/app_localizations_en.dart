@@ -822,6 +822,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'What time would you like the reminder?';
 
   @override
+  String get dailyReminderBatteryWarning =>
+      'For the reminder to arrive on time, it\'s recommended to turn off battery optimization for this app.';
+
+  @override
+  String get dailyReminderBatteryButton => 'Open Battery Settings';
+
+  @override
   String get themeLight => 'Light';
 
   @override

@@ -37,6 +37,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     });
     context.read<SettingsCubit>().refreshReminderState();
+    context.read<SettingsCubit>().refreshBatteryOptimizationState();
   }
 
   Future<void> _launch(String url) async {
@@ -133,6 +134,12 @@ class _SettingsPageState extends State<SettingsPage> {
                       ).format(context),
                       onTap: () => _pickReminderTime(context, cubit, state, l10n),
                     ),
+                    if (!state.batteryOptimizationIgnored) ...[
+                      const _RowDivider(),
+                      _BatteryOptimizationNotice(
+                        onTap: cubit.requestIgnoreBatteryOptimizations,
+                      ),
+                    ],
                   ],
                 ]),
 
@@ -643,6 +650,56 @@ class _NavRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Pil Optimizasyonu Uyarısı ─────────────────────────────────────────────────
+
+class _BatteryOptimizationNotice extends StatelessWidget {
+  final VoidCallback onTap;
+  const _BatteryOptimizationNotice({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.md, 4, Spacing.md, Spacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _IconBadge(Icons.battery_alert_outlined),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.dailyReminderBatteryWarning,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () {
+                    HapticService.instance.selectionClick();
+                    onTap();
+                  },
+                  child: Text(
+                    l10n.dailyReminderBatteryButton,
+                    style: AppTextStyles.titleSmall.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: ColorTokens.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

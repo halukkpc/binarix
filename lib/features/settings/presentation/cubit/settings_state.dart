@@ -13,6 +13,7 @@ class SettingsState extends Equatable {
   final bool      reminderEnabled;
   final int       reminderHour;
   final int       reminderMinute;
+  final bool      batteryOptimizationIgnored;
 
   const SettingsState({
     this.soundEnabled    = true,
@@ -26,6 +27,7 @@ class SettingsState extends Equatable {
     this.reminderEnabled = false,
     this.reminderHour    = 19,
     this.reminderMinute  = 0,
+    this.batteryOptimizationIgnored = true,
   });
 
   SettingsState copyWith({
@@ -40,6 +42,7 @@ class SettingsState extends Equatable {
     bool?      reminderEnabled,
     int?       reminderHour,
     int?       reminderMinute,
+    bool?      batteryOptimizationIgnored,
   }) {
     return SettingsState(
       soundEnabled:    soundEnabled    ?? this.soundEnabled,
@@ -53,6 +56,8 @@ class SettingsState extends Equatable {
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       reminderHour:    reminderHour    ?? this.reminderHour,
       reminderMinute:  reminderMinute  ?? this.reminderMinute,
+      batteryOptimizationIgnored:
+          batteryOptimizationIgnored ?? this.batteryOptimizationIgnored,
     );
   }
 
@@ -60,6 +65,6 @@ class SettingsState extends Equatable {
   List<Object?> get props => [
     soundEnabled, hapticEnabled, themeMode, locale,
     colorBlindMode, showErrors, showTimer, adsRemoved, reminderEnabled,
-    reminderHour, reminderMinute,
+    reminderHour, reminderMinute, batteryOptimizationIgnored,
   ];
 }

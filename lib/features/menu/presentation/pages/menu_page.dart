@@ -395,13 +395,13 @@ class _MenuPageState extends State<MenuPage> {
                       .animate()
                       .fadeIn(delay: 270.ms, duration: 400.ms),
                 ),
-              const SizedBox(height: Spacing.lg),
-              // Alt çizgi — üsttekiyle birlikte kurulum + Oyna grubunu çerçeveler
+              const SizedBox(height: 20),
+              // Alt çizgi — Oyna ile Günlük Bulmaca grubu arasının ortasında
               Container(
                 height: 1.2,
                 color: Theme.of(context).colorScheme.outlineVariant,
               ),
-              const Spacer(),
+              const SizedBox(height: Spacing.sm),
               DailyPuzzleCard(
                 streakCount:    _dailyStreak,
                 todayCompleted: _isDailyCompleted,

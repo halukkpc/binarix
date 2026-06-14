@@ -116,6 +116,22 @@ class SettingsCubit extends Cubit<SettingsState> {
     }
   }
 
+  /// Pil optimizasyonu istisna durumunu yeniden okur. Kullanıcı sistem
+  /// diyaloğundan dönmüş olabileceğinden Ayarlar sayfası açılırken çağrılır.
+  Future<void> refreshBatteryOptimizationState() async {
+    final ignored = await _notifications.isIgnoringBatteryOptimizations();
+    if (ignored != state.batteryOptimizationIgnored) {
+      emit(state.copyWith(batteryOptimizationIgnored: ignored));
+    }
+  }
+
+  /// Sistemin "Pil optimizasyonundan hariç tut" diyaloğunu açar ve
+  /// dönüşte durumu yeniden okur.
+  Future<void> requestIgnoreBatteryOptimizations() async {
+    await _notifications.requestIgnoreBatteryOptimizations();
+    await refreshBatteryOptimizationState();
+  }
+
   /// Günlük bulmaca hatırlatma bildirimini açar/kapatır. Açarken OS
   /// bildirim izni istenir; izin verilmezse `false` döner ve durum
   /// değişmez. [hour]/[minute] verilirse hatırlatma o saate planlanır.

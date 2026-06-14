@@ -11,6 +11,14 @@
     <!-- Cihaz yeniden başlatıldığında planlanmış günlük hatırlatmayı geri yükler -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Günlük hatırlatma bildiriminin Doze/pil optimizasyonu nedeniyle
+         gecikmemesi için kullanıcıya istisna isteme diyaloğu gösterilir -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Günlük hatırlatma, uygulama arka planda kapatılmış olsa bile tam
+         zamanında tetiklensin diye (Android 12+) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <application
         android:label="Binarix"
         android:name="${applicationName}"
@@ -39,6 +47,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- flutter_local_notifications: zonedSchedule ile planlanan alarm
+             tetiklendiğinde bildirim göstermek için AlarmManager'ın hedefi.
+             Bu olmadan alarm zamanında ateşlenir ama broadcast hiçbir
+             bileşene dağıtılamaz (onReceive çağrılmaz) ve bildirim hiç
+             oluşturulmaz. -->
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
 
         <!-- flutter_local_notifications: yeniden başlatma sonrası planlanan
              bildirimleri (günlük hatırlatma) geri yükler -->

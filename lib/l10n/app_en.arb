@@ -270,6 +270,8 @@
   "dailyReminderPermissionDenied": "Notification permission denied. You can enable it in system settings.",
   "dailyReminderTimeLabel": "Reminder Time",
   "dailyReminderTimePickerTitle": "What time would you like the reminder?",
+  "dailyReminderBatteryWarning": "For the reminder to arrive on time, it's recommended to turn off battery optimization for this app.",
+  "dailyReminderBatteryButton": "Open Battery Settings",
 
   "themeLight": "Light",
   "themeDark": "Dark",

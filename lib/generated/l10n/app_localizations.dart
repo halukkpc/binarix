@@ -1633,6 +1633,18 @@ abstract class AppLocalizations {
   /// **'What time would you like the reminder?'**
   String get dailyReminderTimePickerTitle;
 
+  /// No description provided for @dailyReminderBatteryWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'For the reminder to arrive on time, it\'s recommended to turn off battery optimization for this app.'**
+  String get dailyReminderBatteryWarning;
+
+  /// No description provided for @dailyReminderBatteryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Battery Settings'**
+  String get dailyReminderBatteryButton;
+
   /// No description provided for @themeLight.
   ///
   /// In en, this message translates to:

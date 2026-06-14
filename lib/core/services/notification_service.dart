@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,8 +26,17 @@ class NotificationService {
   static const int _defaultReminderHour   = 19;
   static const int _defaultReminderMinute = 0;
 
+  static const _batteryOptimizationChannel =
+      MethodChannel('com.logiko.binarix/battery_optimization');
+
   final SharedPreferences _prefs;
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+
+  /// [tz.local], cihazın IANA saat dilimine başarıyla ayarlandıysa true.
+  /// false ise [_nextScheduledInstant] cihazın UTC ofsetinden hesaplama
+  /// yapar — aksi halde tz.local sessizce UTC'de kalır ve hatırlatma
+  /// saatlerce (örn. Türkiye'de 3 saat) kayar.
+  bool _timezoneDetected = false;
 
   NotificationService(this._prefs);
 
@@ -35,9 +48,13 @@ class NotificationService {
     try {
       final timezone = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(timezone.identifier));
-    } catch (_) {
-      // Cihaz saat dilimi okunamazsa UTC'de kalınır (DST geçişlerinde
-      // hatırlatma saati ~1 saat kayabilir, ama planlama yine çalışır).
+      _timezoneDetected = true;
+      debugPrint('[NotificationService] Saat dilimi: ${timezone.identifier}');
+    } catch (error) {
+      debugPrint(
+        '[NotificationService] Saat dilimi tespit edilemedi, cihaz UTC '
+        'ofseti kullanılacak: $error',
+      );
     }
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -104,6 +121,11 @@ class NotificationService {
         AndroidFlutterLocalNotificationsPlugin>();
     if (androidImpl != null) {
       granted = await androidImpl.requestNotificationsPermission() ?? false;
+      if (granted) {
+        // Tam zamanlı alarm izni (Android 12+ "Alarmlar ve hatırlatıcılar").
+        // Verilmezse [_resolveScheduleMode] inexactAllowWhileIdle'a düşer.
+        await androidImpl.requestExactAlarmsPermission();
+      }
     }
 
     final iosImpl = _plugin.resolvePlatformSpecificImplementation<
@@ -152,17 +174,70 @@ class NotificationService {
     await _prefs.setInt(_keySettingsOffAt, DateTime.now().millisecondsSinceEpoch);
   }
 
+  /// Uygulama pil optimizasyonundan hariç tutulmuş mu?
+  ///
+  /// Yalnızca Android'de anlamlıdır — OEM Doze/pil optimizasyonu, planlanan
+  /// günlük hatırlatma alarmının sessizce hiç tetiklenmemesine yol açabilir.
+  /// Diğer platformlarda bu kısıtlama olmadığından her zaman true döner.
+  Future<bool> isIgnoringBatteryOptimizations() async {
+    if (kIsWeb || !Platform.isAndroid) return true;
+    try {
+      final result = await _batteryOptimizationChannel
+          .invokeMethod<bool>('isIgnoringBatteryOptimizations');
+      return result ?? true;
+    } catch (error) {
+      debugPrint('[NotificationService] Pil optimizasyonu durumu okunamadı: $error');
+      return true;
+    }
+  }
+
+  /// Sistemin "Pil optimizasyonundan hariç tut" diyaloğunu açar.
+  Future<void> requestIgnoreBatteryOptimizations() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _batteryOptimizationChannel
+          .invokeMethod('requestIgnoreBatteryOptimizations');
+    } catch (error) {
+      debugPrint('[NotificationService] Pil optimizasyonu diyaloğu açılamadı: $error');
+    }
+  }
+
+  /// Bir sonraki [reminderHour]:[reminderMinute] anını hesaplar.
+  ///
+  /// Saat dilimi tespit edilebildiyse `tz.local` (IANA bölgesi, DST'yi doğru
+  /// yönetir) kullanılır. Tespit başarısız olduysa (bkz. [init]), cihazın
+  /// `DateTime` ofsetinden hesaplanan mutlak ana karşılık gelen bir UTC
+  /// [tz.TZDateTime] döndürülür — böylece `tz.local`'in sessizce UTC'de
+  /// kalması, hatırlatmanın cihazın UTC ofsetine göre saatlerce kaymasına
+  /// yol açmaz.
+  tz.TZDateTime _nextScheduledInstant() {
+    if (_timezoneDetected) {
+      final now = tz.TZDateTime.now(tz.local);
+      var scheduled = tz.TZDateTime(
+        tz.local, now.year, now.month, now.day, reminderHour, reminderMinute,
+      );
+      if (!scheduled.isAfter(now)) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
+      return scheduled;
+    }
+
+    final localNow = DateTime.now();
+    var localScheduled = DateTime(
+      localNow.year, localNow.month, localNow.day, reminderHour, reminderMinute,
+    );
+    if (!localScheduled.isAfter(localNow)) {
+      localScheduled = localScheduled.add(const Duration(days: 1));
+    }
+    return tz.TZDateTime.from(localScheduled.toUtc(), tz.UTC);
+  }
+
   Future<void> _scheduleDailyReminder({
     required String title,
     required String body,
   }) async {
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
-      tz.local, now.year, now.month, now.day, reminderHour, reminderMinute,
-    );
-    if (!scheduled.isAfter(now)) {
-      scheduled = scheduled.add(const Duration(days: 1));
-    }
+    final scheduled = _nextScheduledInstant();
+    final scheduleMode = await _resolveScheduleMode();
 
     await _plugin.zonedSchedule(
       id: _reminderId,
@@ -173,13 +248,36 @@ class NotificationService {
         android: AndroidNotificationDetails(
           'daily_puzzle_reminder',
           'Günlük Bulmaca Hatırlatması',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
+          importance: Importance.high,
+          priority: Priority.high,
         ),
         iOS: DarwinNotificationDetails(),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: scheduleMode,
       matchDateTimeComponents: DateTimeComponents.time,
     );
+
+    final pending = await _plugin.pendingNotificationRequests();
+    debugPrint(
+      '[NotificationService] Planlandı: $scheduled (id: $_reminderId, '
+      'mod: $scheduleMode), bekleyen bildirim sayısı: ${pending.length}',
+    );
+  }
+
+  /// SCHEDULE_EXACT_ALARM verildiyse [AndroidScheduleMode.exactAllowWhileIdle]
+  /// — uygulama arka planda kapatılmış olsa bile bildirim broadcast'i
+  /// garantili teslim edilir. Verilmediyse (kullanıcı Ayarlar'dan "Alarmlar
+  /// ve hatırlatıcılar"ı reddetti/kapattı) [AndroidScheduleMode.inexactAllowWhileIdle]'a
+  /// düşülür — aksi halde zonedSchedule [ExactAlarmPermissionException] fırlatır.
+  Future<AndroidScheduleMode> _resolveScheduleMode() async {
+    if (kIsWeb || !Platform.isAndroid) return AndroidScheduleMode.exactAllowWhileIdle;
+
+    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    final canScheduleExact =
+        await androidImpl?.canScheduleExactNotifications() ?? false;
+    return canScheduleExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
   }
 }

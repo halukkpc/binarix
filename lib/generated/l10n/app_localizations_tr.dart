@@ -810,6 +810,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Saat kaçta hatırlatmayı istersiniz?';
 
   @override
+  String get dailyReminderBatteryWarning =>
+      'Bildirimlerin zamanında gelmesi için pil optimizasyonunu kapatmanız önerilir.';
+
+  @override
+  String get dailyReminderBatteryButton => 'Pil Ayarlarını Aç';
+
+  @override
   String get themeLight => 'Açık';
 
   @override

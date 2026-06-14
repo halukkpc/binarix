@@ -270,6 +270,8 @@
   "dailyReminderPermissionDenied": "Bildirim izni verilmedi. Sistem ayarlarından etkinleştirebilirsin.",
   "dailyReminderTimeLabel": "Hatırlatma Saati",
   "dailyReminderTimePickerTitle": "Saat kaçta hatırlatmayı istersiniz?",
+  "dailyReminderBatteryWarning": "Bildirimlerin zamanında gelmesi için pil optimizasyonunu kapatmanız önerilir.",
+  "dailyReminderBatteryButton": "Pil Ayarlarını Aç",
 
   "themeLight": "Açık",
   "themeDark": "Koyu",
