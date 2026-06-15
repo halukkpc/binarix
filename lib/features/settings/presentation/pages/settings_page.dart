@@ -11,6 +11,8 @@ import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/widgets/atoms/pill_badge.dart';
+import 'package:binarix/core/widgets/molecules/settings_row.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 
@@ -58,13 +60,14 @@ class _SettingsPageState extends State<SettingsPage> {
           l10n.settings,
           style: AppTextStyles.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: ColorTokens.primary,
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
       ),
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
           final cubit = context.read<SettingsCubit>();
+          final cs    = Theme.of(context).colorScheme;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
@@ -76,39 +79,44 @@ class _SettingsPageState extends State<SettingsPage> {
                 // ── Genel & Oyun ──────────────────────────────────────────
                 _SectionHeader(l10n.settingsSectionGeneral),
                 _SettingsCard(children: [
-                  _ToggleRow(
-                    icon: Icons.volume_up_rounded,
-                    label: l10n.sound,
-                    value: state.soundEnabled,
-                    onTap: cubit.toggleSound,
+                  SettingsRow(
+                    icon:      Icons.volume_up_rounded,
+                    iconColor: cs.primary,
+                    title:     l10n.sound,
+                    value:     state.soundEnabled,
+                    onChanged: (_) => cubit.toggleSound(),
                   ),
                   const _RowDivider(),
-                  _ToggleRow(
-                    icon: Icons.vibration_rounded,
-                    label: l10n.haptic,
-                    value: state.hapticEnabled,
-                    onTap: cubit.toggleHaptic,
+                  SettingsRow(
+                    icon:      Icons.vibration_rounded,
+                    iconColor: cs.primary,
+                    title:     l10n.haptic,
+                    value:     state.hapticEnabled,
+                    onChanged: (_) => cubit.toggleHaptic(),
                   ),
                   const _RowDivider(),
-                  _ToggleRow(
-                    icon: Icons.remove_red_eye_outlined,
-                    label: l10n.colorBlindMode,
-                    value: state.colorBlindMode,
-                    onTap: cubit.toggleColorBlindMode,
+                  SettingsRow(
+                    icon:      Icons.remove_red_eye_outlined,
+                    iconColor: cs.primary,
+                    title:     l10n.colorBlindMode,
+                    value:     state.colorBlindMode,
+                    onChanged: (_) => cubit.toggleColorBlindMode(),
                   ),
                   const _RowDivider(),
-                  _ToggleRow(
-                    icon: Icons.error_outline_rounded,
-                    label: l10n.showErrors,
-                    value: state.showErrors,
-                    onTap: cubit.toggleShowErrors,
+                  SettingsRow(
+                    icon:      Icons.error_outline_rounded,
+                    iconColor: cs.primary,
+                    title:     l10n.showErrors,
+                    value:     state.showErrors,
+                    onChanged: (_) => cubit.toggleShowErrors(),
                   ),
                   const _RowDivider(),
-                  _ToggleRow(
-                    icon: Icons.timer_outlined,
-                    label: l10n.showTimer,
-                    value: state.showTimer,
-                    onTap: cubit.toggleShowTimer,
+                  SettingsRow(
+                    icon:      Icons.timer_outlined,
+                    iconColor: cs.primary,
+                    title:     l10n.showTimer,
+                    value:     state.showTimer,
+                    onChanged: (_) => cubit.toggleShowTimer(),
                   ),
                 ]),
 
@@ -117,11 +125,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 // ── Bildirimler ───────────────────────────────────────────
                 _SectionHeader(l10n.settingsSectionNotifications),
                 _SettingsCard(children: [
-                  _ToggleRow(
-                    icon: Icons.notifications_active_outlined,
-                    label: l10n.dailyReminderToggleLabel,
-                    value: state.reminderEnabled,
-                    onTap: () => _toggleReminder(context, cubit, state, l10n),
+                  SettingsRow(
+                    icon:      Icons.notifications_active_outlined,
+                    iconColor: cs.primary,
+                    title:     l10n.dailyReminderToggleLabel,
+                    value:     state.reminderEnabled,
+                    onChanged: (_) => _toggleReminder(context, cubit, state, l10n),
                   ),
                   if (state.reminderEnabled) ...[
                     const _RowDivider(),
@@ -418,12 +427,8 @@ class _SectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8, top: 2),
       child: Text(
-        text,
-        style: AppTextStyles.labelSmall.copyWith(
-          color: cs.onSurfaceVariant,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.9,
-        ),
+        text.toUpperCase(),
+        style: AppTextStyles.eyebrow.copyWith(color: cs.onSurfaceVariant),
       ),
     );
   }
@@ -442,14 +447,8 @@ class _SettingsCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: Spacing.brXl,
+        boxShadow: Spacing.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,14 +483,15 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: ColorTokens.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
+        color: cs.primary.withValues(alpha: 0.12),
+        borderRadius: Spacing.brSm,
       ),
-      child: Icon(icon, size: 20, color: ColorTokens.primary),
+      child: Icon(icon, size: 20, color: cs.primary),
     );
   }
 }
@@ -506,31 +506,36 @@ class _ThemeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n    = AppLocalizations.of(context)!;
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final trackColor = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
+
     return Padding(
       padding: const EdgeInsets.all(Spacing.md),
-      child: Row(children: [
-        _ThemeTile(
-          icon: Icons.light_mode_rounded,
-          label: l10n.themeLight,
-          selected: themeMode == ThemeMode.light,
-          onTap: () => onChanged(ThemeMode.light),
-        ),
-        const SizedBox(width: 8),
-        _ThemeTile(
-          icon: Icons.dark_mode_rounded,
-          label: l10n.themeDark,
-          selected: themeMode == ThemeMode.dark,
-          onTap: () => onChanged(ThemeMode.dark),
-        ),
-        const SizedBox(width: 8),
-        _ThemeTile(
-          icon: Icons.auto_mode_rounded,
-          label: l10n.themeSystem,
-          selected: themeMode == ThemeMode.system,
-          onTap: () => onChanged(ThemeMode.system),
-        ),
-      ]),
+      child: Container(
+        padding: const EdgeInsets.all(Spacing.xs),
+        decoration: BoxDecoration(color: trackColor, borderRadius: Spacing.brPill),
+        child: Row(children: [
+          _ThemeTile(
+            icon: Icons.light_mode_rounded,
+            label: l10n.themeLight,
+            selected: themeMode == ThemeMode.light,
+            onTap: () => onChanged(ThemeMode.light),
+          ),
+          _ThemeTile(
+            icon: Icons.dark_mode_rounded,
+            label: l10n.themeDark,
+            selected: themeMode == ThemeMode.dark,
+            onTap: () => onChanged(ThemeMode.dark),
+          ),
+          _ThemeTile(
+            icon: Icons.auto_mode_rounded,
+            label: l10n.themeSystem,
+            selected: themeMode == ThemeMode.system,
+            onTap: () => onChanged(ThemeMode.system),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -550,7 +555,12 @@ class _ThemeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedBg   = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
+    final selectedFg   = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final unselectedFg = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final fg = selected ? selectedFg : unselectedFg;
+
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -559,26 +569,22 @@ class _ThemeTile extends StatelessWidget {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
           decoration: BoxDecoration(
-            color: selected ? ColorTokens.primary : cs.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
+            color: selected ? selectedBg : Colors.transparent,
+            borderRadius: Spacing.brPill,
+            boxShadow: selected ? Spacing.chipShadow : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 22,
-                color: selected ? cs.onPrimary : cs.onSurfaceVariant,
-              ),
+              Icon(icon, size: 22, color: fg),
               const SizedBox(height: 5),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? cs.onPrimary : cs.onSurfaceVariant,
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: fg,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),
             ],
@@ -614,7 +620,7 @@ class _NavRow extends StatelessWidget {
         HapticService.instance.selectionClick();
         onTap();
       },
-      borderRadius: BorderRadius.circular(Spacing.radiusLg),
+      borderRadius: Spacing.brLg,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: Spacing.md,
@@ -692,7 +698,7 @@ class _BatteryOptimizationNotice extends StatelessWidget {
                     l10n.dailyReminderBatteryButton,
                     style: AppTextStyles.titleSmall.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: ColorTokens.primary,
+                      color: cs.primary,
                     ),
                   ),
                 ),
@@ -738,7 +744,10 @@ class _SheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final cs     = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unselectedBg = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
+
     return GestureDetector(
       onTap: () {
         HapticService.instance.selectionClick();
@@ -752,12 +761,10 @@ class _SheetOption extends StatelessWidget {
           vertical: 14,
         ),
         decoration: BoxDecoration(
-          color: selected
-              ? ColorTokens.primary.withValues(alpha: 0.10)
-              : cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          color: selected ? cs.primary.withValues(alpha: 0.10) : unselectedBg,
+          borderRadius: Spacing.brLg,
           border: Border.all(
-            color: selected ? ColorTokens.primary : Colors.transparent,
+            color: selected ? cs.primary : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -768,12 +775,12 @@ class _SheetOption extends StatelessWidget {
                 label,
                 style: AppTextStyles.titleSmall.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: selected ? ColorTokens.primary : cs.onSurface,
+                  color: selected ? cs.primary : cs.onSurface,
                 ),
               ),
             ),
             if (selected)
-              const Icon(Icons.check_rounded, size: 18, color: ColorTokens.primary),
+              Icon(Icons.check_rounded, size: 18, color: cs.primary),
           ],
         ),
       ),
@@ -800,7 +807,12 @@ class _PremiumRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final cs     = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = purchased
+        ? (isDark ? ColorTokens.successColorDk : ColorTokens.successColor)
+        : cs.primary;
+
     return InkWell(
       onTap: purchased
           ? null
@@ -808,7 +820,7 @@ class _PremiumRow extends StatelessWidget {
               HapticService.instance.selectionClick();
               onTap();
             },
-      borderRadius: BorderRadius.circular(Spacing.radiusLg),
+      borderRadius: Spacing.brLg,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 12),
         child: Row(
@@ -817,15 +829,10 @@ class _PremiumRow extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: (purchased ? Colors.green : ColorTokens.primary)
-                    .withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                color: accentColor.withValues(alpha: 0.12),
+                borderRadius: Spacing.brSm,
               ),
-              child: Icon(
-                icon,
-                size: 20,
-                color: purchased ? Colors.green : ColorTokens.primary,
-              ),
+              child: Icon(icon, size: 20, color: accentColor),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -833,25 +840,15 @@ class _PremiumRow extends StatelessWidget {
                 label,
                 style: AppTextStyles.titleSmall.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: purchased ? Colors.green : cs.onSurface,
+                  color: purchased ? accentColor : cs.onSurface,
                 ),
               ),
             ),
             if (trailing != null && !purchased)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: ColorTokens.primary,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  trailing!,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              PillBadge(
+                label: trailing!,
+                backgroundColor: cs.primary,
+                foregroundColor: cs.onPrimary,
               ),
           ],
         ),
@@ -860,101 +857,4 @@ class _PremiumRow extends StatelessWidget {
   }
 }
 
-// ── Toggle Row ────────────────────────────────────────────────────────────────
-
-class _ToggleRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool value;
-  final VoidCallback onTap;
-
-  const _ToggleRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: () {
-        // Sıra önemli: "Dokunsal geri bildirim" anahtarının kendisi için
-        // önce onTap() çalışıp HapticService._enabled güncellensin, sonra
-        // selectionClick() güncel duruma göre tetiklensin (açarken anında
-        // geri bildirim, kapatırken sessizlik).
-        onTap();
-        HapticService.instance.selectionClick();
-      },
-      borderRadius: BorderRadius.circular(Spacing.radiusLg),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: 12,
-        ),
-        child: Row(
-          children: [
-            _IconBadge(icon),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface,
-                ),
-              ),
-            ),
-            _MiniToggle(value: value),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Mini Toggle ───────────────────────────────────────────────────────────────
-
-class _MiniToggle extends StatelessWidget {
-  final bool value;
-  const _MiniToggle({required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      width: 30,
-      height: 17,
-      decoration: BoxDecoration(
-        color: value ? ColorTokens.primary : cs.outlineVariant,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: AnimatedAlign(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeInOut,
-        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.all(2.5),
-          child: Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 3,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 

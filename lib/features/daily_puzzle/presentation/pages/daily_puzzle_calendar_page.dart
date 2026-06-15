@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/app/routes.dart';
-import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
@@ -333,7 +332,7 @@ class _DayCell extends StatelessWidget {
     final Color bg;
     final Color fg;
     if (isCompleted) {
-      bg = AppColors.success.withValues(alpha: 0.45);
+      bg = ColorTokens.successColor.withValues(alpha: 0.45);
       fg = cs.onSurface;
     } else if (isFuture) {
       bg = cs.surfaceContainerHighest.withValues(alpha: 0.4);

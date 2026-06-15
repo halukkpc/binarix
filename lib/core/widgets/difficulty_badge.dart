@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
-import 'package:binarix/app/theme/app_colors.dart';
+import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
@@ -21,7 +22,7 @@ class DifficultyBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color:        color.withAlpha(30),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: Spacing.brPill,
         border:       Border.all(color: color, width: 1),
       ),
       child: Row(
@@ -53,16 +54,16 @@ class DifficultyBadge extends StatelessWidget {
 
   Color _color(bool colorBlindMode) => colorBlindMode
       ? switch (difficulty) {
-          TakuzuDifficulty.easy   => AppColors.difficultyEasyColorBlind,
-          TakuzuDifficulty.medium => AppColors.difficultyMediumColorBlind,
-          TakuzuDifficulty.hard   => AppColors.difficultyHardColorBlind,
-          TakuzuDifficulty.expert => AppColors.difficultyExpertColorBlind,
+          TakuzuDifficulty.easy   => ColorTokens.difficultyEasyColorBlind,
+          TakuzuDifficulty.medium => ColorTokens.difficultyMediumColorBlind,
+          TakuzuDifficulty.hard   => ColorTokens.difficultyHardColorBlind,
+          TakuzuDifficulty.expert => ColorTokens.difficultyExpertColorBlind,
         }
       : switch (difficulty) {
-          TakuzuDifficulty.easy   => AppColors.difficultyEasy,
-          TakuzuDifficulty.medium => AppColors.difficultyMedium,
-          TakuzuDifficulty.hard   => AppColors.difficultyHard,
-          TakuzuDifficulty.expert => AppColors.difficultyExpert,
+          TakuzuDifficulty.easy   => ColorTokens.difficultyEasy,
+          TakuzuDifficulty.medium => ColorTokens.difficultyMedium,
+          TakuzuDifficulty.hard   => ColorTokens.difficultyHard,
+          TakuzuDifficulty.expert => ColorTokens.difficultyExpert,
         };
 
   String get _prefix => switch (difficulty) {

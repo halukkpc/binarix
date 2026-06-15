@@ -8,12 +8,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/constants/app_constants.dart';
+import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
-import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
+import 'package:binarix/core/widgets/atoms/chunky_button.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
@@ -189,7 +190,7 @@ class _GameWinPageState extends State<GameWinPage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.shareSuccess),
-            backgroundColor: AppColors.success,
+            backgroundColor: ColorTokens.successColor,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -243,44 +244,32 @@ class _GameWinPageState extends State<GameWinPage>
               const SizedBox(height: AppConstants.spacingXL),
 
               // ── Paylaş Butonu ─────────────────────────────────────────
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _isSharing
-                      ? null
-                      : () {
-                          HapticService.instance.selectionClick();
-                          _shareResult(l10n);
-                        },
-                  icon: _isSharing
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.share_rounded),
-                  label: Text(l10n.shareButton),
-                ),
+              ChunkyButton(
+                label:     l10n.shareButton,
+                icon:      Icons.share_rounded,
+                variant:   ChunkyButtonVariant.neutral,
+                isLoading: _isSharing,
+                onTap:     () => _shareResult(l10n),
               ).animate().fadeIn(delay: 1600.ms),
 
-              const SizedBox(height: AppConstants.spacingM),
+              const SizedBox(height: Spacing.sm),
 
               // ── Navigasyon ──────────────────────────────────────────
               Row(
                 children: [
                   Expanded(
-                    child: AppButton(
-                      label:    l10n.backToMenu,
-                      onTap:    () {
+                    child: ChunkyButton(
+                      label:   l10n.backToMenu,
+                      variant: ChunkyButtonVariant.neutral,
+                      onTap: () {
                         Navigator.pop(context);
                         Navigator.pop(context);
                       },
-                      isActive: false,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: Spacing.sm),
                   Expanded(
-                    child: AppButton(
+                    child: ChunkyButton(
                       label: l10n.playAgain,
                       onTap: () {
                         final bloc = context.read<GameBloc>();
@@ -314,18 +303,18 @@ class _GameWinPageState extends State<GameWinPage>
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: Spacing.brXl,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end:   Alignment.bottomRight,
           colors: [
-            isDark ? const Color(0xFF1A1A1A) : AppColors.primary.withValues(alpha: 0.9),
-            isDark ? const Color(0xFF0D0D0D) : AppColors.primary.withValues(alpha: 0.7),
+            isDark ? const Color(0xFF1A1A1A) : ColorTokens.primary.withValues(alpha: 0.9),
+            isDark ? const Color(0xFF0D0D0D) : ColorTokens.primary.withValues(alpha: 0.7),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.25),
+            color: ColorTokens.primary.withValues(alpha: 0.25),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -393,7 +382,7 @@ class _GameWinPageState extends State<GameWinPage>
                   padding: const EdgeInsets.all(AppConstants.spacingM),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: Spacing.brLg,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,

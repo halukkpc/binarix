@@ -398,25 +398,6 @@
   },
   "weeklyGoalDone": "Tamamlandı!",
   "breakdownSection": "Boyut & Zorluk Dağılımı",
-  "difficultyLockedHint": "5 {difficulty} bulmacasını tamamla",
-  "@difficultyLockedHint": {
-    "placeholders": {
-      "difficulty": { "type": "String" }
-    }
-  },
-  "gridSizeLockedHint": "{count} bulmaca daha çöz, {size}×{size} açılsın",
-  "@gridSizeLockedHint": {
-    "placeholders": {
-      "count": { "type": "int" },
-      "size":  { "type": "int" }
-    }
-  },
-  "gridSizeUnlocked": "🎉 {size}×{size} açıldı!",
-  "@gridSizeUnlocked": {
-    "placeholders": {
-      "size": { "type": "int" }
-    }
-  },
   "easyAbbr": "Bşl",
   "mediumAbbr": "Orta",
   "hardAbbr": "Zor",

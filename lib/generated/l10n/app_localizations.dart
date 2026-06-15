@@ -2053,24 +2053,6 @@ abstract class AppLocalizations {
   /// **'Size & Difficulty Breakdown'**
   String get breakdownSection;
 
-  /// No description provided for @difficultyLockedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete 5 {difficulty} puzzles to unlock'**
-  String difficultyLockedHint(String difficulty);
-
-  /// No description provided for @gridSizeLockedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve {count} more puzzles to unlock {size}×{size}'**
-  String gridSizeLockedHint(int count, int size);
-
-  /// No description provided for @gridSizeUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'🎉 {size}×{size} unlocked!'**
-  String gridSizeUnlocked(int size);
-
   /// No description provided for @easyAbbr.
   ///
   /// In en, this message translates to:

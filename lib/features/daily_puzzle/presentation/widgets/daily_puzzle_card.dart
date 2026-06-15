@@ -5,6 +5,8 @@ import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/widgets/atoms/chunky_button.dart';
+import 'package:binarix/core/widgets/atoms/pressable_scale.dart';
 
 /// Ana ekrandaki Günlük Bulmaca durum kartı.
 class DailyPuzzleCard extends StatelessWidget {
@@ -21,18 +23,17 @@ class DailyPuzzleCard extends StatelessWidget {
     required this.onOpenWithId,
   });
 
-  // Gradyan: apricot → orijinal kart tonu (gold)
-  static const Color _gradientStart = Color(0xFFF5D4A8);
-  static const Color _gradientEnd   = Color(0xFFE8A855);
-  static const Color _textDark      = Color(0xFF3A2A14);
-  // #6E5230, _gradientEnd üzerinde ~3.5:1 kontrast veriyordu (12px metin için
-  // AA 4.5:1'in altında). Aynı sıcak tonda, biraz daha koyu bir varyant.
-  static const Color _textMuted     = Color(0xFF5A4020);
-  static const Color _flameColor    = Color(0xFFC9853A);
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n   = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final cardColor    = isDark ? ColorTokens.accentLightDk : ColorTokens.accentLight;
+    final titleColor   = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final mutedColor   = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final badgeColor   = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
+    final flameColor   = isDark ? ColorTokens.accentDk : ColorTokens.accent;
+    final primaryColor = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
 
     final String subtitle = todayCompleted
         ? l10n.dailyPuzzleComeBackTomorrow
@@ -43,112 +44,90 @@ class DailyPuzzleCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
-          onTap: () {
-            HapticService.instance.selectionClick();
-            onPlay();
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin:  Alignment.topLeft,
-                end:    Alignment.bottomRight,
-                colors: [_gradientStart, _gradientEnd],
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: Spacing.brXl,
+            boxShadow: Spacing.cardShadow,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: badgeColor,
+                  shape: BoxShape.circle,
+                  boxShadow: Spacing.chipShadow,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.local_fire_department_rounded, size: 18, color: flameColor),
+                    Text(
+                      '$streakCount',
+                      style: AppTextStyles.labelSmall.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color:      titleColor,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              borderRadius: BorderRadius.circular(Spacing.radiusLg),
-              boxShadow: [
-                BoxShadow(
-                  color: _gradientEnd.withValues(alpha: 0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.local_fire_department_rounded, size: 18, color: _flameColor),
-                      Text(
-                        '$streakCount',
-                        style: const TextStyle(
-                          fontFamily: 'Nunito',
-                          fontSize:   12,
-                          fontWeight: FontWeight.w800,
-                          color:      _textDark,
-                          height:     1.1,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: Spacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.dailyPuzzle,
-                        style: AppTextStyles.labelLarge.copyWith(
-                          fontSize:   15,
-                          fontWeight: FontWeight.w700,
-                          color:      _textDark,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines:  1,
-                        overflow:  TextOverflow.ellipsis,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          fontSize:   12,
-                          fontWeight: FontWeight.w600,
-                          color:      _textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: Spacing.sm),
-                if (todayCompleted)
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      color: ColorTokens.successColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.check_rounded, color: _textDark, size: 22),
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: ColorTokens.primary,
-                      borderRadius: BorderRadius.circular(Spacing.radiusMd),
-                    ),
-                    child: Text(
-                      l10n.play,
-                      style: const TextStyle(
-                        fontFamily: 'Nunito',
-                        fontSize:   14,
+              const SizedBox(width: Spacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.dailyPuzzle,
+                      style: AppTextStyles.labelLarge.copyWith(
+                        fontSize:   15,
                         fontWeight: FontWeight.w700,
-                        color:      ColorTokens.onPrimary,
+                        color:      titleColor,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines:  1,
+                      overflow:  TextOverflow.ellipsis,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        fontSize:   12,
+                        fontWeight: FontWeight.w600,
+                        color:      mutedColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Spacing.sm),
+              if (todayCompleted)
+                PressableScale(
+                  onTap: onPlay,
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: isDark ? ColorTokens.successColorDk : ColorTokens.successColor,
+                      shape: BoxShape.circle,
+                      boxShadow: Spacing.chipShadow,
+                    ),
+                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 24),
                   ),
-              ],
-            ),
+                )
+              else
+                ChunkyButton(
+                  label:     l10n.play,
+                  icon:      Icons.play_arrow_rounded,
+                  variant:   ChunkyButtonVariant.accent,
+                  fullWidth: false,
+                  height:    44,
+                  onTap:     onPlay,
+                ),
+            ],
           ),
         ),
         const SizedBox(height: Spacing.sm),
@@ -158,11 +137,11 @@ class DailyPuzzleCard extends StatelessWidget {
               HapticService.instance.selectionClick();
               onOpenWithId();
             },
-            icon: const Icon(Icons.key_rounded, size: 18, color: ColorTokens.primaryDark),
+            icon: Icon(Icons.key_rounded, size: 18, color: primaryColor),
             label: Text(
               l10n.dailyPuzzleOpenWithId,
               style: AppTextStyles.labelLarge.copyWith(
-                color:      ColorTokens.primaryDark,
+                color:      primaryColor,
                 fontWeight: FontWeight.w700,
               ),
             ),

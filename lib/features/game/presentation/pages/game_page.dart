@@ -89,8 +89,14 @@ class _GameActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark   = Theme.of(context).brightness == Brightness.dark;
     final isActive = onTap != null;
-    final color = isActive ? ColorTokens.primary : ColorTokens.onSurfaceVariant.withValues(alpha: 0.38);
+
+    final activeColor   = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
+    final inactiveColor = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final color         = isActive ? activeColor : inactiveColor.withValues(alpha: 0.38);
+    final badgeBg       = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
+    final onPrimaryColor = isDark ? ColorTokens.onPrimaryDk : ColorTokens.onPrimary;
 
     return InkWell(
       onTap: onTap == null
@@ -99,28 +105,39 @@ class _GameActionButton extends StatelessWidget {
               HapticService.instance.selectionClick();
               onTap!();
             },
-      borderRadius: BorderRadius.circular(Spacing.radiusMd),
+      borderRadius: Spacing.brPill,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Stack(
             clipBehavior: Clip.none,
             children: [
-              Icon(icon, color: color, size: 28),
+              Container(
+                width:  52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  shape: BoxShape.circle,
+                  boxShadow: isActive ? Spacing.chipShadow : null,
+                ),
+                child: Icon(icon, color: color, size: 24),
+              ),
               if (count != null && count! > 0)
                 Positioned(
-                  top: -5,
-                  right: -10,
+                  top: -2,
+                  right: -4,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: ColorTokens.primary,
-                      borderRadius: BorderRadius.circular(8),
+                      color: activeColor,
+                      borderRadius: Spacing.brPill,
+                      boxShadow: Spacing.chipShadow,
                     ),
                     child: Text(
                       '$count',
-                      style: const TextStyle(
-                        color: ColorTokens.onPrimary,
+                      style: TextStyle(
+                        color: onPrimaryColor,
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         height: 1.4,
@@ -130,7 +147,7 @@ class _GameActionButton extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: Spacing.xs),
           Text(
             label,
             style: AppTextStyles.labelSmall.copyWith(
@@ -499,7 +516,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     // Bulmaca tamamlandı — kaydedilmiş oturumu temizle
     await di.sl<GameRepository>().clearSavedSession();
     final s = state.session;
-    final result = await cubit.checkAfterGame(
+    final unlocked = await cubit.checkAfterGame(
       gridSize:   s.gridSize,
       difficulty: s.difficulty,
       elapsed:    s.elapsed,
@@ -508,9 +525,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       undoCount:  s.undoCount,
       gameMode:   s.gameMode,
     );
-    final unlocked          = result.achievements;
-    final unlockedGridSizes = result.unlockedGridSizes;
-    if (!context.mounted || (unlocked.isEmpty && unlockedGridSizes.isEmpty)) {
+    if (!context.mounted || unlocked.isEmpty) {
       return;
     }
     // Kısa bir gecikme — tamamlama dialogu açılsın, sonra toast göster
@@ -523,25 +538,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         SnackBar(
           content: Text(
             '🏆 ${l10n.achievementUnlocked}',
-            style: const TextStyle(
-              fontWeight:          FontWeight.w700,
-              leadingDistribution: TextLeadingDistribution.even,
-            ),
-          ),
-          duration:        const Duration(seconds: 2),
-          behavior:        SnackBarBehavior.floating,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 2200));
-    }
-    for (final size in unlockedGridSizes) {
-      if (!context.mounted) break;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.gridSizeUnlocked(size),
             style: const TextStyle(
               fontWeight:          FontWeight.w700,
               leadingDistribution: TextLeadingDistribution.even,
@@ -862,29 +858,34 @@ class _HintMessagePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final bgColor   = isDark ? ColorTokens.accentLightDk : ColorTokens.accentLight;
+    final iconColor = isDark ? ColorTokens.accentDk : ColorTokens.accent;
+    final textColor = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.sm),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
         decoration: BoxDecoration(
-          color: cs.primaryContainer,
-          borderRadius: BorderRadius.circular(10),
+          color: bgColor,
+          borderRadius: Spacing.brLg,
+          boxShadow: Spacing.cardShadow,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.lightbulb_outline,
-                size: 16, color: cs.onPrimaryContainer),
-            const SizedBox(width: 8),
+            Icon(Icons.lightbulb_rounded, size: 18, color: iconColor),
+            const SizedBox(width: Spacing.sm),
             Expanded(
               child: Text(
                 message,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: cs.onPrimaryContainer,
-                  height: 1.4,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color:      textColor,
+                  fontWeight: FontWeight.w600,
+                  height:     1.4,
                 ),
               ),
             ),

@@ -105,7 +105,13 @@
       "Bash(unset JAVA_TOOL_OPTIONS)",
       "Bash(export GRADLE_OPTS=\"-Djava.nio.channels.spi.SelectorProvider=sun.nio.ch.WEPollSelectorProvider\")",
       "Bash(test -d /c/jtmp && echo \"exists\" || mkdir -p /c/jtmp && echo \"created\")",
-      "Bash(export JDK_JAVA_OPTIONS=\"-Djdk.net.unixdomain.tmpdir=C:\\\\\\\\jtmp\")"
+      "Bash(export JDK_JAVA_OPTIONS=\"-Djdk.net.unixdomain.tmpdir=C:\\\\\\\\jtmp\")",
+      "Bash(awk 'NR==621,NR==672' lib/features/menu/presentation/pages/menu_page.dart)",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(tee /tmp/flutter_run.log)",
+      "Bash(echo \"started with pid $!\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:8765)"
     ]
   }
 }

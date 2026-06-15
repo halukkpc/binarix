@@ -65,8 +65,8 @@ class AchievementCubit extends Cubit<AchievementState> {
   // ── Oyun sonu kontrol ─────────────────────────────────
 
   /// Her bulmaca tamamlandığında çağrılır.
-  /// Yeni açılan başarımları ve yeni açılan grid boyutlarını döndürür (toast için).
-  Future<({List<Achievement> achievements, List<int> unlockedGridSizes})> checkAfterGame({
+  /// Yeni açılan başarımları döndürür (toast için).
+  Future<List<Achievement>> checkAfterGame({
     required int              gridSize,
     required TakuzuDifficulty difficulty,
     required Duration         elapsed,
@@ -80,8 +80,7 @@ class AchievementCubit extends Cubit<AchievementState> {
     final isPlus   = gameMode == GameMode.plus;
 
     // ── İstatistikleri güncelle ───────────────────────
-    final oldTotal = _prefs.getInt(_keyTotal) ?? 0;
-    final total    = oldTotal + 1;
+    final total = (_prefs.getInt(_keyTotal) ?? 0) + 1;
     await _prefs.setInt(_keyTotal, total);
 
     // Günlük sayaç
@@ -267,15 +266,7 @@ class AchievementCubit extends Cubit<AchievementState> {
       emit(state.copyWith(achievements: state.achievements));
     }
 
-    // Grid boyutu kilidi (Özellik 6: ADIM 6)
-    final unlockedGridSizes = <int>[];
-    for (final entry in _gridSizeUnlockThresholds.entries) {
-      if (oldTotal < entry.value && total >= entry.value) {
-        unlockedGridSizes.add(entry.key);
-      }
-    }
-
-    return (achievements: unlocked, unlockedGridSizes: unlockedGridSizes);
+    return unlocked;
   }
 
   /// ARB başlık anahtarına göre başarım aç (ID kullanmadan).
@@ -371,38 +362,6 @@ class AchievementCubit extends Cubit<AchievementState> {
     return (_prefs.getInt(_keyStreak) ?? 0) >= 7 &&
         (_prefs.getInt(_keyPerfectStreak) ?? 0) > 0;
   }
-
-  // ── Özellik 4: Zorluk Kilidi ──────────────────────────
-
-  /// Verilen zorluk seviyesinin açık olup olmadığını döndürür.
-  /// Easy her zaman açık; diğerleri bir önceki seviyeden 5 bulmaca gerektirir.
-  bool isDifficultyUnlocked(TakuzuDifficulty d) {
-    if (d == TakuzuDifficulty.easy) return true;
-    final prev = TakuzuDifficulty.values[d.index - 1];
-    return (_prefs.getInt(_diffKey(prev)) ?? 0) >= 5;
-  }
-
-  // ── ADIM 6: Grid Boyutu Kilidi ────────────────────────
-
-  /// 10×10/12×12/14×14 için toplam tamamlanan bulmaca eşikleri.
-  static const _gridSizeUnlockThresholds = <int, int>{10: 5, 12: 15, 14: 30};
-
-  /// Verilen grid boyutunun açık olup olmadığını döndürür.
-  /// 4/6/8 her zaman açık; 10/12/14 toplam çözülen bulmaca sayısına göre kilitlenir.
-  bool isGridSizeUnlocked(int size) {
-    final threshold = _gridSizeUnlockThresholds[size];
-    if (threshold == null) return true;
-    return (_prefs.getInt(_keyTotal) ?? 0) >= threshold;
-  }
-
-  /// Verilen grid boyutunun açılması için kalan bulmaca sayısı.
-  int puzzlesUntilGridSizeUnlock(int size) {
-    final threshold = _gridSizeUnlockThresholds[size];
-    if (threshold == null) return 0;
-    final remaining = threshold - (_prefs.getInt(_keyTotal) ?? 0);
-    return remaining > 0 ? remaining : 0;
-  }
-
 
   // ── Özellik 6: Haftalık Hedef ────────────────────────
 

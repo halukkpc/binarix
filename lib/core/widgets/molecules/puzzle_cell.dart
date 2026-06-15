@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:binarix/app/theme/app_colors.dart';
 import 'package:binarix/core/painters/felt_painter.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -120,11 +119,11 @@ class _PuzzleCellState extends State<PuzzleCell>
     if (widget.isFixed) return ColorTokens.cellFixed;
     if (widget.value == 1) {
       return widget.colorBlindMode
-          ? AppColors.cellOneColorBlind
+          ? ColorTokens.cellOneColorBlind
           : ColorTokens.cellFilled1;
     }
     return widget.colorBlindMode
-        ? AppColors.cellZeroColorBlind
+        ? ColorTokens.cellZeroColorBlind
         : ColorTokens.cellFilled0;
   }
 

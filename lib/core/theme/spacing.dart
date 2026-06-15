@@ -76,24 +76,36 @@ abstract final class Spacing {
 
   // ── Border Radius Tokenları ───────────────────────────────────────────────
 
-  /// 12dp — hücre köşeleri (yuvarlak)
-  static const double radiusSm = 12.0;
+  /// 6dp — mikro öğeler (ikon arka planı, küçük rozet)
+  static const double radiusXs = 6.0;
 
-  /// 16dp — buton köşeleri (daha yuvarlak)
-  static const double radiusMd = 16.0;
+  /// 10dp — hücre köşeleri (yuvarlak)
+  static const double radiusSm = 10.0;
 
-  /// 20dp — kart köşeleri (yumuşak)
-  static const double radiusLg = 20.0;
+  /// 14dp — buton köşeleri, puzzle karoları
+  static const double radiusMd = 14.0;
 
-  /// 24dp — modal köşeleri (çok yuvarlak)
+  /// 18dp — kart köşeleri (yumuşak)
+  static const double radiusLg = 18.0;
+
+  /// 24dp — büyük kart / sheet köşeleri
   static const double radiusXl = 24.0;
+
+  /// 32dp — en büyük kart / modal köşeleri
+  static const double radius2xl = 32.0;
+
+  /// 999dp — tam yuvarlak (pill rozet, chip, buton)
+  static const double radiusPill = 999.0;
 
   // ── BorderRadius nesneleri ────────────────────────────────────────────────
 
+  static const BorderRadius brXs = BorderRadius.all(Radius.circular(radiusXs));
   static const BorderRadius brSm = BorderRadius.all(Radius.circular(radiusSm));
   static const BorderRadius brMd = BorderRadius.all(Radius.circular(radiusMd));
   static const BorderRadius brLg = BorderRadius.all(Radius.circular(radiusLg));
   static const BorderRadius brXl = BorderRadius.all(Radius.circular(radiusXl));
+  static const BorderRadius br2xl = BorderRadius.all(Radius.circular(radius2xl));
+  static const BorderRadius brPill = BorderRadius.all(Radius.circular(radiusPill));
 
   // ── EdgeInsets Yardımcıları ───────────────────────────────────────────────
 
@@ -123,6 +135,36 @@ abstract final class Spacing {
           color: Color(0x20000000),
           blurRadius: 20,
           offset: Offset(0, 8),
+        ),
+      ];
+
+  /// Kart gölgesi — soğuk tonlu, düşük opaklık (shadow-card token).
+  static List<BoxShadow> get cardShadow => const [
+        BoxShadow(
+          color: Color(0x141B1D33),
+          blurRadius: 14,
+          offset: Offset(0, 4),
+        ),
+      ];
+
+  /// En hafif gölge — yüzen küçük çipler (stat chip, segment thumb).
+  static List<BoxShadow> get chipShadow => const [
+        BoxShadow(
+          color: Color(0x0F1B1D33),
+          blurRadius: 2,
+          offset: Offset(0, 1),
+        ),
+      ];
+
+  /// Chunky/tactile butonların "drop edge" gölgesi (edge-* tokenları).
+  ///
+  /// Basılmamış halde butonun altında [depth] kadar düz (blur'suz) bir
+  /// kenar oluşturur; basılı haldeyken [depth] sıfıra indirilip widget
+  /// [depth] kadar aşağı kaydırılarak "basma" hissi verilir.
+  static List<BoxShadow> edgeShadow(Color edgeColor, {double depth = 4}) => [
+        BoxShadow(
+          color: edgeColor,
+          offset: Offset(0, depth),
         ),
       ];
 }

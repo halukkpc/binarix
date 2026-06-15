@@ -1045,21 +1045,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get breakdownSection => 'Boyut & Zorluk Dağılımı';
 
   @override
-  String difficultyLockedHint(String difficulty) {
-    return '5 $difficulty bulmacasını tamamla';
-  }
-
-  @override
-  String gridSizeLockedHint(int count, int size) {
-    return '$count bulmaca daha çöz, $size×$size açılsın';
-  }
-
-  @override
-  String gridSizeUnlocked(int size) {
-    return '🎉 $size×$size açıldı!';
-  }
-
-  @override
   String get easyAbbr => 'Bşl';
 
   @override

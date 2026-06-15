@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-import 'package:binarix/app/theme/app_colors.dart';
+import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/features/game/domain/entities/cell.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
@@ -76,11 +76,11 @@ class _CellWidgetState extends State<CellWidget> {
     final Color one;
     final Color zero;
     if (colorBlindMode) {
-      one  = AppColors.cellOneColorBlind;
-      zero = AppColors.cellZeroColorBlind;
+      one  = ColorTokens.cellOneColorBlind;
+      zero = ColorTokens.cellZeroColorBlind;
     } else {
-      one  = AppColors.cellOne;
-      zero = isDark ? AppColors.cellZeroDark : AppColors.cellZero;
+      one  = ColorTokens.cellFilled1;
+      zero = ColorTokens.cellFilled0;
     }
 
     final Color bgColor = switch ((cell.value, cell.isGiven)) {
@@ -88,7 +88,7 @@ class _CellWidgetState extends State<CellWidget> {
       (1, false) => one,
       (0, true)  => zero.withValues(alpha: 0.82),
       (0, false) => zero,
-      _          => isDark ? AppColors.cellEmptyDark : AppColors.cellEmpty,
+      _          => ColorTokens.getCellEmpty(isDark),
     };
 
     // Her iki değer de aynı (beyaz) metin rengini kullanır
@@ -125,11 +125,11 @@ class _CellWidgetState extends State<CellWidget> {
       // Hedef hücre: kalın amber kenarlık, daha belirgin
       border = Border.all(color: const Color(0xFFFFB300), width: (size * 0.08).clamp(1.5, 4.0));
     } else if (isHintGlow) {
-      border = Border.all(color: AppColors.primary, width: (size * 0.06).clamp(1.0, 3.0));
+      border = Border.all(color: ColorTokens.primary, width: (size * 0.06).clamp(1.0, 3.0));
     } else if (isCompleted) {
       // Başarı durumu: İnce yeşil hat
       border = Border.all(
-        color: AppColors.success.withValues(alpha: 0.8),
+        color: ColorTokens.successColor.withValues(alpha: 0.8),
         width: (size * 0.04).clamp(0.5, 2.0),
       );
     } else if (colorBlindMode && cell.isZero) {
@@ -161,7 +161,7 @@ child: AnimatedContainer(
               borderRadius: BorderRadius.circular(radius),
               boxShadow: isCompleted ? [
                 BoxShadow(
-                  color: AppColors.success.withValues(alpha: 0.15),
+                  color: ColorTokens.successColor.withValues(alpha: 0.15),
                   blurRadius: 4,
                   spreadRadius: 1,
                 ),
@@ -181,7 +181,7 @@ child: AnimatedContainer(
               if (isCompleted)
                 Icon(
                   Icons.check,
-                  color: AppColors.success.withValues(alpha: 0.15),
+                  color: ColorTokens.successColor.withValues(alpha: 0.15),
                   size:  size * 0.7,
                 ).animate().fade(duration: 400.ms),
               
@@ -216,7 +216,7 @@ child: AnimatedContainer(
         ).animate(target: isHintTarget ? 1 : (isHintGlow || isCompleted ? 0.6 : 0)).tint(
           color: isHintTarget
               ? const Color(0xFFFFB300).withValues(alpha: 0.18)
-              : (isCompleted ? AppColors.success : AppColors.primary)
+              : (isCompleted ? ColorTokens.successColor : ColorTokens.primary)
                   .withValues(alpha: 0.1),
           duration: 300.ms,
         ),

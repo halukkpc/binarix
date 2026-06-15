@@ -1056,21 +1056,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get breakdownSection => 'Size & Difficulty Breakdown';
 
   @override
-  String difficultyLockedHint(String difficulty) {
-    return 'Complete 5 $difficulty puzzles to unlock';
-  }
-
-  @override
-  String gridSizeLockedHint(int count, int size) {
-    return 'Solve $count more puzzles to unlock $size×$size';
-  }
-
-  @override
-  String gridSizeUnlocked(int size) {
-    return '🎉 $size×$size unlocked!';
-  }
-
-  @override
   String get easyAbbr => 'Easy';
 
   @override

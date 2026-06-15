@@ -398,25 +398,6 @@
   },
   "weeklyGoalDone": "Completed!",
   "breakdownSection": "Size & Difficulty Breakdown",
-  "difficultyLockedHint": "Complete 5 {difficulty} puzzles to unlock",
-  "@difficultyLockedHint": {
-    "placeholders": {
-      "difficulty": { "type": "String" }
-    }
-  },
-  "gridSizeLockedHint": "Solve {count} more puzzles to unlock {size}×{size}",
-  "@gridSizeLockedHint": {
-    "placeholders": {
-      "count": { "type": "int" },
-      "size":  { "type": "int" }
-    }
-  },
-  "gridSizeUnlocked": "🎉 {size}×{size} unlocked!",
-  "@gridSizeUnlocked": {
-    "placeholders": {
-      "size": { "type": "int" }
-    }
-  },
   "easyAbbr": "Easy",
   "mediumAbbr": "Med",
   "hardAbbr": "Hard",

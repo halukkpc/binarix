@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
@@ -9,15 +8,12 @@ import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/puzzle_id_service.dart';
-import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
-import 'package:binarix/features/achievements/presentation/cubit/achievement_state.dart';
-import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
-import 'package:binarix/core/widgets/atoms/pressable_scale.dart';
+import 'package:binarix/core/widgets/atoms/chunky_button.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_card.dart';
@@ -32,8 +28,8 @@ class MenuPage extends StatefulWidget {
 }
 
 class _MenuPageState extends State<MenuPage> {
-  int _gridSize = AppConstants.defaultGridSize;
   TakuzuDifficulty _difficulty = TakuzuDifficulty.medium;
+  int _gridSize = _gridSizeFor(TakuzuDifficulty.medium);
   GameMode _gameMode = GameMode.classic;
   bool _hasSavedSession = false;
   GameSession? _savedSession;
@@ -64,18 +60,11 @@ class _MenuPageState extends State<MenuPage> {
         ? await di.sl<GameRepository>().loadSavedSession()
         : null;
     if (mounted) {
-      final cubit = context.read<AchievementCubit>();
       setState(() {
         _hasSavedSession  = hasSession && saved != null;
         _savedSession     = saved;
         _isDailyCompleted = daily.isCompletedToday;
         _dailyStreak      = daily.currentStreak;
-        // Seçili zorluk kilitliyse Easy'e geri dön (yeni kullanıcı durumu).
-        // Binarix+ modunda kilit uygulanmaz.
-        if (_gameMode == GameMode.classic &&
-            !cubit.isDifficultyUnlocked(_difficulty)) {
-          _difficulty = TakuzuDifficulty.easy;
-        }
       });
     }
   }
@@ -128,52 +117,25 @@ class _MenuPageState extends State<MenuPage> {
   }
 
   void _onGameModeChanged(GameMode mode) {
-    final cubit = context.read<AchievementCubit>();
     setState(() {
       _gameMode = mode;
-      // Klasik moda dönüşte kilitli bir zorluk seçili kalmasın
-      if (mode == GameMode.classic && !cubit.isDifficultyUnlocked(_difficulty)) {
-        _difficulty = TakuzuDifficulty.easy;
-      }
-    });
-  }
-
-  void _onGridSizeChanged(int size) {
-    final cubit = context.read<AchievementCubit>();
-    if (!cubit.isGridSizeUnlocked(size)) {
-      final l10n = AppLocalizations.of(context)!;
-      final remaining = cubit.puzzlesUntilGridSizeUnlock(size);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.gridSizeLockedHint(remaining, size)),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ));
-      return;
-    }
-    setState(() {
-      _gridSize = size;
     });
   }
 
   void _onDifficultyChanged(TakuzuDifficulty d) {
-    final cubit = context.read<AchievementCubit>();
-    // Zorluk kilidi yalnızca klasik mod ilerlemesine bağlıdır;
-    // Binarix+ modunda tüm zorluklar serbesttir.
-    if (_gameMode == GameMode.classic && !cubit.isDifficultyUnlocked(d)) {
-      final l10n = AppLocalizations.of(context)!;
-      // d.index > 0 garantili: easy her zaman açık olduğundan buraya gelemez.
-      // Ama savunma amaçlı guard ekliyoruz.
-      if (d.index == 0) return;
-      final prev = TakuzuDifficulty.values[d.index - 1];
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.difficultyLockedHint(prev.localizedLabel(l10n))),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ));
-      return;
-    }
-    setState(() => _difficulty = d);
+    setState(() {
+      _difficulty = d;
+      _gridSize = _gridSizeFor(d);
+    });
   }
+
+  // 12×12 ve 14×14 motor tarafında destekleniyor ama şimdilik menüde sunulmuyor.
+  static int _gridSizeFor(TakuzuDifficulty d) => switch (d) {
+        TakuzuDifficulty.easy   => 4,
+        TakuzuDifficulty.medium => 6,
+        TakuzuDifficulty.hard   => 8,
+        TakuzuDifficulty.expert => 10,
+      };
 
   void _startGame() {
     Navigator.pushNamed(
@@ -316,7 +278,7 @@ class _MenuPageState extends State<MenuPage> {
               const SizedBox(height: Spacing.lg),
               Text(
                 l10n.menuSetupTitle,
-                style: AppTextStyles.titleMedium.copyWith(
+                style: AppTextStyles.cardTitle.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ).animate().fadeIn(delay: 50.ms, duration: 400.ms),
@@ -327,74 +289,51 @@ class _MenuPageState extends State<MenuPage> {
               ).animate().fadeIn(delay: 100.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
               Text(
-                l10n.gridSize.toUpperCase(),
-                style: AppTextStyles.labelSmall.copyWith(
-                  fontSize:      12,
-                  fontWeight:    FontWeight.w700,
-                  letterSpacing: 1.0,
-                  color:         Theme.of(context).colorScheme.onSurfaceVariant,
+                l10n.difficulty.toUpperCase(),
+                style: AppTextStyles.eyebrow.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: Spacing.sm),
-              BlocBuilder<AchievementCubit, AchievementState>(
-                builder: (context, _) {
-                  final cubit = context.read<AchievementCubit>();
-                  final lockedSizes = AppConstants.availableGridSizes
-                      .where((size) => !cubit.isGridSizeUnlocked(size))
-                      .toSet();
-                  return _GridSizeChips(
-                    selected:    _gridSize,
-                    lockedSizes: lockedSizes,
-                    onChanged:   _onGridSizeChanged,
-                  );
-                },
+              _DifficultyGrid(
+                selected:  _difficulty,
+                l10n:      l10n,
+                onChanged: _onDifficultyChanged,
               ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
-              Text(
-                l10n.difficulty.toUpperCase(),
-                style: AppTextStyles.labelSmall.copyWith(
-                  fontSize:      12,
-                  fontWeight:    FontWeight.w700,
-                  letterSpacing: 1.0,
-                  color:         Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: Spacing.sm),
-              BlocBuilder<AchievementCubit, AchievementState>(
-                builder: (context, _) {
-                  final cubit = context.read<AchievementCubit>();
-                  final locked = _gameMode == GameMode.plus
-                      ? const <TakuzuDifficulty>{}
-                      : TakuzuDifficulty.values
-                          .where((d) => !cubit.isDifficultyUnlocked(d))
-                          .toSet();
-                  return _DifficultyChips(
-                    selected: _difficulty,
-                    lockedDifficulties: locked,
-                    gridSize: _gridSize,
-                    gameMode: _gameMode,
-                    l10n: l10n,
-                    onChanged: _onDifficultyChanged,
-                  );
-                },
-              ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
-              const SizedBox(height: Spacing.lg),
               if (_hasSavedSession && _savedSession != null) ...[
-                _ResumeButton(
-                  onPressed: _continueGame,
-                  subtitle:  _savedSessionSubtitle(l10n, _savedSession!),
+                Column(
+                  children: [
+                    ChunkyButton(
+                      label: l10n.continueGame,
+                      icon:  Icons.play_arrow_rounded,
+                      onTap: _continueGame,
+                    ),
+                    const SizedBox(height: Spacing.xs),
+                    Text(
+                      _savedSessionSubtitle(l10n, _savedSession!),
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ).animate().fadeIn(delay: 270.ms, duration: 400.ms),
                 const SizedBox(height: Spacing.sm),
-                _NewGameButton(onPressed: _confirmNewGame)
-                    .animate()
-                    .fadeIn(delay: 300.ms, duration: 400.ms),
+                ChunkyButton(
+                  label:   l10n.newGame,
+                  variant: ChunkyButtonVariant.neutral,
+                  onTap:   _confirmNewGame,
+                ).animate().fadeIn(delay: 300.ms, duration: 400.ms),
               ] else
                 FractionallySizedBox(
                   widthFactor: 0.75,
-                  child: _PlayButton(onPressed: _startGame)
-                      .animate()
-                      .fadeIn(delay: 270.ms, duration: 400.ms),
-                ),
+                  child: ChunkyButton(
+                    label: l10n.play,
+                    icon:  Icons.play_arrow_rounded,
+                    onTap: _startGame,
+                  ),
+                ).animate().fadeIn(delay: 270.ms, duration: 400.ms),
               const SizedBox(height: 20),
               // Alt çizgi — Oyna ile Günlük Bulmaca grubu arasının ortasında
               Container(
@@ -431,19 +370,12 @@ class _GameModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final trackColor = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
+
     return Container(
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(Spacing.xs),
+      decoration: BoxDecoration(color: trackColor, borderRadius: Spacing.brPill),
       child: Row(
         children: [
           Expanded(
@@ -455,7 +387,7 @@ class _GameModeTab extends StatelessWidget {
           ),
           Expanded(
             child: _TabItem(
-              label: '✨ Binarix+',
+              label: 'Binarix+',
               isSelected: selected == GameMode.plus,
               onTap: () => onChanged(GameMode.plus),
               onInfoTap: () => _showBinarixPlusInfo(context),
@@ -533,12 +465,11 @@ class _TabItemState extends State<_TabItem> with SingleTickerProviderStateMixin 
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    // ColorTokens.primary (Cozy Blue) arka plan her iki temada da sabit kalır,
-    // bu yüzden üzerindeki metin de cs.onPrimary (dark modda beyaz) değil
-    // ColorTokens.onPrimary (koyu metin) olmalı — aksi halde dark modda
-    // kontrast ~2.2:1'e düşer.
-    final textColor = widget.isSelected ? ColorTokens.onPrimary : cs.onSurfaceVariant;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedBg   = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
+    final selectedFg   = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final unselectedFg = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final textColor = widget.isSelected ? selectedFg : unselectedFg;
 
     return GestureDetector(
       onTapDown:   (_) => _scaleDown(),
@@ -555,8 +486,9 @@ class _TabItemState extends State<_TabItem> with SingleTickerProviderStateMixin 
           duration: const Duration(milliseconds: 250),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: widget.isSelected ? ColorTokens.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(Spacing.radiusMd),
+            color: widget.isSelected ? selectedBg : Colors.transparent,
+            borderRadius: Spacing.brPill,
+            boxShadow: widget.isSelected ? Spacing.chipShadow : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -565,7 +497,7 @@ class _TabItemState extends State<_TabItem> with SingleTickerProviderStateMixin 
                 widget.label,
                 style: AppTextStyles.labelLarge.copyWith(
                   color: textColor,
-                  fontWeight: widget.isSelected ? FontWeight.w700 : FontWeight.w600,
+                  fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),
               if (widget.onInfoTap != null)
@@ -592,342 +524,50 @@ class _TabItemState extends State<_TabItem> with SingleTickerProviderStateMixin 
   }
 }
 
-class _GridSizeChips extends StatelessWidget {
-  final int selected;
-  final Set<int> lockedSizes;
-  final ValueChanged<int> onChanged;
-
-  const _GridSizeChips({
-    required this.selected,
-    required this.lockedSizes,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const sizes = AppConstants.availableGridSizes;
-    return Column(
-      children: [
-        Row(
-          children: sizes.take(3).map((size) => Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _PillChip(
-                label: '$size×$size',
-                isActive: size == selected,
-                isLocked: lockedSizes.contains(size),
-                accentLocked: false,
-                onTap: () => onChanged(size),
-              ),
-            ),
-          )).toList(),
-        ),
-        const SizedBox(height: Spacing.sm),
-        Row(
-          children: sizes.skip(3).map((size) => Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _PillChip(
-                label: '$size×$size',
-                isActive: size == selected,
-                isLocked: lockedSizes.contains(size),
-                accentLocked: false,
-                onTap: () => onChanged(size),
-              ),
-            ),
-          )).toList(),
-        ),
-      ],
-    );
-  }
-}
-
-class _DifficultyChips extends StatelessWidget {
+/// Zorluk seçimi — 2×2 ızgara halinde Kolay/Orta/Zor/Uzman [ChunkyButton]ları.
+///
+/// Her buton, o zorlukta oynanacak ızgara boyutunu altyazı olarak gösterir.
+/// Seçili olan "primary" (edge-primary), diğerleri "soft" (açık lavanta)
+/// varyantında render edilir.
+class _DifficultyGrid extends StatelessWidget {
   final TakuzuDifficulty selected;
-  final Set<TakuzuDifficulty> lockedDifficulties;
-  final int gridSize;
-  final GameMode gameMode;
   final AppLocalizations l10n;
   final ValueChanged<TakuzuDifficulty> onChanged;
 
-  const _DifficultyChips({
+  const _DifficultyGrid({
     required this.selected,
-    required this.lockedDifficulties,
-    required this.gridSize,
-    required this.gameMode,
     required this.l10n,
     required this.onChanged,
   });
 
+  static const Map<TakuzuDifficulty, String> _sizeLabels = {
+    TakuzuDifficulty.easy:   '4×4',
+    TakuzuDifficulty.medium: '6×6',
+    TakuzuDifficulty.hard:   '8×8',
+    TakuzuDifficulty.expert: '10×10',
+  };
+
   @override
   Widget build(BuildContext context) {
-    const difficulties = TakuzuDifficulty.values;
-    final firstRow  = difficulties.take(2).toList();
-    final secondRow = difficulties.skip(2).toList();
-
-    Widget chip(TakuzuDifficulty d) {
-      final locked = lockedDifficulties.contains(d);
-      return Expanded(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: _PillChip(
-            label: d.localizedLabel(l10n),
-            isActive: d == selected,
-            isLocked: locked,
-            accentLocked: false,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            onTap: () => onChanged(d),
+    Widget card(TakuzuDifficulty d) => Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: ChunkyButton(
+              label:    d.localizedLabel(l10n),
+              subtitle: _sizeLabels[d]!,
+              variant:  d == selected ? ChunkyButtonVariant.primary : ChunkyButtonVariant.soft,
+              height:   64,
+              onTap:    () => onChanged(d),
+            ),
           ),
-        ),
-      );
-    }
+        );
 
     return Column(
       children: [
-        Row(children: firstRow.map(chip).toList()),
+        Row(children: [card(TakuzuDifficulty.easy), card(TakuzuDifficulty.medium)]),
         const SizedBox(height: Spacing.sm),
-        Row(children: secondRow.map(chip).toList()),
+        Row(children: [card(TakuzuDifficulty.hard), card(TakuzuDifficulty.expert)]),
       ],
     );
   }
 }
-
-class _PillChip extends StatelessWidget {
-  final String label;
-  final bool isActive;
-  final bool isLocked;
-  final bool accentLocked;
-  final EdgeInsets? padding;
-  final VoidCallback onTap;
-
-  const _PillChip({
-    required this.label,
-    required this.isActive,
-    required this.isLocked,
-    this.accentLocked = true,
-    this.padding,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final bool useLockAccent = isLocked && accentLocked;
-    // Kilitli çipler amber/apricot tonuyla "özel, kilidi aç" hissi verir.
-    final Color bgColor = useLockAccent
-        ? ColorTokens.error.withValues(alpha: 0.22)
-        : isActive
-            ? ColorTokens.primary
-            : cs.surfaceContainerHighest;
-    final Color textColor = useLockAccent
-        ? Colors.brown.shade600
-        : isActive
-            ? ColorTokens.onPrimary
-            : cs.onSurface;
-
-    return PressableScale(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        width: double.infinity,
-        alignment: Alignment.center,
-        padding: padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(Spacing.radiusMd),
-          border: useLockAccent
-              ? Border.all(color: Colors.amber.shade300, width: 1.2)
-              : null,
-          boxShadow: useLockAccent
-              ? null
-              : isActive
-                  ? [
-                      BoxShadow(
-                        color: ColorTokens.primary.withValues(alpha: 0.30),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ]
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.06),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isLocked) ...[
-              Icon(Icons.lock_rounded, size: 20, color: textColor),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: AppTextStyles.labelLarge.copyWith(
-                color: textColor,
-                fontWeight: isLocked ? FontWeight.w600 : FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ResumeButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  final String subtitle;
-  const _ResumeButton({required this.onPressed, required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        // _PlayButton ile aynı CTA vurgusu
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end:   Alignment.bottomCenter,
-          colors: [ColorTokens.primary, ColorTokens.primaryDark],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: ColorTokens.primaryDark.withValues(alpha: 0.45),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        child: PressableScale(
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onPressed,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.play_arrow_rounded, color: ColorTokens.onPrimary, size: 22),
-                        const SizedBox(width: Spacing.sm),
-                        Text(
-                          AppLocalizations.of(context)!.continueGame,
-                          style: const TextStyle(
-                            fontFamily: 'Nunito',
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: ColorTokens.onPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: ColorTokens.onPrimary.withValues(alpha: 0.75),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NewGameButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  const _NewGameButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return PressableScale(
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: cs.onSurface,
-          minimumSize: const Size.fromHeight(48),
-        ),
-        child: Text(
-          AppLocalizations.of(context)!.newGame,
-          style: AppTextStyles.labelLarge.copyWith(
-            color: cs.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PlayButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  const _PlayButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        // Seçim çiplerinden ayrışması için gradyan + koyu tonlu güçlü gölge
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end:   Alignment.bottomCenter,
-          colors: [ColorTokens.primary, ColorTokens.primaryDark],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: ColorTokens.primaryDark.withValues(alpha: 0.45),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        child: PressableScale(
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onPressed,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.play_arrow_rounded, color: ColorTokens.onPrimary, size: 22),
-                    const SizedBox(width: Spacing.sm),
-                    Text(
-                      AppLocalizations.of(context)!.play,
-                      style: const TextStyle(
-                        fontFamily: 'Nunito',
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: ColorTokens.onPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-

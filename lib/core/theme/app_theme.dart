@@ -98,11 +98,12 @@ abstract final class AppCoreTheme {
         titleTextStyle: AppTextStyles.titleLarge.copyWith(color: cs.onSurface),
       ),
 
-      // Card — surface rengi, radius 16dp
+      // Card — surface rengi, cömert radius (büyük kart köşeleri)
       cardTheme: CardThemeData(
         elevation: 0,
         color: cs.surface,
-        shape: const RoundedRectangleBorder(borderRadius: Spacing.brLg),
+        shadowColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: Spacing.brXl),
       ),
 
       // ElevatedButton — Steel Blue, border radius 12dp
