@@ -13,6 +13,7 @@ import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/domain/entities/cell.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
 import 'package:binarix/features/game/domain/entities/hint_data.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/statistics/domain/entities/score_record.dart';
 import 'package:binarix/features/game/data/datasources/game_local_data_source.dart';
@@ -209,7 +210,6 @@ class GameRepositoryImpl implements GameRepository {
   // ── Session persistence ────────────────────────────────
   @override
   Future<void> saveSession(GameSession session) async {
-    if (session.gameMode == GameMode.plus) return;
     await _localDataSource.saveSession(
       board:          BoardModel.fromEntity(session.board),
       solution:       BoardModel.fromEntity(session.solution),
@@ -219,12 +219,28 @@ class GameRepositoryImpl implements GameRepository {
       hintsUsed:      session.hintsUsed,
       moveCount:      session.moveCount,
       gameMode:       session.gameMode.name,
+      slot:           session.slot,
+      puzzleId:       session.puzzleId,
+      isDaily:        session.isDaily,
+      isFromId:       session.isFromId,
     );
   }
 
   @override
-  Future<GameSession?> loadSavedSession() async {
-    final data = await _localDataSource.loadSession();
+  Future<GameSession?> loadSavedSession({SessionSlot? slot}) async {
+    if (slot != null) {
+      return _loadFromSlot(slot);
+    }
+    // Slot belirtilmemişse ilk bulunan session'ı döndür (ResumeGame için)
+    for (final s in SessionSlot.values) {
+      final session = await _loadFromSlot(s);
+      if (session != null) return session;
+    }
+    return null;
+  }
+
+  Future<GameSession?> _loadFromSlot(SessionSlot slot) async {
+    final data = await _localDataSource.loadSession(slot);
     if (data == null) return null;
     try {
       final board    = BoardModel.fromJson(data['board'] as Map<String, dynamic>).toEntity();
@@ -240,6 +256,9 @@ class GameRepositoryImpl implements GameRepository {
         hintsUsed:  data['hintsUsed']      as int,
         moveCount:  data['moveCount']      as int,
         gameMode:   mode,
+        puzzleId:   data['puzzleId'] as String?,
+        isDaily:    (data['isDaily']  as bool?) ?? false,
+        isFromId:   (data['isFromId'] as bool?) ?? false,
       );
     } catch (_) {
       return null;
@@ -247,7 +266,15 @@ class GameRepositoryImpl implements GameRepository {
   }
 
   @override
-  Future<void> clearSavedSession() => _localDataSource.clearSession();
+  Future<void> clearSavedSession({SessionSlot? slot}) async {
+    if (slot != null) {
+      await _localDataSource.clearSession(slot);
+    } else {
+      for (final s in SessionSlot.values) {
+        await _localDataSource.clearSession(s);
+      }
+    }
+  }
 
   // ── Helpers ────────────────────────────────────────────
 

@@ -60,14 +60,17 @@ class _SettingsPageState extends State<SettingsPage> {
           l10n.settings,
           style: AppTextStyles.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.primary,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? ColorTokens.primaryDk
+                : ColorTokens.primary,
           ),
         ),
       ),
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
-          final cubit = context.read<SettingsCubit>();
-          final cs    = Theme.of(context).colorScheme;
+          final cubit  = context.read<SettingsCubit>();
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final primary = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
@@ -81,7 +84,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 _SettingsCard(children: [
                   SettingsRow(
                     icon:      Icons.volume_up_rounded,
-                    iconColor: cs.primary,
+                    iconColor: primary,
                     title:     l10n.sound,
                     value:     state.soundEnabled,
                     onChanged: (_) => cubit.toggleSound(),
@@ -89,7 +92,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   const _RowDivider(),
                   SettingsRow(
                     icon:      Icons.vibration_rounded,
-                    iconColor: cs.primary,
+                    iconColor: primary,
                     title:     l10n.haptic,
                     value:     state.hapticEnabled,
                     onChanged: (_) => cubit.toggleHaptic(),
@@ -97,7 +100,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   const _RowDivider(),
                   SettingsRow(
                     icon:      Icons.remove_red_eye_outlined,
-                    iconColor: cs.primary,
+                    iconColor: primary,
                     title:     l10n.colorBlindMode,
                     value:     state.colorBlindMode,
                     onChanged: (_) => cubit.toggleColorBlindMode(),
@@ -105,7 +108,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   const _RowDivider(),
                   SettingsRow(
                     icon:      Icons.error_outline_rounded,
-                    iconColor: cs.primary,
+                    iconColor: primary,
                     title:     l10n.showErrors,
                     value:     state.showErrors,
                     onChanged: (_) => cubit.toggleShowErrors(),
@@ -113,7 +116,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   const _RowDivider(),
                   SettingsRow(
                     icon:      Icons.timer_outlined,
-                    iconColor: cs.primary,
+                    iconColor: primary,
                     title:     l10n.showTimer,
                     value:     state.showTimer,
                     onChanged: (_) => cubit.toggleShowTimer(),
@@ -127,7 +130,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 _SettingsCard(children: [
                   SettingsRow(
                     icon:      Icons.notifications_active_outlined,
-                    iconColor: cs.primary,
+                    iconColor: primary,
                     title:     l10n.dailyReminderToggleLabel,
                     value:     state.reminderEnabled,
                     onChanged: (_) => _toggleReminder(context, cubit, state, l10n),
@@ -246,27 +249,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 Center(
                   child: Column(
                     children: [
-                      Text(
-                        'Binarix',
-                        style: AppTextStyles.titleMedium.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${l10n.settingsVersion} $_version',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '© 2026 Logiko.',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
-                        ),
-                      ),
+                      Builder(builder: (ctx) {
+                        final dark = ctx.findAncestorWidgetOfExactType<MaterialApp>() != null
+                            ? Theme.of(ctx).brightness == Brightness.dark
+                            : Theme.of(context).brightness == Brightness.dark;
+                        final onSurf = dark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+                        final onVar  = dark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+                        return Column(
+                          children: [
+                            Text('Binarix', style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurf)),
+                            const SizedBox(height: 4),
+                            Text('${l10n.settingsVersion} $_version', style: AppTextStyles.bodySmall.copyWith(color: onVar.withValues(alpha: 0.55))),
+                            const SizedBox(height: 2),
+                            Text('© 2026 Logiko.', style: AppTextStyles.bodySmall.copyWith(color: onVar.withValues(alpha: 0.45))),
+                          ],
+                        );
+                      }),
                     ],
                   ),
                 ),
@@ -369,10 +367,10 @@ class _SettingsPageState extends State<SettingsPage> {
     SettingsCubit cubit,
     AppLocalizations l10n,
   ) {
-    final cs = Theme.of(context).colorScheme;
+    final isDarkSheet = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: cs.surface,
+      backgroundColor: isDarkSheet ? ColorTokens.surfaceDk : ColorTokens.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(Spacing.radiusXl),
@@ -423,13 +421,11 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8, top: 2),
-      child: Text(
-        text.toUpperCase(),
-        style: AppTextStyles.eyebrow.copyWith(color: cs.onSurfaceVariant),
-      ),
+      child: Text(text.toUpperCase(), style: AppTextStyles.eyebrow.copyWith(color: onVariant)),
     );
   }
 }
@@ -442,11 +438,12 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: cs.surface,
+        color: surface,
         borderRadius: Spacing.brXl,
         boxShadow: Spacing.cardShadow,
       ),
@@ -465,12 +462,11 @@ class _RowDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final outline = isDark ? ColorTokens.outlineDk : ColorTokens.outline;
     return Padding(
       padding: const EdgeInsets.only(left: 56),
-      child: Divider(
-        height: 1,
-        color: Theme.of(context).colorScheme.outlineVariant,
-      ),
+      child: Divider(height: 1, color: outline),
     );
   }
 }
@@ -483,15 +479,12 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final primary = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
     return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: cs.primary.withValues(alpha: 0.12),
-        borderRadius: Spacing.brSm,
-      ),
-      child: Icon(icon, size: 20, color: cs.primary),
+      width: 36, height: 36,
+      decoration: BoxDecoration(color: primary.withValues(alpha: 0.12), borderRadius: Spacing.brSm),
+      child: Icon(icon, size: 20, color: primary),
     );
   }
 }
@@ -614,46 +607,27 @@ class _NavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+
     return InkWell(
-      onTap: () {
-        HapticService.instance.selectionClick();
-        onTap();
-      },
+      onTap: () { HapticService.instance.selectionClick(); onTap(); },
       borderRadius: Spacing.brLg,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 12),
         child: Row(
           children: [
             _IconBadge(icon),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface,
-                ),
-              ),
+              child: Text(label, style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.w600, color: onSurface)),
             ),
             if (trailing != null) ...[
-              Text(
-                trailing!,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              Text(trailing!, style: AppTextStyles.bodySmall.copyWith(color: onVariant, fontWeight: FontWeight.w500)),
               const SizedBox(width: 4),
             ],
-            Icon(
-              trailingIcon ?? Icons.chevron_right_rounded,
-              size: 20,
-              color: cs.onSurfaceVariant.withValues(alpha: 0.6),
-            ),
+            Icon(trailingIcon ?? Icons.chevron_right_rounded, size: 20, color: onVariant.withValues(alpha: 0.6)),
           ],
         ),
       ),
@@ -669,8 +643,10 @@ class _BatteryOptimizationNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final primary   = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
+    final l10n      = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.md, 4, Spacing.md, Spacing.md),
       child: Row(
@@ -682,25 +658,12 @@ class _BatteryOptimizationNotice extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.dailyReminderBatteryWarning,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
+                Text(l10n.dailyReminderBatteryWarning, style: AppTextStyles.bodySmall.copyWith(color: onVariant)),
                 const SizedBox(height: 8),
                 GestureDetector(
-                  onTap: () {
-                    HapticService.instance.selectionClick();
-                    onTap();
-                  },
-                  child: Text(
-                    l10n.dailyReminderBatteryButton,
-                    style: AppTextStyles.titleSmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: cs.primary,
-                    ),
-                  ),
+                  onTap: () { HapticService.instance.selectionClick(); onTap(); },
+                  child: Text(l10n.dailyReminderBatteryButton,
+                      style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.w700, color: primary)),
                 ),
               ],
             ),
@@ -718,14 +681,12 @@ class _SheetHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final outline = isDark ? ColorTokens.outlineDk : ColorTokens.outline;
     return Center(
       child: Container(
-        width: 36,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          borderRadius: BorderRadius.circular(2),
-        ),
+        width: 36, height: 4,
+        decoration: BoxDecoration(color: outline, borderRadius: Spacing.brXs),
       ),
     );
   }
@@ -744,43 +705,29 @@ class _SheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs     = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark       = Theme.of(context).brightness == Brightness.dark;
+    final primary      = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
+    final onSurface    = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
     final unselectedBg = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
 
     return GestureDetector(
-      onTap: () {
-        HapticService.instance.selectionClick();
-        onTap();
-      },
+      onTap: () { HapticService.instance.selectionClick(); onTap(); },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: 14,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 14),
         decoration: BoxDecoration(
-          color: selected ? cs.primary.withValues(alpha: 0.10) : unselectedBg,
+          color: selected ? primary.withValues(alpha: 0.10) : unselectedBg,
           borderRadius: Spacing.brLg,
-          border: Border.all(
-            color: selected ? cs.primary : Colors.transparent,
-            width: 1.5,
-          ),
+          border: Border.all(color: selected ? primary : Colors.transparent, width: 1.5),
         ),
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: selected ? cs.primary : cs.onSurface,
-                ),
-              ),
+              child: Text(label,
+                  style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.w600, color: selected ? primary : onSurface)),
             ),
-            if (selected)
-              Icon(Icons.check_rounded, size: 18, color: cs.primary),
+            if (selected) Icon(Icons.check_rounded, size: 18, color: primary),
           ],
         ),
       ),
@@ -807,49 +754,33 @@ class _PremiumRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs     = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark      = Theme.of(context).brightness == Brightness.dark;
+    final primary     = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
+    final onPrimary   = isDark ? ColorTokens.onPrimaryDk  : ColorTokens.onPrimary;
+    final onSurface   = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
     final accentColor = purchased
         ? (isDark ? ColorTokens.successColorDk : ColorTokens.successColor)
-        : cs.primary;
+        : primary;
 
     return InkWell(
-      onTap: purchased
-          ? null
-          : () {
-              HapticService.instance.selectionClick();
-              onTap();
-            },
+      onTap: purchased ? null : () { HapticService.instance.selectionClick(); onTap(); },
       borderRadius: Spacing.brLg,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 12),
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.12),
-                borderRadius: Spacing.brSm,
-              ),
+              width: 36, height: 36,
+              decoration: BoxDecoration(color: accentColor.withValues(alpha: 0.12), borderRadius: Spacing.brSm),
               child: Icon(icon, size: 20, color: accentColor),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: purchased ? accentColor : cs.onSurface,
-                ),
-              ),
+              child: Text(label,
+                  style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.w600, color: purchased ? accentColor : onSurface)),
             ),
             if (trailing != null && !purchased)
-              PillBadge(
-                label: trailing!,
-                backgroundColor: cs.primary,
-                foregroundColor: cs.onPrimary,
-              ),
+              PillBadge(label: trailing!, backgroundColor: primary, foregroundColor: onPrimary),
           ],
         ),
       ),

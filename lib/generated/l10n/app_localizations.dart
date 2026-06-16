@@ -1753,10 +1753,16 @@ abstract class AppLocalizations {
   /// **'New Game'**
   String get newGame;
 
+  /// No description provided for @discardSavedGameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current game will be deleted'**
+  String get discardSavedGameTitle;
+
   /// No description provided for @discardSavedGameMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your unfinished puzzle will be deleted. Are you sure?'**
+  /// **'You have an unfinished puzzle. Starting a new game will lose your current progress.'**
   String get discardSavedGameMessage;
 
   /// No description provided for @constrainedBinaryPuzzle.

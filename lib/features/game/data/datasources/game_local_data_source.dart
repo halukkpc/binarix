@@ -4,44 +4,41 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:binarix/core/errors/binarix_exception.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/statistics/domain/entities/score_record.dart';
 import 'package:binarix/features/game/data/models/board_model.dart';
 
 abstract interface class GameLocalDataSource {
-  /// Son oyun oturumunu SharedPreferences'a kaydeder.
   Future<void> saveSession({
-    required BoardModel board,
-    required BoardModel solution,
-    required String     difficulty,
-    required int        gridSize,
-    required int        elapsedSeconds,
-    required int        hintsUsed,
-    required int        moveCount,
-    required String     gameMode,
+    required BoardModel  board,
+    required BoardModel  solution,
+    required String      difficulty,
+    required int         gridSize,
+    required int         elapsedSeconds,
+    required int         hintsUsed,
+    required int         moveCount,
+    required String      gameMode,
+    required SessionSlot slot,
+    String?              puzzleId,
+    bool                 isDaily  = false,
+    bool                 isFromId = false,
   });
 
-  /// Son kaydedilen oturumu yükler; yoksa `null` döndürür.
-  Future<Map<String, dynamic>?> loadSession();
+  Future<Map<String, dynamic>?> loadSession(SessionSlot slot);
 
-  /// Kaydedilen oturumu temizler.
-  Future<void> clearSession();
+  Future<void> clearSession(SessionSlot slot);
 
-  /// Skoru veritabanına ekler.
   Future<void> insertScore(ScoreRecord record);
 
-  /// Filtrelenmiş skor listesini döndürür.
   Future<List<ScoreRecord>> queryScores({
     required int    gridSize,
     required String difficulty,
   });
 
-  /// Tüm skorları döndürür (filtre yok).
   Future<List<ScoreRecord>> queryAllScores();
 }
 
 class GameLocalDataSourceImpl implements GameLocalDataSource {
-  static const _sessionKey = 'binarix_session';
-
   final SharedPreferences _prefs;
   final Database          _db;
 
@@ -54,14 +51,18 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
   // ── Session ────────────────────────────────────────────
   @override
   Future<void> saveSession({
-    required BoardModel board,
-    required BoardModel solution,
-    required String     difficulty,
-    required int        gridSize,
-    required int        elapsedSeconds,
-    required int        hintsUsed,
-    required int        moveCount,
-    required String     gameMode,
+    required BoardModel  board,
+    required BoardModel  solution,
+    required String      difficulty,
+    required int         gridSize,
+    required int         elapsedSeconds,
+    required int         hintsUsed,
+    required int         moveCount,
+    required String      gameMode,
+    required SessionSlot slot,
+    String?              puzzleId,
+    bool                 isDaily  = false,
+    bool                 isFromId = false,
   }) async {
     final json = jsonEncode({
       'board':          board.toJson(),
@@ -72,19 +73,22 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
       'hintsUsed':      hintsUsed,
       'moveCount':      moveCount,
       'gameMode':       gameMode,
+      if (puzzleId != null) 'puzzleId': puzzleId,
+      if (isDaily)  'isDaily':  true,
+      if (isFromId) 'isFromId': true,
     });
-    await _prefs.setString(_sessionKey, json);
+    await _prefs.setString(slot.prefKey, json);
   }
 
   @override
-  Future<Map<String, dynamic>?> loadSession() async {
-    final raw = _prefs.getString(_sessionKey);
+  Future<Map<String, dynamic>?> loadSession(SessionSlot slot) async {
+    final raw = _prefs.getString(slot.prefKey);
     if (raw == null) return null;
     return jsonDecode(raw) as Map<String, dynamic>;
   }
 
   @override
-  Future<void> clearSession() => _prefs.remove(_sessionKey);
+  Future<void> clearSession(SessionSlot slot) => _prefs.remove(slot.prefKey);
 
   // ── Scores ─────────────────────────────────────────────
   @override
@@ -116,18 +120,14 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
         orderBy:   'score DESC',
         limit:     50,
       );
-      return rows.map((row) {
-        return ScoreRecord(
-          gridSize:   row['grid_size']  as int,
-          difficulty: row['difficulty'] as String,
-          duration:   Duration(seconds: row['duration'] as int),
-          score:      row['score']      as int,
-          stars:      (row['stars']     as int?) ?? 0,
-          createdAt:  DateTime.fromMillisecondsSinceEpoch(
-            row['created_at'] as int,
-          ),
-        );
-      }).toList();
+      return rows.map((row) => ScoreRecord(
+        gridSize:   row['grid_size']  as int,
+        difficulty: row['difficulty'] as String,
+        duration:   Duration(seconds: row['duration'] as int),
+        score:      row['score']      as int,
+        stars:      (row['stars']     as int?) ?? 0,
+        createdAt:  DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
+      )).toList();
     } catch (e) {
       throw StorageException('Skorlar okunamadı: $e');
     }
@@ -136,25 +136,17 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
   @override
   Future<List<ScoreRecord>> queryAllScores() async {
     try {
-      final rows = await _db.query(
-        'scores',
-        orderBy: 'created_at DESC',
-      );
-      return rows.map((row) {
-        return ScoreRecord(
-          gridSize:   row['grid_size']  as int,
-          difficulty: row['difficulty'] as String,
-          duration:   Duration(seconds: row['duration'] as int),
-          score:      row['score']      as int,
-          stars:      (row['stars']     as int?) ?? 0,
-          createdAt:  DateTime.fromMillisecondsSinceEpoch(
-            row['created_at'] as int,
-          ),
-        );
-      }).toList();
+      final rows = await _db.query('scores', orderBy: 'created_at DESC');
+      return rows.map((row) => ScoreRecord(
+        gridSize:   row['grid_size']  as int,
+        difficulty: row['difficulty'] as String,
+        duration:   Duration(seconds: row['duration'] as int),
+        score:      row['score']      as int,
+        stars:      (row['stars']     as int?) ?? 0,
+        createdAt:  DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
+      )).toList();
     } catch (e) {
       throw StorageException('Skorlar okunamadı: $e');
     }
   }
-
 }

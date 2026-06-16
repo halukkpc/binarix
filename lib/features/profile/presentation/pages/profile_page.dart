@@ -123,95 +123,68 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final surface   = isDark ? ColorTokens.surfaceDk   : ColorTokens.surface;
+    final outline   = isDark ? ColorTokens.outlineDk   : ColorTokens.outline;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final primary   = isDark ? ColorTokens.primaryDk   : ColorTokens.primary;
 
     return Container(
       padding: const EdgeInsets.all(Spacing.lg),
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(Spacing.radiusMd),
-        border: Border.all(color: cs.outlineVariant),
+        color: surface,
+        borderRadius: Spacing.brMd,
+        border: Border.all(color: outline),
+        boxShadow: Spacing.cardShadow,
       ),
       child: Column(
         children: [
-          // Avatar
           _Avatar(photoUrl: user?.photoUrl, displayName: user?.displayName),
           const SizedBox(height: Spacing.md),
-
-          // İsim
           Text(
             user?.displayName ?? AppLocalizations.of(context)!.profileGuest,
-            style: AppTextStyles.titleMedium.copyWith(
-              color: cs.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTextStyles.titleMedium.copyWith(color: onSurface, fontWeight: FontWeight.w700),
           ),
           if (user != null) ...[
             const SizedBox(height: 2),
-            Text(
-              user!.email,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
-            ),
+            Text(user!.email, style: AppTextStyles.bodySmall.copyWith(color: onVariant)),
           ],
           const SizedBox(height: Spacing.md),
-
-          // Unvan rozeti
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: ColorTokens.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(20),
+              color: primary.withValues(alpha: 0.12),
+              borderRadius: Spacing.brPill,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.military_tech_rounded,
-                    size: 16, color: ColorTokens.primary),
+                Icon(Icons.military_tech_rounded, size: 16, color: primary),
                 const SizedBox(width: 4),
-                Text(
-                  rank,
-                  style: AppTextStyles.labelMedium.copyWith(
-                    color: ColorTokens.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                Text(rank, style: AppTextStyles.labelMedium.copyWith(color: primary, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
-
           if (toNext > 0) ...[
             const SizedBox(height: Spacing.sm),
-            Text(
-              AppLocalizations.of(context)!.nextRankIn(toNext),
-              style: AppTextStyles.bodySmall.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
-            ),
+            Text(AppLocalizations.of(context)!.nextRankIn(toNext),
+                style: AppTextStyles.bodySmall.copyWith(color: onVariant)),
           ],
-
-          // İlerleme çubuğu
           const SizedBox(height: Spacing.sm),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: Spacing.brXs,
             child: LinearProgressIndicator(
               value: (unlocked / 60).clamp(0.0, 1.0),
               minHeight: 6,
-              backgroundColor: cs.outlineVariant,
-              valueColor: const AlwaysStoppedAnimation<Color>(ColorTokens.primary),
+              backgroundColor: outline,
+              valueColor: AlwaysStoppedAnimation<Color>(primary),
             ),
           ),
           const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(
-              '$unlocked / 60',
-              style: AppTextStyles.bodySmall.copyWith(
-                color: cs.onSurfaceVariant,
-                fontSize: 11,
-              ),
-            ),
+            child: Text('$unlocked / 60', style: AppTextStyles.bodySmall.copyWith(color: onVariant, fontSize: 11)),
           ),
         ],
       ),
@@ -312,33 +285,28 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final surface   = isDark ? ColorTokens.surfaceDk   : ColorTokens.surface;
+    final outline   = isDark ? ColorTokens.outlineDk   : ColorTokens.outline;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final primary   = isDark ? ColorTokens.primaryDk   : ColorTokens.primary;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(Spacing.radiusMd),
-        border: Border.all(color: cs.outlineVariant),
+        color: surface,
+        borderRadius: Spacing.brMd,
+        border: Border.all(color: outline),
+        boxShadow: Spacing.cardShadow,
       ),
       child: Column(
         children: [
-          Icon(icon, color: ColorTokens.primary, size: 24),
+          Icon(icon, color: primary, size: 24),
           const SizedBox(height: Spacing.xs),
-          Text(
-            value,
-            style: AppTextStyles.titleLarge.copyWith(
-              color: cs.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+          Text(value, style: AppTextStyles.titleLarge.copyWith(color: onSurface, fontWeight: FontWeight.w800)),
           const SizedBox(height: 2),
-          Text(
-            label,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: cs.onSurfaceVariant,
-            ),
-          ),
+          Text(label, style: AppTextStyles.bodySmall.copyWith(color: onVariant)),
         ],
       ),
     );
@@ -362,13 +330,16 @@ class _AuthSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
+    final outline = isDark ? ColorTokens.outlineDk : ColorTokens.outline;
 
     return Container(
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(Spacing.radiusMd),
-        border: Border.all(color: cs.outlineVariant),
+        color: surface,
+        borderRadius: Spacing.brMd,
+        border: Border.all(color: outline),
+        boxShadow: Spacing.cardShadow,
       ),
       child: Column(
         children: [
@@ -432,7 +403,9 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final outline   = isDark ? ColorTokens.outlineDk   : ColorTokens.outline;
 
     return Column(
       children: [
@@ -443,26 +416,19 @@ class _ActionTile extends StatelessWidget {
                   HapticService.instance.selectionClick();
                   onTap!();
                 },
-          borderRadius: BorderRadius.circular(Spacing.radiusMd),
+          borderRadius: Spacing.brMd,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Spacing.lg, vertical: Spacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
             child: Row(
               children: [
                 SizedBox(width: 24, height: 24, child: icon),
                 const SizedBox(width: Spacing.md),
-                Text(
-                  label,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: labelColor ?? cs.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                Text(label, style: AppTextStyles.bodyMedium.copyWith(color: labelColor ?? onSurface, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
         ),
-        if (showDivider) Divider(height: 1, color: cs.outlineVariant),
+        if (showDivider) Divider(height: 1, color: outline),
       ],
     );
   }

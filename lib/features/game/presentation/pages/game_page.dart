@@ -24,8 +24,9 @@ import 'package:binarix/features/settings/presentation/cubit/settings_state.dart
 import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
-import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
+import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/bloc/game_state.dart';
@@ -41,15 +42,18 @@ class GamePage extends StatelessWidget {
   final bool     resume;
   /// true → günlük bulmaca modunda başlatıldı.
   final bool     isDaily;
+  /// true → ID ile açılan bulmaca.
+  final bool     isFromId;
 
   const GamePage({
     super.key,
     this.gridSize   = 0,
     this.difficulty = 'medium',
     this.seed,
-    this.gameMode = GameMode.classic,
-    this.resume   = false,
-    this.isDaily  = false,
+    this.gameMode  = GameMode.classic,
+    this.resume    = false,
+    this.isDaily   = false,
+    this.isFromId  = false,
   });
 
   @override
@@ -58,18 +62,23 @@ class GamePage extends StatelessWidget {
       create: (_) {
         final bloc = di.sl<GameBloc>();
         if (resume) {
-          bloc.add(const ResumeGame());
+          final slot = isDaily  ? SessionSlot.daily
+                     : isFromId ? SessionSlot.id
+                     : SessionSlot.difficulty;
+          bloc.add(ResumeGame(slot: slot));
         } else {
           bloc.add(StartGame(
             gridSize:   gridSize,
             difficulty: TakuzuDifficulty.values.byName(difficulty),
             seed:       seed,
             gameMode:   gameMode,
+            isDaily:    isDaily,
+            isFromId:   isFromId,
           ));
         }
         return bloc;
       },
-      child: _GameView(isDaily: isDaily),
+      child: _GameView(isDaily: isDaily, isFromId: isFromId),
     );
   }
 }
@@ -163,7 +172,8 @@ class _GameActionButton extends StatelessWidget {
 
 class _GameView extends StatefulWidget {
   final bool isDaily;
-  const _GameView({this.isDaily = false});
+  final bool isFromId;
+  const _GameView({this.isDaily = false, this.isFromId = false});
 
   @override
   State<_GameView> createState() => _GameViewState();
@@ -174,6 +184,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   /// "Tekrar Oyna" sonraki oyunları günlük olarak saymaz.
   bool _dailyPending = true;
 
+  // dispose() sırasında context.read güvensiz olduğundan bloc referansını
+  // initState/didChangeDependencies'te saklıyoruz.
+  late GameBloc _bloc;
+
   @override
   void initState() {
     super.initState();
@@ -181,10 +195,16 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _bloc = context.read<GameBloc>();
+  }
+
+  @override
   void dispose() {
     // Geri tuşu ile tamamlanmadan çıkılan oyunu da kaydet — "Devam Et"
     // yalnızca app-pause'a değil, normal navigasyona da güvenilir olsun.
-    final state = context.read<GameBloc>().state;
+    final state = _bloc.state;
     if (state is GameInProgress) {
       unawaited(di.sl<GameRepository>().saveSession(state.session));
     }
@@ -201,9 +221,9 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
       // Uygulama arka plana geçti — mevcut oturumu kaydet
-      if (mounted) context.read<GameBloc>().add(const GamePaused());
+      if (mounted) _bloc.add(const GamePaused());
     } else if (state == AppLifecycleState.resumed) {
-      if (mounted) context.read<GameBloc>().add(const GameResumed());
+      if (mounted) _bloc.add(const GameResumed());
     }
   }
 
@@ -247,7 +267,17 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       builder: (context, state) {
         final l10n = AppLocalizations.of(context)!;
 
-        return BinarixScaffold(
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) async {
+            if (didPop) return;
+            // Geri tuşu → session'ı bekleyerek kaydet, sonra pop yap.
+            if (state is GameInProgress) {
+              await di.sl<GameRepository>().saveSession(state.session);
+            }
+            if (context.mounted) Navigator.of(context).pop();
+          },
+          child: BinarixScaffold(
           title: l10n.appTitle,
           actions: [
             if (state is GameInProgress) ...[
@@ -262,6 +292,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             ],
           ],
           body: _buildBody(context, state),
+        ),
         );
       },
     );
@@ -513,8 +544,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       BuildContext context, GameCompleted state) async {
     // context.read'i async öncesinde al
     final cubit = context.read<AchievementCubit>();
-    // Bulmaca tamamlandı — kaydedilmiş oturumu temizle
-    await di.sl<GameRepository>().clearSavedSession();
+    // Bulmaca tamamlandı — yalnızca bu slotun kaydını temizle
+    final slot = widget.isDaily  ? SessionSlot.daily
+               : widget.isFromId ? SessionSlot.id
+               : SessionSlot.difficulty;
+    await di.sl<GameRepository>().clearSavedSession(slot: slot);
     final s = state.session;
     final unlocked = await cubit.checkAfterGame(
       gridSize:   s.gridSize,

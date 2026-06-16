@@ -6,11 +6,11 @@ import 'package:flutter/material.dart';
 /// turuncu accent. Tüm renkler tasarım token kaynağından (colors.css) alınmıştır.
 abstract final class ColorTokens {
   // ─── HAM RENK SKALASI (private) ───
-  static const Color _blue100 = Color(0xFFDDE3F6);
-  static const Color _blue600 = Color(0xFF5566C4); // primary
-  static const Color _blue700 = Color(0xFF4150A6);
-  static const Color _blue800 = Color(0xFF313D80);
-  static const Color _blue900 = Color(0xFF232C5C);
+  static const Color _blue100 = Color(0xFFDFE8F1);
+  static const Color _blue600 = Color(0xFF5783B0); // primary
+  static const Color _blue700 = Color(0xFF406B96);
+  static const Color _blue800 = Color(0xFF315477);
+  static const Color _blue900 = Color(0xFF223D58);
 
   static const Color _orange100 = Color(0xFFFCE0D2);
   static const Color _orange400 = Color(0xFFF79E72); // = tile-one
@@ -39,8 +39,8 @@ abstract final class ColorTokens {
 
   // ─── MARKA KARO RENKLERİ ───
   /// "0" karosu — periwinkle
-  static const Color tileZero = Color(0xFF97A6D5);
-  static const Color tileZeroInk = Color(0xFF4A57A0);
+  static const Color tileZero = Color(0xFF95B5D6);
+  static const Color tileZeroInk = Color(0xFF4675A4);
   /// "1" karosu — peach
   static const Color tileOne = _orange400;
   static const Color tileOneInk = Color(0xFFB65A31);
@@ -87,7 +87,7 @@ abstract final class ColorTokens {
   static const Color surfaceDk = Color(0xFF232544);
   static const Color surfaceSunkenDk = Color(0xFF1B1D38);
 
-  static const Color primaryDk = Color(0xFF7C8CE0);
+  static const Color primaryDk = Color(0xFF81ADDA);
   static const Color primaryDarkDk = _blue700; // edge (dark mod)
   static const Color primaryLightDk = _blue900;
   static const Color onPrimaryDk = Colors.white;

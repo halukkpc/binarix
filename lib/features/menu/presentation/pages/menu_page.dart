@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/app/routes.dart';
@@ -12,12 +11,12 @@ import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
-import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/widgets/atoms/chunky_button.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_card.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 
 class MenuPage extends StatefulWidget {
@@ -29,13 +28,14 @@ class MenuPage extends StatefulWidget {
 
 class _MenuPageState extends State<MenuPage> {
   TakuzuDifficulty _difficulty = TakuzuDifficulty.medium;
-  int _gridSize = _gridSizeFor(TakuzuDifficulty.medium);
   GameMode _gameMode = GameMode.classic;
-  bool _hasSavedSession = false;
+  bool _hasSavedSession      = false;
+  bool _savedSessionIsFromId = false;
   GameSession? _savedSession;
   // Synchronous ilk değer — ilk frame'de yanlış render + hızlı-tap race'i önler
-  bool _isDailyCompleted  = di.sl<DailyPuzzleService>().isCompletedToday;
-  int  _dailyStreak       = di.sl<DailyPuzzleService>().currentStreak;
+  bool _isDailyCompleted   = di.sl<DailyPuzzleService>().isCompletedToday;
+  bool _isDailyInProgress  = di.sl<DailyPuzzleService>().hasActiveDailySession;
+  int  _dailyStreak        = di.sl<DailyPuzzleService>().currentStreak;
   // Double-tap koruması: save+navigate async sırasında ikinci taba engel
   bool _isDailyNavigating = false;
   final _puzzleIdController = TextEditingController();
@@ -53,18 +53,25 @@ class _MenuPageState extends State<MenuPage> {
   }
 
   Future<void> _refreshMenuState() async {
-    final prefs      = di.sl<SharedPreferences>();
-    final hasSession = prefs.containsKey('binarix_session');
-    final daily      = di.sl<DailyPuzzleService>();
-    final saved      = hasSession
-        ? await di.sl<GameRepository>().loadSavedSession()
-        : null;
+    // Oyun sayfasından dönüşte dispose() içindeki unawaited saveSession'ın
+    // SharedPreferences'a yazmasına fırsat tanı (platform channel gecikmesi).
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final repo  = di.sl<GameRepository>();
+    final daily = di.sl<DailyPuzzleService>();
+
+    // 3 slotu bağımsız yükle
+    final diffSession  = await repo.loadSavedSession(slot: SessionSlot.difficulty);
+    final dailySession = await repo.loadSavedSession(slot: SessionSlot.daily);
+    final idSession    = await repo.loadSavedSession(slot: SessionSlot.id);
+
     if (mounted) {
       setState(() {
-        _hasSavedSession  = hasSession && saved != null;
-        _savedSession     = saved;
-        _isDailyCompleted = daily.isCompletedToday;
-        _dailyStreak      = daily.currentStreak;
+        _hasSavedSession      = diffSession != null;
+        _savedSession         = diffSession;
+        _isDailyInProgress    = dailySession != null;
+        _savedSessionIsFromId = idSession != null;
+        _isDailyCompleted     = daily.isCompletedToday;
+        _dailyStreak          = daily.currentStreak;
       });
     }
   }
@@ -76,56 +83,22 @@ class _MenuPageState extends State<MenuPage> {
     _refreshMenuState();
   }
 
-  void _continueGame() {
+  void _continueGame({SessionSlot slot = SessionSlot.difficulty}) {
     Navigator.pushNamed(
       context,
       AppRoutes.game,
-      arguments: {'resume': true},
+      arguments: {
+        'resume':    true,
+        'resumeSlot': slot.name,
+        'isDaily':   slot == SessionSlot.daily,
+        'isFromId':  slot == SessionSlot.id,
+      },
     ).then((_) => _refreshMenuState());
-  }
-
-  Future<void> _confirmNewGame() async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title:   Text(l10n.newGame),
-        content: Text(l10n.discardSavedGameMessage),
-        actions: [
-          AppButton(
-            label:    l10n.cancel,
-            onTap:    () => Navigator.pop(context, false),
-            isActive: false,
-          ),
-          const SizedBox(width: 8),
-          AppButton(
-            label: l10n.newGame,
-            onTap: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) {
-      await di.sl<GameRepository>().clearSavedSession();
-      if (!mounted) return;
-      setState(() {
-        _hasSavedSession = false;
-        _savedSession    = null;
-      });
-      _startGame();
-    }
   }
 
   void _onGameModeChanged(GameMode mode) {
     setState(() {
       _gameMode = mode;
-    });
-  }
-
-  void _onDifficultyChanged(TakuzuDifficulty d) {
-    setState(() {
-      _difficulty = d;
-      _gridSize = _gridSizeFor(d);
     });
   }
 
@@ -137,23 +110,62 @@ class _MenuPageState extends State<MenuPage> {
         TakuzuDifficulty.expert => 10,
       };
 
-  void _startGame() {
-    Navigator.pushNamed(
-      context,
-      AppRoutes.game,
-      arguments: {
-        'gridSize':   _gridSize,
-        'difficulty': _difficulty.name,
-        'gameMode':   _gameMode.name,
-      },
-    ).then((_) => _refreshMenuState());
+  void _startGameWithDifficulty(TakuzuDifficulty difficulty) {
+    final gridSize = _gridSizeFor(difficulty);
+    setState(() {
+      _difficulty = difficulty;
+    });
+    final hasDifficultySession = _hasSavedSession;
+    _guardedNavigate(
+      () => Navigator.pushNamed(
+        context,
+        AppRoutes.game,
+        arguments: {
+          'gridSize':   gridSize,
+          'difficulty': difficulty.name,
+          'gameMode':   _gameMode.name,
+        },
+      ).then((_) => _refreshMenuState()),
+      sessionActive: hasDifficultySession,
+    );
+  }
+
+  /// Belirtilen [sessionActive] koşulu doğruysa uyarı göster, onaylanırsa [action]'ı çalıştır.
+  /// Her senaryo yalnızca kendi session tipini kontrol etmeli.
+  Future<void> _guardedNavigate(VoidCallback action, {required bool sessionActive}) async {
+    if (!sessionActive) {
+      action();
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.discardSavedGameTitle),
+        content: Text(l10n.discardSavedGameMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.newGame),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) action();
   }
 
   /// Günlük bulmaca: tamamlanmadıysa başlat, tamamlandıysa takvimi aç.
   void _onDailyTap() {
     if (_isDailyCompleted) {
       _openDailyCalendar();
+    } else if (_isDailyInProgress) {
+      _continueGame(slot: SessionSlot.daily);
     } else {
+      // Günlük session yok — direkt başlat, diğer tiplerdeki session uyarı vermemeli
       _startDailyPuzzle();
     }
   }
@@ -211,21 +223,21 @@ class _MenuPageState extends State<MenuPage> {
           onSubmitted: (_) => Navigator.pop(dialogCtx, true),
         ),
         actions: [
-          AppButton(
-            label: l10n.goToPuzzle,
-            onTap: () => Navigator.pop(dialogCtx, true),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: Text(l10n.cancel),
           ),
-          const SizedBox(width: 8),
-          AppButton(
-            label:    l10n.cancel,
-            onTap:    () => Navigator.pop(dialogCtx, false),
-            isActive: false,
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            child: Text(l10n.goToPuzzle),
           ),
         ],
       ),
     );
 
-    if (submitted == true && mounted) _submitPuzzleId();
+    if (submitted == true && mounted) {
+      _guardedNavigate(_submitPuzzleId, sessionActive: _savedSessionIsFromId);
+    }
   }
 
   void _submitPuzzleId() {
@@ -244,14 +256,8 @@ class _MenuPageState extends State<MenuPage> {
       'difficulty': params.difficulty.name,
       'seed':       params.seed,
       'gameMode':   params.gameMode.name,
+      'isFromId':   true,
     }).then((_) => _refreshMenuState());
-  }
-
-  String _savedSessionSubtitle(AppLocalizations l10n, GameSession session) {
-    final size    = session.gridSize;
-    final minutes = session.elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = session.elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$size×$size · ${session.difficulty.localizedLabel(l10n)} · $minutes:$seconds';
   }
 
   @override
@@ -296,44 +302,14 @@ class _MenuPageState extends State<MenuPage> {
               ),
               const SizedBox(height: Spacing.sm),
               _DifficultyGrid(
-                selected:  _difficulty,
-                l10n:      l10n,
-                onChanged: _onDifficultyChanged,
+                selected:        _difficulty,
+                savedDifficulty: (_hasSavedSession && _savedSession?.gameMode == _gameMode)
+                    ? _savedSession?.difficulty
+                    : null,
+                l10n:            l10n,
+                onStartGame:     _startGameWithDifficulty,
+                onContinue:      _continueGame,
               ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
-              const SizedBox(height: Spacing.lg),
-              if (_hasSavedSession && _savedSession != null) ...[
-                Column(
-                  children: [
-                    ChunkyButton(
-                      label: l10n.continueGame,
-                      icon:  Icons.play_arrow_rounded,
-                      onTap: _continueGame,
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    Text(
-                      _savedSessionSubtitle(l10n, _savedSession!),
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ).animate().fadeIn(delay: 270.ms, duration: 400.ms),
-                const SizedBox(height: Spacing.sm),
-                ChunkyButton(
-                  label:   l10n.newGame,
-                  variant: ChunkyButtonVariant.neutral,
-                  onTap:   _confirmNewGame,
-                ).animate().fadeIn(delay: 300.ms, duration: 400.ms),
-              ] else
-                FractionallySizedBox(
-                  widthFactor: 0.75,
-                  child: ChunkyButton(
-                    label: l10n.play,
-                    icon:  Icons.play_arrow_rounded,
-                    onTap: _startGame,
-                  ),
-                ).animate().fadeIn(delay: 270.ms, duration: 400.ms),
               const SizedBox(height: 20),
               // Alt çizgi — Oyna ile Günlük Bulmaca grubu arasının ortasında
               Container(
@@ -344,8 +320,11 @@ class _MenuPageState extends State<MenuPage> {
               DailyPuzzleCard(
                 streakCount:    _dailyStreak,
                 todayCompleted: _isDailyCompleted,
+                inProgress:     _isDailyInProgress,
+                idCardResume:   _savedSessionIsFromId,
                 onPlay:         _onDailyTap,
                 onOpenWithId:   _showPuzzleIdDialog,
+                onResumeId:     () => _continueGame(slot: SessionSlot.id),
               ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
             ],
@@ -368,199 +347,140 @@ class _GameModeTab extends StatelessWidget {
     required this.onChanged,
   });
 
+  static const double _height  = 56;
+  static const double _padding = 6;
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark     = Theme.of(context).brightness == Brightness.dark;
+    final classicSel = selected == GameMode.classic;
+
+    // Track zemin rengi
     final trackColor = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
-
-    return Container(
-      padding: const EdgeInsets.all(Spacing.xs),
-      decoration: BoxDecoration(color: trackColor, borderRadius: Spacing.brPill),
-      child: Row(
-        children: [
-          Expanded(
-            child: _TabItem(
-              label: 'Binarix',
-              isSelected: selected == GameMode.classic,
-              onTap: () => onChanged(GameMode.classic),
-            ),
-          ),
-          Expanded(
-            child: _TabItem(
-              label: 'Binarix+',
-              isSelected: selected == GameMode.plus,
-              onTap: () => onChanged(GameMode.plus),
-              onInfoTap: () => _showBinarixPlusInfo(context),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Binarix+ modunun ek '=' / '×' bitişik hücre kurallarını açıklayan diyalog.
-void _showBinarixPlusInfo(BuildContext context) {
-  final l10n = AppLocalizations.of(context)!;
-  showDialog<void>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: Text(l10n.binarixPlusInfoTitle),
-      content: Text(l10n.binarixPlusInfoBody),
-      actions: [
-        AppButton(
-          label: l10n.gotIt,
-          onTap: () => Navigator.pop(context),
-        ),
-      ],
-    ),
-  );
-}
-
-class _TabItem extends StatefulWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final VoidCallback? onInfoTap;
-
-  const _TabItem({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    this.onInfoTap,
-  });
-
-  @override
-  State<_TabItem> createState() => _TabItemState();
-}
-
-class _TabItemState extends State<_TabItem> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this);
-    _scale = Tween<double>(begin: 1.0, end: 0.96).animate(_controller);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _scaleDown() => _controller.animateTo(
-        1.0,
-        duration: const Duration(milliseconds: 80),
-        curve: Curves.easeOut,
-      );
-
-  void _scaleUp() => _controller.animateTo(
-        0.0,
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedBg   = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
-    final selectedFg   = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
-    final unselectedFg = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
-    final textColor = widget.isSelected ? selectedFg : unselectedFg;
+    // Kayan mor kapsül rengi
+    final indicatorColor = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
+    // Metin renkleri
+    final selTextColor   = isDark ? ColorTokens.onPrimaryDk  : ColorTokens.onPrimary;
+    final unselTextColor = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
 
     return GestureDetector(
-      onTapDown:   (_) => _scaleDown(),
-      onTapUp:     (_) => _scaleUp(),
-      onTapCancel: _scaleUp,
-      onTap: () {
-        HapticService.instance.selectionClick();
-        widget.onTap();
+      // Track'in herhangi bir yerine tıklayınca ilgili yarıyı seç
+      onTapUp: (details) {
+        // Render box üzerinden x pozisyonu yarı genişlikten küçükse sol, değilse sağ
+        final box = context.findRenderObject() as RenderBox?;
+        if (box == null) return;
+        final local = box.globalToLocal(details.globalPosition);
+        final newMode = local.dx < box.size.width / 2
+            ? GameMode.classic
+            : GameMode.plus;
+        if (newMode != selected) {
+          HapticService.instance.selectionClick();
+          onChanged(newMode);
+        }
       },
-      behavior: HitTestBehavior.opaque,
-      child: ScaleTransition(
-        scale: _scale,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: widget.isSelected ? selectedBg : Colors.transparent,
-            borderRadius: Spacing.brPill,
-            boxShadow: widget.isSelected ? Spacing.chipShadow : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                widget.label,
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: textColor,
-                  fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w600,
-                ),
-              ),
-              if (widget.onInfoTap != null)
-                GestureDetector(
-                  onTap: () {
-                    HapticService.instance.selectionClick();
-                    widget.onInfoTap!();
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.info_outline_rounded,
-                      size: 16,
-                      color: textColor.withValues(alpha: 0.8),
+      child: Container(
+        height: _height,
+        decoration: BoxDecoration(
+          color: trackColor,
+          borderRadius: Spacing.brPill,
+        ),
+        child: Stack(
+          children: [
+            // — Kayan mor kapsül (Stack'in altında, metinlerin arkasında) —
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOut,
+              alignment: classicSel ? Alignment.centerLeft : Alignment.centerRight,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                child: Padding(
+                  padding: const EdgeInsets.all(_padding),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: indicatorColor,
+                      borderRadius: Spacing.brPill,
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
+            // — Metin etiketi Row (kapsülün üstünde, z-order olarak önde) —
+            Row(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeInOut,
+                      style: AppTextStyles.buttonLabel.copyWith(
+                        color:      classicSel ? selTextColor : unselTextColor,
+                        fontWeight: classicSel ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                      child: const Text('Binarix'),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeInOut,
+                      style: AppTextStyles.buttonLabel.copyWith(
+                        color:      classicSel ? unselTextColor : selTextColor,
+                        fontWeight: classicSel ? FontWeight.w600 : FontWeight.w800,
+                      ),
+                      child: const Text('Binarix+'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+
 /// Zorluk seçimi — 2×2 ızgara halinde Kolay/Orta/Zor/Uzman [ChunkyButton]ları.
 ///
-/// Her buton, o zorlukta oynanacak ızgara boyutunu altyazı olarak gösterir.
-/// Seçili olan "primary" (edge-primary), diğerleri "soft" (açık lavanta)
-/// varyantında render edilir.
+/// [savedDifficulty] verildiğinde o zorluğun butonu "Devam Et" alt etiketiyle
+/// öne çıkar ve [onContinue]'yu tetikler; diğerleri yeni oyun başlatır.
 class _DifficultyGrid extends StatelessWidget {
   final TakuzuDifficulty selected;
+  final TakuzuDifficulty? savedDifficulty;
   final AppLocalizations l10n;
-  final ValueChanged<TakuzuDifficulty> onChanged;
+  final ValueChanged<TakuzuDifficulty> onStartGame;
+  final VoidCallback onContinue;
 
   const _DifficultyGrid({
     required this.selected,
+    required this.savedDifficulty,
     required this.l10n,
-    required this.onChanged,
+    required this.onStartGame,
+    required this.onContinue,
   });
-
-  static const Map<TakuzuDifficulty, String> _sizeLabels = {
-    TakuzuDifficulty.easy:   '4×4',
-    TakuzuDifficulty.medium: '6×6',
-    TakuzuDifficulty.hard:   '8×8',
-    TakuzuDifficulty.expert: '10×10',
-  };
 
   @override
   Widget build(BuildContext context) {
-    Widget card(TakuzuDifficulty d) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: ChunkyButton(
-              label:    d.localizedLabel(l10n),
-              subtitle: _sizeLabels[d]!,
-              variant:  d == selected ? ChunkyButtonVariant.primary : ChunkyButtonVariant.soft,
-              height:   64,
-              onTap:    () => onChanged(d),
-            ),
+    Widget card(TakuzuDifficulty d) {
+      final isResume = d == savedDifficulty;
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: ChunkyButton(
+            label:   isResume ? l10n.continueGame : d.localizedLabel(l10n),
+            icon:    Icons.play_arrow_rounded,
+            variant: isResume
+                ? ChunkyButtonVariant.primary
+                : ChunkyButtonVariant.soft,
+            height:  64,
+            onTap:   isResume ? onContinue : () => onStartGame(d),
           ),
-        );
+        ),
+      );
+    }
 
     return Column(
       children: [

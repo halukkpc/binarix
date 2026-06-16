@@ -1,13 +1,14 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/core/theme/spacing.dart';
+import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:binarix/core/theme/text_styles.dart';
-import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/features/statistics/domain/entities/score_record.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
@@ -30,10 +31,9 @@ class _StatisticsPageState extends State<StatisticsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.statistics)),
-      body: SafeArea(
-        child: BlocBuilder<StatisticsCubit, StatisticsState>(
+    return BinarixScaffold(
+      title: l10n.statistics,
+      body: BlocBuilder<StatisticsCubit, StatisticsState>(
         builder: (context, state) {
           if (state is StatisticsLoading || state is StatisticsInitial) {
             return const Center(child: CircularProgressIndicator());
@@ -64,14 +64,6 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
           // Son 21 günlük aktivite
           final activity = _calcActivity(scores, 21);
-
-          // Hız grafiği: son 7 oyun (dakika cinsinden)
-          final chartData = scores
-              .take(7)
-              .map((s) => s.duration.inSeconds / 60.0)
-              .toList()
-              .reversed
-              .toList();
 
           return Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -127,10 +119,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
                   _SectionCard(
                     title: l10n.achievementCategorySpeed,
-                    child: SizedBox(
-                      height: 120,
-                      child: _SolvingSpeedChart(data: chartData),
-                    ),
+                    child: _SolvingSpeedChart(scores: scores),
                   ),
 
                   const SizedBox(height: Spacing.sm),
@@ -169,7 +158,6 @@ class _StatisticsPageState extends State<StatisticsPage> {
               ),
             );
         },
-      ),
       ),
     );
   }
@@ -307,22 +295,18 @@ class _StatMiniCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface    = isDark ? ColorTokens.surfaceDk    : ColorTokens.surface;
+    final onSurface  = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
+    final onVariant  = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final primary    = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
+
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.sm,
-        vertical: Spacing.sm + 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.sm + 4),
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: surface,
+        borderRadius: Spacing.brLg,
+        boxShadow: Spacing.cardShadow,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -330,27 +314,24 @@ class _StatMiniCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: ColorTokens.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
+              color: primary.withValues(alpha: 0.10),
+              borderRadius: Spacing.brSm,
             ),
-            child: Icon(icon, color: ColorTokens.primary, size: 20),
+            child: Icon(icon, color: primary, size: 20),
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: AppTextStyles.titleMedium.copyWith(
-              fontWeight: FontWeight.w800,
-              color: cs.onSurface,
-              fontSize: 16,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurface, fontSize: 16),
+              maxLines: 1,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: AppTextStyles.labelSmall.copyWith(
-              color: cs.onSurfaceVariant,
-              fontSize: 10,
-            ),
+            style: AppTextStyles.labelSmall.copyWith(color: onVariant, fontSize: 10),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -371,20 +352,18 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final surface   = isDark ? ColorTokens.surfaceDk   : ColorTokens.surface;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final primary   = isDark ? ColorTokens.primaryDk   : ColorTokens.primary;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Spacing.md),
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: surface,
+        borderRadius: Spacing.brLg,
+        boxShadow: Spacing.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,21 +371,11 @@ class _SectionCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 3,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: ColorTokens.primary,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                width: 3, height: 18,
+                decoration: BoxDecoration(color: primary, borderRadius: Spacing.brXs),
               ),
               const SizedBox(width: Spacing.sm),
-              Text(
-                title,
-                style: AppTextStyles.titleMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: cs.onSurface,
-                ),
-              ),
+              Text(title, style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurface)),
             ],
           ),
           const SizedBox(height: Spacing.sm),
@@ -419,77 +388,155 @@ class _SectionCard extends StatelessWidget {
 
 // ── Çözme Hızı Grafiği ────────────────────────────────────────────────────────
 
-class _SolvingSpeedChart extends StatelessWidget {
-  final List<double> data;
-  const _SolvingSpeedChart({required this.data});
+class _SolvingSpeedChart extends StatefulWidget {
+  final List<ScoreRecord> scores;
+  const _SolvingSpeedChart({required this.scores});
+
+  @override
+  State<_SolvingSpeedChart> createState() => _SolvingSpeedChartState();
+}
+
+class _SolvingSpeedChartState extends State<_SolvingSpeedChart> {
+  TakuzuDifficulty _selected = TakuzuDifficulty.medium;
+
+  static const _diffColors = {
+    TakuzuDifficulty.easy:   Color(0xFF4CAF50),
+    TakuzuDifficulty.medium: Color(0xFF2196F3),
+    TakuzuDifficulty.hard:   Color(0xFFFF9800),
+    TakuzuDifficulty.expert: Color(0xFFE91E63),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n   = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color  = _diffColors[_selected]!;
 
-    if (data.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.bar_chart_rounded,
-              size: 40,
-              color: ColorTokens.onSurfaceVariant.withValues(alpha: 0.2),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.infoPanelGuideDefault,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: ColorTokens.onSurfaceVariant.withValues(alpha: 0.5),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final spots = data
-        .asMap()
-        .entries
-        .map((e) => FlSpot(e.key.toDouble(), e.value))
+    final filtered = widget.scores
+        .where((s) => s.difficulty == _selected.name)
+        .take(10)
+        .toList()
+        .reversed
         .toList();
 
-    return LineChart(
-      LineChartData(
-        gridData: FlGridData(
-          show: true,
-          drawVerticalLine: false,
-          horizontalInterval: 1,
-          getDrawingHorizontalLine: (_) => FlLine(
-            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
-            strokeWidth: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Zorluk seçici
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: TakuzuDifficulty.values.map((d) {
+              final isActive = d == _selected;
+              final c        = _diffColors[d]!;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: GestureDetector(
+                  onTap: () => setState(() => _selected = d),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color:        isActive ? c : c.withValues(alpha: 0.12),
+                      borderRadius: Spacing.brPill,
+                    ),
+                    child: Text(
+                      d.localizedAbbr(l10n),
+                      style: AppTextStyles.labelSmall.copyWith(
+                        fontSize:   12,
+                        fontWeight: FontWeight.w700,
+                        color:      isActive ? Colors.white : c,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
           ),
         ),
-        titlesData: const FlTitlesData(show: false),
-        borderData: FlBorderData(show: false),
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            isCurved: true,
-            color: ColorTokens.primary,
-            barWidth: 3,
-            isStrokeCapRound: true,
-            dotData: const FlDotData(show: false),
-            belowBarData: BarAreaData(
-              show: true,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  ColorTokens.primary.withValues(alpha: 0.25),
-                  ColorTokens.primary.withValues(alpha: 0.0),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+        const SizedBox(height: Spacing.md),
+        SizedBox(
+          height: 110,
+          child: filtered.isEmpty
+              ? Center(
+                  child: Text(
+                    l10n.infoPanelGuideDefault,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: (isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant)
+                          .withValues(alpha: 0.5),
+                    ),
+                  ),
+                )
+              : LineChart(
+                  LineChartData(
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: false,
+                      horizontalInterval: 1,
+                      getDrawingHorizontalLine: (_) => FlLine(
+                        color: (isDark ? ColorTokens.outlineDk : ColorTokens.outline)
+                            .withValues(alpha: 0.4),
+                        strokeWidth: 1,
+                      ),
+                    ),
+                    titlesData: FlTitlesData(
+                      show: true,
+                      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 20,
+                          getTitlesWidget: (value, _) {
+                            final idx = value.toInt();
+                            if (idx < 0 || idx >= filtered.length) return const SizedBox.shrink();
+                            return Text(
+                              '${idx + 1}',
+                              style: AppTextStyles.labelSmall.copyWith(
+                                fontSize: 10,
+                                color: isDark
+                                    ? ColorTokens.onSurfaceVariantDk
+                                    : ColorTokens.onSurfaceVariant,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    borderData: FlBorderData(show: false),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: filtered
+                            .asMap()
+                            .entries
+                            .map((e) => FlSpot(
+                                  e.key.toDouble(),
+                                  e.value.duration.inSeconds / 60.0,
+                                ))
+                            .toList(),
+                        isCurved:          true,
+                        color:             color,
+                        barWidth:          3,
+                        isStrokeCapRound:  true,
+                        dotData:           const FlDotData(show: false),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end:   Alignment.bottomCenter,
+                            colors: [
+                              color.withValues(alpha: 0.25),
+                              color.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }
@@ -503,6 +550,9 @@ class _DailyActivityGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorBlindMode = context.select((SettingsCubit c) => c.state.colorBlindMode);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final outline = isDark ? ColorTokens.outlineDk : ColorTokens.outline;
+    final primary = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
     return GridView.count(
       crossAxisCount: 7,
       shrinkWrap: true,
@@ -511,14 +561,11 @@ class _DailyActivityGrid extends StatelessWidget {
       crossAxisSpacing: 6,
       children: List.generate(activity.length, (index) {
         final isActive = activity[index];
-        final cs = Theme.of(context).colorScheme;
-        final activeColor = colorBlindMode
-            ? const Color(0xFF0072B2)
-            : ColorTokens.primary;
+        final activeColor = colorBlindMode ? const Color(0xFF0072B2) : primary;
         return Container(
           decoration: BoxDecoration(
-            color: isActive ? activeColor : cs.outlineVariant,
-            borderRadius: BorderRadius.circular(6),
+            color: isActive ? activeColor : outline,
+            borderRadius: Spacing.brXs,
           ),
           child: colorBlindMode && isActive
               ? const Icon(Icons.check_rounded, size: 10, color: Colors.white)
@@ -537,13 +584,15 @@ class _ActivityLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final outline = isDark ? ColorTokens.outlineDk : ColorTokens.outline;
+    final primary = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _LegendItem(color: cs.outlineVariant, label: AppLocalizations.of(context)!.notPlayed),
+        _LegendItem(color: outline, label: AppLocalizations.of(context)!.notPlayed),
         const SizedBox(width: Spacing.md),
-        _LegendItem(color: ColorTokens.primary, label: completedLabel),
+        _LegendItem(color: primary, label: completedLabel),
       ],
     );
   }
@@ -570,7 +619,9 @@ class _LegendItem extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.labelSmall.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? ColorTokens.onSurfaceVariantDk
+                : ColorTokens.onSurfaceVariant,
             fontSize: 11,
           ),
         ),
@@ -589,68 +640,46 @@ class _WeeklyGoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n     = AppLocalizations.of(context)!;
-    final cs       = Theme.of(context).colorScheme;
+    final isDark   = Theme.of(context).brightness == Brightness.dark;
     final progress = (count / goal).clamp(0.0, 1.0);
     final isDone   = count >= goal;
+    final surface   = isDark ? ColorTokens.surfaceDk   : ColorTokens.surface;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final outline   = isDark ? ColorTokens.outlineDk   : ColorTokens.outline;
+    final primary   = isDark ? ColorTokens.primaryDk   : ColorTokens.primary;
+    final doneColor = isDark ? ColorTokens.successColorDk : ColorTokens.successColor;
+    final accentBar = isDone ? doneColor : primary;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Spacing.md),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(Spacing.radiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: BoxDecoration(color: surface, borderRadius: Spacing.brLg, boxShadow: Spacing.cardShadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 3,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: isDone ? Colors.green : ColorTokens.primary,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                width: 3, height: 18,
+                decoration: BoxDecoration(color: accentBar, borderRadius: Spacing.brXs),
               ),
               const SizedBox(width: Spacing.sm),
-              Text(
-                l10n.weeklyGoal,
-                style: AppTextStyles.titleMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: cs.onSurface,
-                ),
-              ),
+              Text(l10n.weeklyGoal, style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurface)),
               const Spacer(),
               Text(
-                isDone
-                    ? l10n.weeklyGoalDone
-                    : l10n.weeklyGoalProgress(count, goal),
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: isDone ? Colors.green : ColorTokens.primary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
+                isDone ? l10n.weeklyGoalDone : l10n.weeklyGoalProgress(count, goal),
+                style: AppTextStyles.labelSmall.copyWith(color: accentBar, fontWeight: FontWeight.w700, fontSize: 12),
               ),
             ],
           ),
           const SizedBox(height: Spacing.sm),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: Spacing.brXs,
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
-              backgroundColor: cs.outlineVariant.withValues(alpha: 0.5),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                isDone ? Colors.green : ColorTokens.primary,
-              ),
+              backgroundColor: outline.withValues(alpha: 0.5),
+              valueColor: AlwaysStoppedAnimation<Color>(accentBar),
             ),
           ),
         ],
@@ -676,8 +705,11 @@ class _BreakdownTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n  = AppLocalizations.of(context)!;
-    final cs    = Theme.of(context).colorScheme;
+    final l10n   = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final onSurface  = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
+    final onVariant  = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final primary    = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
     const diffs = TakuzuDifficulty.values;
 
     // Kombolar: size → difficulty → (count, bestSecs)
@@ -709,9 +741,7 @@ class _BreakdownTable extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
         child: Text(
           l10n.infoPanelGuideDefault,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: cs.onSurfaceVariant.withValues(alpha: 0.5),
-          ),
+          style: AppTextStyles.bodyMedium.copyWith(color: onVariant.withValues(alpha: 0.5)),
         ),
       );
     }
@@ -730,7 +760,7 @@ class _BreakdownTable extends StatelessWidget {
                   style: AppTextStyles.labelSmall.copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: cs.onSurfaceVariant,
+                    color: onVariant,
                   ),
                 ),
               ),
@@ -753,7 +783,7 @@ class _BreakdownTable extends StatelessWidget {
                     style: AppTextStyles.labelSmall.copyWith(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: cs.onSurface,
+                      color: onSurface,
                     ),
                   ),
                 ),
@@ -770,8 +800,8 @@ class _BreakdownTable extends StatelessWidget {
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: isEmpty
-                                ? cs.onSurface.withValues(alpha: 0.2)
-                                : ColorTokens.primary,
+                                ? onSurface.withValues(alpha: 0.2)
+                                : primary,
                           ),
                         ),
                         if (!isEmpty)
@@ -780,7 +810,7 @@ class _BreakdownTable extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: AppTextStyles.labelSmall.copyWith(
                               fontSize: 9,
-                              color: cs.onSurfaceVariant,
+                              color: onVariant,
                             ),
                           ),
                       ],

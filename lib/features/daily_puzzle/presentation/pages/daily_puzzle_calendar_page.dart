@@ -132,7 +132,9 @@ class _DailyPuzzleCalendarPageState extends State<DailyPuzzleCalendarPage> {
             l10n.dailyPuzzleMedalsSection.toUpperCase(),
             style: AppTextStyles.labelSmall.copyWith(
               letterSpacing: 1.0,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? ColorTokens.onSurfaceVariantDk
+                  : ColorTokens.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: Spacing.sm),
@@ -160,37 +162,29 @@ class _MonthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+
     return Row(
       children: [
         IconButton(
-          onPressed: () {
-            HapticService.instance.selectionClick();
-            onPrev();
-          },
-          icon: Icon(Icons.chevron_left_rounded, color: cs.onSurface),
+          onPressed: () { HapticService.instance.selectionClick(); onPrev(); },
+          icon: Icon(Icons.chevron_left_rounded, color: onSurface),
         ),
         Expanded(
           child: Center(
             child: Text(
               '${_monthName(month.month, languageCode)} ${month.year}',
-              style: AppTextStyles.titleMedium.copyWith(
-                color:      cs.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
+              style: AppTextStyles.titleMedium.copyWith(color: onSurface, fontWeight: FontWeight.w800),
             ),
           ),
         ),
         IconButton(
-          onPressed: onNext == null
-              ? null
-              : () {
-                  HapticService.instance.selectionClick();
-                  onNext!();
-                },
+          onPressed: onNext == null ? null : () { HapticService.instance.selectionClick(); onNext!(); },
           icon: Icon(
             Icons.chevron_right_rounded,
-            color: onNext == null ? cs.onSurfaceVariant.withValues(alpha: 0.3) : cs.onSurface,
+            color: onNext == null ? onVariant.withValues(alpha: 0.3) : onSurface,
           ),
         ),
       ],
@@ -208,27 +202,27 @@ class _MonthProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs    = Theme.of(context).colorScheme;
-    final ratio = progress.total == 0 ? 0.0 : progress.completed / progress.total;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
+    final sunken    = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
+    final primary   = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
+    final ratio     = progress.total == 0 ? 0.0 : progress.completed / progress.total;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.dailyPuzzleMonthProgress(progress.completed, progress.total),
-          style: AppTextStyles.bodyMedium.copyWith(
-            color:      cs.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTextStyles.bodyMedium.copyWith(color: onSurface, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: Spacing.sm),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: Spacing.brXs,
           child: LinearProgressIndicator(
-            value:           ratio.clamp(0.0, 1.0),
-            minHeight:       8,
-            backgroundColor: cs.surfaceContainerHighest,
-            valueColor:      const AlwaysStoppedAnimation<Color>(ColorTokens.primary),
+            value: ratio.clamp(0.0, 1.0),
+            minHeight: 8,
+            backgroundColor: sunken,
+            valueColor: AlwaysStoppedAnimation<Color>(primary),
           ),
         ),
       ],
@@ -253,8 +247,6 @@ class _CalendarGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     final firstDay     = DateTime(month.year, month.month, 1);
     final daysInMonth  = DateTime(month.year, month.month + 1, 0).day;
     final leadingEmpty = (firstDay.weekday - DateTime.monday) % 7;
@@ -269,13 +261,16 @@ class _CalendarGrid extends StatelessWidget {
           children: _weekdayLabels(languageCode)
               .map((w) => Expanded(
                     child: Center(
-                      child: Text(
-                        w,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          color:      cs.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      child: Builder(builder: (ctx) {
+                        final dk = Theme.of(ctx).brightness == Brightness.dark;
+                        return Text(
+                          w,
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: dk ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        );
+                      }),
                     ),
                   ))
               .toList(),
@@ -327,44 +322,38 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final sunken    = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
+    final primary   = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
+    final success   = isDark ? ColorTokens.successColorDk : ColorTokens.successColor;
 
     final Color bg;
     final Color fg;
     if (isCompleted) {
-      bg = ColorTokens.successColor.withValues(alpha: 0.45);
-      fg = cs.onSurface;
+      bg = success.withValues(alpha: 0.45);
+      fg = onSurface;
     } else if (isFuture) {
-      bg = cs.surfaceContainerHighest.withValues(alpha: 0.4);
-      fg = cs.onSurfaceVariant.withValues(alpha: 0.4);
+      bg = sunken.withValues(alpha: 0.4);
+      fg = onVariant.withValues(alpha: 0.4);
     } else {
-      bg = cs.surfaceContainerHighest;
-      fg = cs.onSurface;
+      bg = sunken;
+      fg = onSurface;
     }
 
     return GestureDetector(
-      onTap: isFuture
-          ? null
-          : () {
-              HapticService.instance.selectionClick();
-              onTap();
-            },
+      onTap: isFuture ? null : () { HapticService.instance.selectionClick(); onTap(); },
       child: Container(
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(Spacing.radiusSm),
-          border: isToday ? Border.all(color: ColorTokens.primary, width: 2) : null,
+          borderRadius: Spacing.brSm,
+          border: isToday ? Border.all(color: primary, width: 2) : null,
         ),
         alignment: Alignment.center,
         child: isCompleted
-            ? Icon(Icons.check_rounded, size: 18, color: cs.onSurface)
-            : Text(
-                '$day',
-                style: AppTextStyles.labelMedium.copyWith(
-                  color:      fg,
-                  fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
-                ),
-              ),
+            ? Icon(Icons.check_rounded, size: 18, color: onSurface)
+            : Text('$day', style: AppTextStyles.labelMedium.copyWith(color: fg, fontWeight: isToday ? FontWeight.w800 : FontWeight.w600)),
       ),
     );
   }
@@ -415,34 +404,30 @@ class _MedalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final sunken    = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
+    final outline   = isDark ? ColorTokens.outlineDk    : ColorTokens.outline;
     const gold = Color(0xFFFFC107);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width:  48,
-          height: 48,
+          width: 48, height: 48,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: earned ? gold.withValues(alpha: 0.18) : cs.surfaceContainerHighest,
-            border: Border.all(
-              color: earned ? gold : cs.outlineVariant,
-              width: earned ? 2 : 1,
-            ),
+            color: earned ? gold.withValues(alpha: 0.18) : sunken,
+            border: Border.all(color: earned ? gold : outline, width: earned ? 2 : 1),
           ),
-          child: Icon(
-            Icons.military_tech_rounded,
-            size:  26,
-            color: earned ? gold : cs.onSurface.withValues(alpha: 0.18),
-          ),
+          child: Icon(Icons.military_tech_rounded, size: 26, color: earned ? gold : onSurface.withValues(alpha: 0.18)),
         ),
         const SizedBox(height: 4),
         Text(
           '${_monthAbbrev(month.month, languageCode)} ${month.year}',
           style: AppTextStyles.labelSmall.copyWith(
-            color: earned ? cs.onSurface : cs.onSurfaceVariant.withValues(alpha: 0.6),
+            color: earned ? onSurface : onVariant.withValues(alpha: 0.6),
             fontWeight: earned ? FontWeight.w700 : FontWeight.w500,
           ),
         ),

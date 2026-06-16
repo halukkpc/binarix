@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:binarix/core/di/injection_container.dart' as di;
-import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/engine/game_mode.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/engine/main_wrapper.dart';
 import 'package:binarix/features/achievements/presentation/pages/achievements_page.dart';
 import 'package:binarix/features/daily_puzzle/presentation/pages/daily_puzzle_calendar_page.dart';
@@ -34,7 +34,6 @@ abstract final class AppRoutes {
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (_) => const SplashPage(),
-        menu:   (_) => const MainWrapper(),
         settings:     (_) => const SettingsPage(),
         statistics:   (_) => BlocProvider(
               create: (context) => di.sl<StatisticsCubit>()..loadScores(),
@@ -42,14 +41,6 @@ abstract final class AppRoutes {
             ),
         achievements: (_) => const AchievementsPage(),
         dailyPuzzleCalendar: (_) => const DailyPuzzleCalendarPage(),
-        tutorial:    (_) => const TutorialPage(),
-        tutorialClassic: (ctx) {
-          final args = ModalRoute.of(ctx)?.settings.arguments
-              as Map<String, dynamic>? ?? {};
-          return TutorialClassicPage(
-            fromFirstLaunch: args['fromFirstLaunch'] as bool? ?? false,
-          );
-        },
         tutorialPlus: (_) => const TutorialPlusPage(),
       };
 
@@ -58,6 +49,31 @@ abstract final class AppRoutes {
   /// `routes` haritasında bulunmayan rota adları buraya düşer; diğer tüm
   /// rotalar [routes] üzerinden varsayılan [MaterialPageRoute] ile açılır.
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    // Splash → menü/tutorial: saf fade geçişi
+    if (settings.name == menu ||
+        settings.name == tutorialClassic ||
+        settings.name == tutorial) {
+      return PageRouteBuilder<void>(
+        settings: settings,
+        transitionDuration: const Duration(milliseconds: 500),
+        reverseTransitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (context, _, __) {
+          if (settings.name == tutorialClassic) {
+            final args = settings.arguments as Map<String, dynamic>? ?? {};
+            return TutorialClassicPage(
+              fromFirstLaunch: args['fromFirstLaunch'] as bool? ?? false,
+            );
+          }
+          if (settings.name == tutorial) return const TutorialPage();
+          return const MainWrapper();
+        },
+        transitionsBuilder: (_, animation, __, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
+          child:   child,
+        ),
+      );
+    }
+
     if (settings.name != game) return null;
 
     final args = settings.arguments as Map<String, dynamic>;
@@ -71,8 +87,13 @@ abstract final class AppRoutes {
         // isDaily bayrağını aktif oturum kaydından geri yükle —
         // böylece günlük bulmaca resume sonrası tamamlandı olarak işaretlenir.
         if (args['resume'] == true) {
-          final isDaily = di.sl<DailyPuzzleService>().hasActiveDailySession;
-          return GamePage(resume: true, isDaily: isDaily);
+          final slotName = args['resumeSlot'] as String? ?? SessionSlot.difficulty.name;
+          final slot     = SessionSlot.values.byName(slotName);
+          return GamePage(
+            resume:   true,
+            isDaily:  slot == SessionSlot.daily,
+            isFromId: slot == SessionSlot.id,
+          );
         }
 
         final gameModeStr = args['gameMode'] as String? ?? 'classic';
@@ -82,18 +103,13 @@ abstract final class AppRoutes {
           seed:       args['seed']       as int?,
           gameMode:   GameMode.values.byName(gameModeStr),
           isDaily:    args['isDaily']    as bool? ?? false,
+          isFromId:   args['isFromId']   as bool? ?? false,
         );
       },
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final curved = CurvedAnimation(parent: animation, curve: Curves.easeInOut);
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.95, end: 1.0).animate(curved),
-            child: child,
-          ),
-        );
-      },
+      transitionsBuilder: (_, animation, __, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
+        child:   child,
+      ),
     );
   }
 }

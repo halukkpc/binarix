@@ -878,8 +878,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get newGame => 'Yeni Oyun';
 
   @override
+  String get discardSavedGameTitle => 'UYARI!';
+
+  @override
   String get discardSavedGameMessage =>
-      'Yarım kalan bulmacan silinecek, emin misin?';
+      'Devam eden bir bulmacanız var. Yeni bir oyun başlatırsanız mevcut ilerlemeniz kaybolacak.';
 
   @override
   String get constrainedBinaryPuzzle => 'Kısıtlı Binary Puzzle';
@@ -1009,7 +1012,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dailyPuzzleDayUnit => 'günlük seri';
 
   @override
-  String get dailyPuzzleOpenWithId => 'ID ile bulmaca aç';
+  String get dailyPuzzleOpenWithId => 'ID ile Bulmaca Aç';
 
   @override
   String get dailyReminderDialogTitle => 'Hatırlatalım mı?';
@@ -1045,7 +1048,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get breakdownSection => 'Boyut & Zorluk Dağılımı';
 
   @override
-  String get easyAbbr => 'Bşl';
+  String get easyAbbr => 'Kolay';
 
   @override
   String get mediumAbbr => 'Orta';
@@ -1054,7 +1057,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hardAbbr => 'Zor';
 
   @override
-  String get expertAbbr => 'Uzm';
+  String get expertAbbr => 'Uzman';
 
   @override
   String get menuSetupTitle => 'Bulmaca Ayarları';

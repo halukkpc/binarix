@@ -308,7 +308,8 @@
 
   "continueGame": "Continue",
   "newGame": "New Game",
-  "discardSavedGameMessage": "Your unfinished puzzle will be deleted. Are you sure?",
+  "discardSavedGameTitle": "Your current game will be deleted",
+  "discardSavedGameMessage": "You have an unfinished puzzle. Starting a new game will lose your current progress.",
   "constrainedBinaryPuzzle": "Constrained Binary Puzzle",
   "notPlayed": "Not played",
   "consistency": "Consistency",

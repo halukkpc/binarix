@@ -68,7 +68,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     emit(const GameLoading());
     _cancelTimer();
     try {
-      final session = await _loadSavedSession();
+      final session = await _loadSavedSession(slot: event.slot);
       if (session == null) {
         emit(const GameError('Kaydedilmiş oyun bulunamadı.'));
         return;
@@ -87,12 +87,13 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     emit(const GameLoading());
     _cancelTimer();
     try {
-      final session = await _generatePuzzle(
+      final generated = await _generatePuzzle(
         gridSize:   event.gridSize,
         difficulty: event.difficulty,
         seed:       event.seed,
         gameMode:   event.gameMode,
       );
+      final session = generated.copyWith(isDaily: event.isDaily, isFromId: event.isFromId);
       emit(GameInProgress(session: session));
       _startTimer();
     } on PuzzleGenerationException catch (e) {

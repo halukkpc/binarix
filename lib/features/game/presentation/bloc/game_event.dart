@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 
 /// Oyun BLoC olayları — sealed class ile exhaustive switch garantisi.
 sealed class GameEvent extends Equatable {
@@ -17,16 +18,20 @@ final class StartGame extends GameEvent {
   final TakuzuDifficulty difficulty;
   final int?             seed;
   final GameMode         gameMode;
+  final bool             isDaily;
+  final bool             isFromId;
 
   const StartGame({
     required this.gridSize,
     required this.difficulty,
     this.seed,
-    this.gameMode = GameMode.classic,
+    this.gameMode  = GameMode.classic,
+    this.isDaily   = false,
+    this.isFromId  = false,
   });
 
   @override
-  List<Object?> get props => [gridSize, difficulty, seed, gameMode];
+  List<Object?> get props => [gridSize, difficulty, seed, gameMode, isDaily, isFromId];
 }
 
 /// Kullanıcı bir hücreye dokundu.
@@ -72,6 +77,10 @@ final class GameResumed extends GameEvent {
 
 /// Kaydedilmiş oturumu yükle ve devam et.
 final class ResumeGame extends GameEvent {
-  const ResumeGame();
+  final SessionSlot slot;
+  const ResumeGame({required this.slot});
+
+  @override
+  List<Object?> get props => [slot];
 }
 

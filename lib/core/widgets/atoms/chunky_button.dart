@@ -36,6 +36,8 @@ class ChunkyButton extends StatefulWidget {
   final VoidCallback? onTap;
   final ChunkyButtonVariant variant;
   final IconData? icon;
+  /// İkon için özel renk. Verilmezse varyantın `onSurface` rengi kullanılır.
+  final Color? iconColor;
   final bool fullWidth;
   final bool isLoading;
   final double height;
@@ -48,6 +50,7 @@ class ChunkyButton extends StatefulWidget {
     required this.onTap,
     this.variant = ChunkyButtonVariant.primary,
     this.icon,
+    this.iconColor,
     this.fullWidth = true,
     this.isLoading = false,
     this.height = 56,
@@ -163,6 +166,7 @@ class _ChunkyButtonState extends State<ChunkyButton> {
         height: widget.height,
         decoration: BoxDecoration(color: colors.edge, borderRadius: Spacing.brPill),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: AnimatedContainer(
@@ -170,42 +174,22 @@ class _ChunkyButtonState extends State<ChunkyButton> {
                 curve: Curves.easeOut,
                 margin: EdgeInsets.only(bottom: _pressed ? 0 : _edgeDepth),
                 decoration: BoxDecoration(color: colors.surface, borderRadius: Spacing.brPill),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.center,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (widget.icon != null) ...[
-                          Icon(widget.icon, color: colors.onSurface, size: 22),
-                          const SizedBox(width: Spacing.sm),
+                          Icon(widget.icon, color: widget.iconColor ?? colors.onSurface, size: 22),
+                          const SizedBox(width: Spacing.xs),
                         ],
-                        if (widget.subtitle == null)
-                          Text(
-                            widget.label,
-                            style: AppTextStyles.buttonLabel.copyWith(color: colors.onSurface),
-                          )
-                        else
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                widget.label,
-                                style: AppTextStyles.titleSmall.copyWith(
-                                  color:      colors.onSurface,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                widget.subtitle!,
-                                style: AppTextStyles.labelSmall.copyWith(
-                                  color:      colors.onSurface.withValues(alpha: 0.7),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
+                        Text(
+                          widget.label,
+                          style: AppTextStyles.buttonLabel.copyWith(color: colors.onSurface),
+                        ),
                       ],
                     ),
                   ),

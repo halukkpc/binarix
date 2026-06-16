@@ -205,7 +205,7 @@ child: AnimatedContainer(
                 Icon(
                   Icons.lock_rounded,
                   size:  size * 0.45,
-                  color: const Color(0xFFD4A017),
+                  color: Colors.black,
                 )
                     .animate()
                     .fadeIn(duration: 80.ms)

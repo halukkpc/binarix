@@ -55,6 +55,8 @@ dependencies:
   timezone: ^0.11.0
   flutter_timezone: ^5.1.0
 
+  flutter_native_splash: ^2.4.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -90,3 +92,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/Nunito-Bold.ttf
           weight: 700
+
+flutter_native_splash:
+  color: "#F5EFE8"
+  color_dark: "#111114"
+  android_12:
+    color: "#F5EFE8"
+    color_dark: "#111114"

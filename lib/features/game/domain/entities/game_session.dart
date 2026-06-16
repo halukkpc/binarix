@@ -4,6 +4,7 @@ import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 
 /// Tek bir oyun oturumunun tüm durumunu tutar.
 class GameSession extends Equatable {
@@ -22,6 +23,8 @@ class GameSession extends Equatable {
   final GameMode         gameMode;
   final PlusConstraints  constraints;
   final String?          puzzleId;
+  final bool             isDaily;
+  final bool             isFromId;
 
   const GameSession({
     required this.board,
@@ -39,6 +42,8 @@ class GameSession extends Equatable {
     this.gameMode           = GameMode.classic,
     this.constraints        = PlusConstraints.empty,
     this.puzzleId,
+    this.isDaily   = false,
+    this.isFromId  = false,
   });
 
   GameSession copyWith({
@@ -58,6 +63,8 @@ class GameSession extends Equatable {
     GameMode?         gameMode,
     PlusConstraints?  constraints,
     String?           puzzleId,
+    bool?             isDaily,
+    bool?             isFromId,
   }) =>
       GameSession(
         board:       board       ?? this.board,
@@ -75,9 +82,17 @@ class GameSession extends Equatable {
         gameMode:    gameMode    ?? this.gameMode,
         constraints: constraints ?? this.constraints,
         puzzleId:    puzzleId    ?? this.puzzleId,
+        isDaily:     isDaily     ?? this.isDaily,
+        isFromId:    isFromId    ?? this.isFromId,
       );
 
   bool get canUndo => undoStack.isNotEmpty;
+
+  SessionSlot get slot {
+    if (isDaily)  return SessionSlot.daily;
+    if (isFromId) return SessionSlot.id;
+    return SessionSlot.difficulty;
+  }
 
   @override
   List<Object?> get props => [

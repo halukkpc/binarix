@@ -111,7 +111,9 @@
       "Skill(run:*)",
       "Bash(tee /tmp/flutter_run.log)",
       "Bash(echo \"started with pid $!\")",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:8765)"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:8765)",
+      "Bash(grep -v \"//\\\\|\\\\.css\\\\|\\\\.cs\\\\b\")",
+      "Bash(identify android/app/src/main/res/drawable/background.png)"
     ]
   }
 }

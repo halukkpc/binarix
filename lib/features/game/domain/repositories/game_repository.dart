@@ -3,6 +3,7 @@ import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
 import 'package:binarix/features/game/domain/entities/hint_data.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/statistics/domain/entities/score_record.dart';
 
 /// Oyun veri erişim sözleşmesi.
@@ -44,14 +45,14 @@ abstract interface class GameRepository {
   /// Tüm geçmiş skorları döndürür.
   Future<List<ScoreRecord>> getAllScores();
 
-  /// Mevcut oyun oturumunu kaydeder. Plus modu desteklenmez.
+  /// Mevcut oyun oturumunu ilgili slota kaydeder.
   Future<void> saveSession(GameSession session);
 
-  /// Son kaydedilen oturumu yükler; yoksa null döner.
-  Future<GameSession?> loadSavedSession();
+  /// Belirtilen slottan kaydedilmiş oturumu yükler; yoksa null döner.
+  Future<GameSession?> loadSavedSession({SessionSlot? slot});
 
-  /// Kayıtlı oturumu temizler.
-  Future<void> clearSavedSession();
+  /// Belirtilen slotun kaydını temizler.
+  Future<void> clearSavedSession({SessionSlot? slot});
 }
 
 

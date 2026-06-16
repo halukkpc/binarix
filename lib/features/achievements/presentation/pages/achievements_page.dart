@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/core/constants/enums.dart';
+import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/core/theme/spacing.dart';
+import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/achievements/domain/entities/achievement.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
@@ -67,9 +70,9 @@ class _AchievementList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: Spacing.sm, horizontal: Spacing.md),
       itemCount: items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: Spacing.sm),
       itemBuilder: (ctx, i) => _AchievementTile(achievement: items[i]),
     );
   }
@@ -83,7 +86,7 @@ class _AchievementTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs             = Theme.of(context).colorScheme;
+    final isDark         = Theme.of(context).brightness == Brightness.dark;
     final l10n           = AppLocalizations.of(context)!;
     final locked         = !achievement.isUnlocked;
     final colorBlindMode = context.select((SettingsCubit c) => c.state.colorBlindMode);
@@ -91,66 +94,71 @@ class _AchievementTile extends StatelessWidget {
     final title = _resolveKey(l10n, achievement.titleKey);
     final desc  = _resolveKey(l10n, achievement.descKey);
 
+    final onSurface  = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
+    final primary    = isDark ? ColorTokens.primaryDk     : ColorTokens.primary;
+    final outline    = isDark ? ColorTokens.outlineDk     : ColorTokens.outline;
+    final cardColor  = locked
+        ? (isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken)
+        : (isDark ? ColorTokens.accentLightDk   : ColorTokens.accentLight);
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
       decoration: BoxDecoration(
-        color: locked
-            ? cs.surfaceContainerHighest.withValues(alpha: 0.4)
-            : cs.primaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(12),
+        color: cardColor,
+        borderRadius: Spacing.brLg,
         border: Border.all(
           color: locked
-              ? cs.outlineVariant.withValues(alpha: colorBlindMode ? 0.6 : 0.3)
-              : cs.primary.withValues(alpha: colorBlindMode ? 0.7 : 0.35),
+              ? outline.withValues(alpha: colorBlindMode ? 0.6 : 0.3)
+              : primary.withValues(alpha: colorBlindMode ? 0.7 : 0.35),
           width: locked ? (colorBlindMode ? 1.0 : 0.5) : (colorBlindMode ? 2.0 : 1.0),
         ),
+        boxShadow: locked ? null : Spacing.cardShadow,
       ),
-      child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: _LeadingIcon(isUnlocked: !locked, category: achievement.category, colorBlindMode: colorBlindMode),
-        title: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            locked && achievement.category == AchievementCategory.secret
-                ? '? ? ?'
-                : title,
-            style: TextStyle(
-              fontSize:            15,
-              fontWeight:          FontWeight.w700,
-              color:               locked
-                  ? cs.onSurface.withValues(alpha: colorBlindMode ? 0.55 : 0.4)
-                  : cs.onSurface,
-              leadingDistribution: TextLeadingDistribution.even,
-              height:              1.2,
+      child: Row(
+        children: [
+          _LeadingIcon(
+            isUnlocked:    !locked,
+            category:      achievement.category,
+            colorBlindMode: colorBlindMode,
+            isDark:         isDark,
+          ),
+          const SizedBox(width: Spacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  locked && achievement.category == AchievementCategory.secret ? '? ? ?' : title,
+                  style: AppTextStyles.labelLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: locked
+                        ? onSurface.withValues(alpha: colorBlindMode ? 0.55 : 0.4)
+                        : onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  locked && achievement.category == AchievementCategory.secret ? '???' : desc,
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color: locked
+                        ? onSurface.withValues(alpha: colorBlindMode ? 0.45 : 0.3)
+                        : onSurface.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        subtitle: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            locked && achievement.category == AchievementCategory.secret
-                ? '???'
-                : desc,
-            style: TextStyle(
-              fontSize:            13,
-              color:               locked
-                  ? cs.onSurface.withValues(alpha: colorBlindMode ? 0.45 : 0.3)
-                  : cs.onSurface.withValues(alpha: 0.7),
-              leadingDistribution: TextLeadingDistribution.even,
-              height:              1.3,
-            ),
-          ),
-        ),
-        trailing: locked
-            ? Icon(Icons.lock_rounded,
-                size:  colorBlindMode ? 22 : 18,
-                color: cs.onSurface.withValues(alpha: colorBlindMode ? 0.55 : 0.25))
-            : Icon(Icons.check_circle_rounded,
-                size:  colorBlindMode ? 26 : 22,
-                color: cs.primary),
+          const SizedBox(width: Spacing.sm),
+          locked
+              ? Icon(Icons.lock_rounded,
+                  size:  colorBlindMode ? 22 : 18,
+                  color: onSurface.withValues(alpha: colorBlindMode ? 0.55 : 0.25))
+              : Icon(Icons.check_circle_rounded,
+                  size:  colorBlindMode ? 26 : 22,
+                  color: primary),
+        ],
       ),
     );
   }
@@ -290,11 +298,21 @@ class _LeadingIcon extends StatelessWidget {
   final bool isUnlocked;
   final AchievementCategory category;
   final bool colorBlindMode;
-  const _LeadingIcon({required this.isUnlocked, required this.category, required this.colorBlindMode});
+  final bool isDark;
+
+  const _LeadingIcon({
+    required this.isUnlocked,
+    required this.category,
+    required this.colorBlindMode,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final primary   = isDark ? ColorTokens.primaryDk  : ColorTokens.primary;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final badgeBg   = isDark ? ColorTokens.surfaceDk   : ColorTokens.surface;
+
     final icon = switch (category) {
       AchievementCategory.basic      => Icons.grid_on,
       AchievementCategory.perfection => Icons.star_rounded,
@@ -303,27 +321,29 @@ class _LeadingIcon extends StatelessWidget {
       AchievementCategory.binaryPlus => Icons.add_circle_outline,
       AchievementCategory.secret     => Icons.help_outline_rounded,
     };
+
     final size = colorBlindMode ? 48.0 : 40.0;
+
     return Container(
       width: size, height: size,
       decoration: BoxDecoration(
         color: isUnlocked
-            ? cs.primary.withValues(alpha: colorBlindMode ? 0.22 : 0.15)
-            : cs.onSurface.withValues(alpha: colorBlindMode ? 0.10 : 0.06),
+            ? primary.withValues(alpha: colorBlindMode ? 0.22 : 0.15)
+            : badgeBg.withValues(alpha: colorBlindMode ? 0.8 : 0.6),
         shape: BoxShape.circle,
         border: colorBlindMode ? Border.all(
           color: isUnlocked
-              ? cs.primary.withValues(alpha: 0.5)
-              : cs.onSurface.withValues(alpha: 0.2),
+              ? primary.withValues(alpha: 0.5)
+              : onSurface.withValues(alpha: 0.2),
           width: 1.5,
         ) : null,
       ),
       child: Icon(
         icon,
-        size: colorBlindMode ? 24 : 20,
+        size:  colorBlindMode ? 24 : 20,
         color: isUnlocked
-            ? cs.primary
-            : cs.onSurface.withValues(alpha: colorBlindMode ? 0.4 : 0.25),
+            ? primary
+            : onSurface.withValues(alpha: colorBlindMode ? 0.4 : 0.25),
       ),
     );
   }

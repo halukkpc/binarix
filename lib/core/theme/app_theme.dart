@@ -87,6 +87,12 @@ abstract final class AppCoreTheme {
       colorScheme: cs,
       textTheme: _buildTextTheme(cs),
       scaffoldBackgroundColor: scaffoldBg,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: _FadeTransitionsBuilder(),
+          TargetPlatform.iOS:     _FadeTransitionsBuilder(),
+        },
+      ),
 
       // AppBar — transparent, elevation 0
       appBarTheme: AppBarTheme(
@@ -167,7 +173,7 @@ abstract final class AppCoreTheme {
     );
   }
 
-  /// TextTheme oluştur - AppTextStyles kullanarak
+  /// TextTheme oluştur — AppTextStyles kullanarak
   static TextTheme _buildTextTheme(ColorScheme cs) {
     return TextTheme(
       displayLarge: AppTextStyles.displayLarge.copyWith(color: cs.onSurface),
@@ -187,4 +193,21 @@ abstract final class AppCoreTheme {
       labelSmall: AppTextStyles.labelSmall.copyWith(color: cs.onSurfaceVariant),
     );
   }
+}
+
+class _FadeTransitionsBuilder extends PageTransitionsBuilder {
+  const _FadeTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) =>
+      FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
+        child:   child,
+      );
 }

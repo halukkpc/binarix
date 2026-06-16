@@ -890,8 +890,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newGame => 'New Game';
 
   @override
+  String get discardSavedGameTitle => 'Your current game will be deleted';
+
+  @override
   String get discardSavedGameMessage =>
-      'Your unfinished puzzle will be deleted. Are you sure?';
+      'You have an unfinished puzzle. Starting a new game will lose your current progress.';
 
   @override
   String get constrainedBinaryPuzzle => 'Constrained Binary Puzzle';

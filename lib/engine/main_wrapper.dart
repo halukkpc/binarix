@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/core/di/injection_container.dart' as di;
-import 'package:binarix/core/widgets/atoms/pressable_scale.dart';
 import 'package:binarix/features/achievements/presentation/pages/achievements_page.dart';
 import 'package:binarix/features/menu/presentation/pages/menu_page.dart';
 import 'package:binarix/features/profile/presentation/pages/profile_page.dart';
@@ -45,17 +44,27 @@ class _MainWrapperState extends State<MainWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n   = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: ColorTokens.background,
+      backgroundColor: isDark ? ColorTokens.backgroundDk : ColorTokens.background,
       bottomNavigationBar: _BottomNav(
         selectedIndex: _selectedIndex,
         onTap: (i) => setState(() => _selectedIndex = i),
         l10n: l10n,
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
+      body: Stack(
+        children: List.generate(_pages.length, (i) =>
+          AnimatedOpacity(
+            opacity:  i == _selectedIndex ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 200),
+            curve:    Curves.easeIn,
+            child: IgnorePointer(
+              ignoring: i != _selectedIndex,
+              child: _pages[i],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -74,86 +83,129 @@ class _BottomNav extends StatelessWidget {
     required this.l10n,
   });
 
+  static const double _btnSize  = 56;
+  static const double _edge     = 4;
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final items = [
-      _NavItem(icon: Icons.grid_view_outlined,        activeIcon: Icons.grid_view_rounded,     label: l10n.statisticsTab),
-      _NavItem(icon: Icons.emoji_events_outlined,     activeIcon: Icons.emoji_events_rounded,  label: l10n.achievements),
-      _NavItem(icon: Icons.home_outlined,             activeIcon: Icons.home,                  label: l10n.navHome),
-      _NavItem(icon: Icons.person_outline_rounded,    activeIcon: Icons.person_rounded,        label: l10n.profile),
-      _NavItem(icon: Icons.settings_outlined,         activeIcon: Icons.settings_rounded,      label: l10n.settings),
+      _NavItem(icon: Icons.grid_view_rounded,   label: l10n.statisticsTab),
+      _NavItem(icon: Icons.emoji_events_rounded, label: l10n.achievements),
+      _NavItem(icon: Icons.home_rounded,         label: l10n.navHome),
+      _NavItem(icon: Icons.person_rounded,       label: l10n.profile),
+      _NavItem(icon: Icons.settings_rounded,     label: l10n.settings),
     ];
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: ColorTokens.surface,
-        border: Border(top: BorderSide(color: ColorTokens.outline)),
-      ),
-      child: SafeArea(
-        top: false,
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         child: Row(
-          children: List.generate(items.length, (i) {
-            final isSelected = i == selectedIndex;
-            final item = items[i];
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(items.length, (i) {
+              final isSelected = i == selectedIndex;
+              final item       = items[i];
 
-            final iconCircle = Container(
-              width:  44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected ? null : ColorTokens.cellEmpty,
-                gradient: isSelected
-                    ? const LinearGradient(
-                        begin:  Alignment.topCenter,
-                        end:    Alignment.bottomCenter,
-                        colors: [ColorTokens.primary, ColorTokens.primaryDark],
-                      )
-                    : null,
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: ColorTokens.primaryDark.withValues(alpha: 0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Icon(
-                isSelected ? item.activeIcon : item.icon,
-                color: isSelected ? ColorTokens.onPrimaryDk : ColorTokens.onSurfaceVariant,
-                size: 22,
-              ),
-            );
+              final surface = isSelected
+                  ? (isDark ? ColorTokens.primaryDk    : ColorTokens.primary)
+                  : (isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken);
+              final edge = isSelected
+                  ? (isDark ? ColorTokens.primaryDarkDk : ColorTokens.primaryDark)
+                  : (isDark ? ColorTokens.outlineDk     : ColorTokens.outline);
+              final iconColor = isSelected
+                  ? (isDark ? ColorTokens.onPrimaryDk : ColorTokens.onPrimary)
+                  : (isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant);
+              final labelColor = isSelected
+                  ? (isDark ? ColorTokens.primaryDk    : ColorTokens.primaryDark)
+                  : (isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant);
 
-            return Expanded(
-              child: PressableScale(
-                scaleFactor: 0.92,
-                onTap: () => onTap(i),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      iconCircle,
-                      const SizedBox(height: 4),
-                      Text(
-                        item.label,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          fontSize:   10,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                          color: isSelected
-                              ? ColorTokens.primaryDark
-                              : ColorTokens.onSurfaceVariant.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
+              return _ChunkyCircleButton(
+                icon:       item.icon,
+                label:      item.label,
+                size:       _btnSize,
+                edgeDepth:  _edge,
+                surface:    surface,
+                edge:       edge,
+                iconColor:  iconColor,
+                labelColor: labelColor,
+                onTap:      () => onTap(i),
+              );
+            }),
         ),
+      ),
+    );
+  }
+}
+
+class _ChunkyCircleButton extends StatefulWidget {
+  final IconData icon;
+  final String   label;
+  final double   size;
+  final double   edgeDepth;
+  final Color    surface;
+  final Color    edge;
+  final Color    iconColor;
+  final Color    labelColor;
+  final VoidCallback onTap;
+
+  const _ChunkyCircleButton({
+    required this.icon,
+    required this.label,
+    required this.size,
+    required this.edgeDepth,
+    required this.surface,
+    required this.edge,
+    required this.iconColor,
+    required this.labelColor,
+    required this.onTap,
+  });
+
+  @override
+  State<_ChunkyCircleButton> createState() => _ChunkyCircleButtonState();
+}
+
+class _ChunkyCircleButtonState extends State<_ChunkyCircleButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown:   (_) => setState(() => _pressed = true),
+      onTapUp:     (_) { setState(() => _pressed = false); widget.onTap(); },
+      onTapCancel: ()  => setState(() => _pressed = false),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width:  widget.size,
+            height: widget.size,
+            decoration: BoxDecoration(
+              color: widget.edge,
+              shape: BoxShape.circle,
+            ),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 80),
+              curve: Curves.easeOut,
+              margin: EdgeInsets.only(bottom: _pressed ? 0 : widget.edgeDepth),
+              decoration: BoxDecoration(
+                color:  widget.surface,
+                shape:  BoxShape.circle,
+              ),
+              child: Icon(widget.icon, color: widget.iconColor, size: 24),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            widget.label,
+            style: AppTextStyles.labelSmall.copyWith(
+              fontSize:   10,
+              fontWeight: FontWeight.w600,
+              color:      widget.labelColor,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -161,12 +213,7 @@ class _BottomNav extends StatelessWidget {
 
 class _NavItem {
   final IconData icon;
-  final IconData activeIcon;
   final String   label;
 
-  const _NavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-  });
+  const _NavItem({required this.icon, required this.label});
 }
