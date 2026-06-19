@@ -482,30 +482,6 @@ abstract class AppLocalizations {
   /// **'Complete a 10×10 puzzle'**
   String get achievement_5_desc;
 
-  /// No description provided for @achievement_6_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Power of Twelve'**
-  String get achievement_6_title;
-
-  /// No description provided for @achievement_6_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a 12×12 puzzle'**
-  String get achievement_6_desc;
-
-  /// No description provided for @achievement_7_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Giant Grid'**
-  String get achievement_7_title;
-
-  /// No description provided for @achievement_7_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a 14×14 puzzle'**
-  String get achievement_7_desc;
-
   /// No description provided for @achievement_8_title.
   ///
   /// In en, this message translates to:
@@ -659,7 +635,7 @@ abstract class AppLocalizations {
   /// No description provided for @achievement_20_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve a 14×14 Expert puzzle without mistakes or hints'**
+  /// **'Solve a 10×10 Expert puzzle without mistakes or hints'**
   String get achievement_20_desc;
 
   /// No description provided for @achievement_21_title.
@@ -1360,7 +1336,7 @@ abstract class AppLocalizations {
   /// No description provided for @enterPuzzleIdHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter puzzle ID...'**
+  /// **'e.g. BX-6-M-C-1A3Z'**
   String get enterPuzzleIdHint;
 
   /// No description provided for @goToPuzzle.
@@ -1996,8 +1972,20 @@ abstract class AppLocalizations {
   /// No description provided for @dailyPuzzleOpenWithId.
   ///
   /// In en, this message translates to:
-  /// **'Open puzzle with ID'**
+  /// **'Open with ID'**
   String get dailyPuzzleOpenWithId;
+
+  /// No description provided for @dailyPuzzleOpenWithIdSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play any puzzle by entering an ID'**
+  String get dailyPuzzleOpenWithIdSubtitle;
+
+  /// No description provided for @dailyPuzzleIdResumeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to your unfinished puzzle'**
+  String get dailyPuzzleIdResumeSubtitle;
 
   /// No description provided for @dailyReminderDialogTitle.
   ///

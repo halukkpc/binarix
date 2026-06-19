@@ -202,18 +202,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievement_5_desc => 'Complete a 10×10 puzzle';
 
   @override
-  String get achievement_6_title => 'Power of Twelve';
-
-  @override
-  String get achievement_6_desc => 'Complete a 12×12 puzzle';
-
-  @override
-  String get achievement_7_title => 'Giant Grid';
-
-  @override
-  String get achievement_7_desc => 'Complete a 14×14 puzzle';
-
-  @override
   String get achievement_8_title => 'All Sizes';
 
   @override
@@ -298,7 +286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get achievement_20_desc =>
-      'Solve a 14×14 Expert puzzle without mistakes or hints';
+      'Solve a 10×10 Expert puzzle without mistakes or hints';
 
   @override
   String get achievement_21_title => 'Lightning Fingers';
@@ -673,7 +661,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterPuzzleId => 'Enter ID';
 
   @override
-  String get enterPuzzleIdHint => 'Enter puzzle ID...';
+  String get enterPuzzleIdHint => 'e.g. BX-6-M-C-1A3Z';
 
   @override
   String get goToPuzzle => 'Go';
@@ -1023,7 +1011,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyPuzzleDayUnit => 'day streak';
 
   @override
-  String get dailyPuzzleOpenWithId => 'Open puzzle with ID';
+  String get dailyPuzzleOpenWithId => 'Open with ID';
+
+  @override
+  String get dailyPuzzleOpenWithIdSubtitle =>
+      'Play any puzzle by entering an ID';
+
+  @override
+  String get dailyPuzzleIdResumeSubtitle => 'Return to your unfinished puzzle';
 
   @override
   String get dailyReminderDialogTitle => 'Send a reminder?';

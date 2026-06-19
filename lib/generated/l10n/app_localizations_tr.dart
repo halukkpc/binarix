@@ -201,18 +201,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievement_5_desc => '10×10 bulmacayı tamamla';
 
   @override
-  String get achievement_6_title => 'Onikinin Gücü';
-
-  @override
-  String get achievement_6_desc => '12×12 bulmacayı tamamla';
-
-  @override
-  String get achievement_7_title => 'Dev Izgara';
-
-  @override
-  String get achievement_7_desc => '14×14 bulmacayı tamamla';
-
-  @override
   String get achievement_8_title => 'Tüm Boyutlar';
 
   @override
@@ -290,7 +278,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get achievement_20_desc =>
-      '14×14 uzman seviyeyi hatasız ve ipuçsuz çöz';
+      '10×10\'u Uzman seviyede hatasız ve ipuçsuz çöz';
 
   @override
   String get achievement_21_title => 'Şimşek Parmaklı';
@@ -661,7 +649,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enterPuzzleId => 'ID Gir';
 
   @override
-  String get enterPuzzleIdHint => 'Bulmaca ID gir...';
+  String get enterPuzzleIdHint => 'örn. BX-6-M-C-1A3Z';
 
   @override
   String get goToPuzzle => 'Git';
@@ -1012,7 +1000,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dailyPuzzleDayUnit => 'günlük seri';
 
   @override
-  String get dailyPuzzleOpenWithId => 'ID ile Bulmaca Aç';
+  String get dailyPuzzleOpenWithId => 'ID ile Aç';
+
+  @override
+  String get dailyPuzzleOpenWithIdSubtitle => 'Bulmaca ID\'si girin';
+
+  @override
+  String get dailyPuzzleIdResumeSubtitle => 'Yarım kalan bulmacana dön';
 
   @override
   String get dailyReminderDialogTitle => 'Hatırlatalım mı?';

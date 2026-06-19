@@ -113,7 +113,10 @@
       "Bash(echo \"started with pid $!\")",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:8765)",
       "Bash(grep -v \"//\\\\|\\\\.css\\\\|\\\\.cs\\\\b\")",
-      "Bash(identify android/app/src/main/res/drawable/background.png)"
+      "Bash(identify android/app/src/main/res/drawable/background.png)",
+      "Bash(Test-Path \"C:\\\\projects\\\\binarix\\\\android\\\\key.properties\")",
+      "Bash(Test-Path \"C:\\\\projects\\\\binarix\\\\android\\\\app\\\\proguard-rules.pro\")",
+      "Bash(git -C \"C:\\\\projects\\\\binarix\" ls-files android/key.properties android/app/binarix-release.jks)"
     ]
   }
 }

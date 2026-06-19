@@ -178,8 +178,6 @@ class AchievementCubit extends Cubit<AchievementState> {
     if (gridSize == 6)  toUnlock.add(3);
     if (gridSize == 8)  toUnlock.add(4);
     if (gridSize == 10) toUnlock.add(5);
-    if (gridSize == 12) toUnlock.add(6);
-    if (gridSize == 14) toUnlock.add(7);
     if (_allSizesCompleted()) toUnlock.add(8);
     if (_allDifficultiesTried()) toUnlock.add(9);
     if (total >= 3)   toUnlock.add(10);
@@ -197,7 +195,7 @@ class AchievementCubit extends Cubit<AchievementState> {
     if (perfStreak >= 10)                                  toUnlock.add(17);
     if (_weekWithoutErrors())                              toUnlock.add(18);
     if (hintlessStreak >= 25)                              toUnlock.add(19);
-    if (gridSize == 14 && difficulty == TakuzuDifficulty.expert &&
+    if (gridSize == 10 && difficulty == TakuzuDifficulty.expert &&
         errorCount == 0 && hintsUsed == 0) {
       toUnlock.add(20);
     }
@@ -255,7 +253,8 @@ class AchievementCubit extends Cubit<AchievementState> {
         .map((a) => a.id)
         .toSet()
       ..addAll(toUnlock);
-    if (currentUnlocked.containsAll(List.generate(59, (i) => i + 1))) {
+    if (currentUnlocked.containsAll(
+        List.generate(59, (i) => i + 1)..removeWhere((id) => id == 6 || id == 7))) {
       toUnlock.add(60);
     }
 
@@ -323,7 +322,7 @@ class AchievementCubit extends Cubit<AchievementState> {
   }
 
   bool _allSizesCompleted() {
-    for (final size in [4, 6, 8, 10, 12, 14]) {
+    for (final size in [4, 6, 8, 10]) {
       if ((_prefs.getInt(_sizeCountKey(size)) ?? 0) == 0) return false;
     }
     return true;
@@ -351,7 +350,7 @@ class AchievementCubit extends Cubit<AchievementState> {
   }
 
   bool _allSizeRecordsSet() {
-    for (final size in [4, 6, 8, 10, 12, 14]) {
+    for (final size in [4, 6, 8, 10]) {
       if (_prefs.getInt(_bestTimeKey(size)) == null) return false;
     }
     return true;

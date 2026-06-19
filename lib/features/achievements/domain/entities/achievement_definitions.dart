@@ -11,8 +11,6 @@ abstract final class AchievementDefinitions {
     Achievement(id: 3,  titleKey: 'achievement_3_title',  descKey: 'achievement_3_desc',  category: AchievementCategory.basic),
     Achievement(id: 4,  titleKey: 'achievement_4_title',  descKey: 'achievement_4_desc',  category: AchievementCategory.basic),
     Achievement(id: 5,  titleKey: 'achievement_5_title',  descKey: 'achievement_5_desc',  category: AchievementCategory.basic),
-    Achievement(id: 6,  titleKey: 'achievement_6_title',  descKey: 'achievement_6_desc',  category: AchievementCategory.basic),
-    Achievement(id: 7,  titleKey: 'achievement_7_title',  descKey: 'achievement_7_desc',  category: AchievementCategory.basic),
     Achievement(id: 8,  titleKey: 'achievement_8_title',  descKey: 'achievement_8_desc',  category: AchievementCategory.basic),
     Achievement(id: 9,  titleKey: 'achievement_9_title',  descKey: 'achievement_9_desc',  category: AchievementCategory.basic),
     Achievement(id: 10, titleKey: 'achievement_10_title', descKey: 'achievement_10_desc', category: AchievementCategory.basic),

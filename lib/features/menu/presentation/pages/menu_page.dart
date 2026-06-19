@@ -310,13 +310,13 @@ class _MenuPageState extends State<MenuPage> {
                 onStartGame:     _startGameWithDifficulty,
                 onContinue:      _continueGame,
               ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
-              const SizedBox(height: 20),
+              const SizedBox(height: Spacing.lg),
               // Alt çizgi — Oyna ile Günlük Bulmaca grubu arasının ortasında
               Container(
                 height: 1.2,
                 color: Theme.of(context).colorScheme.outlineVariant,
               ),
-              const SizedBox(height: Spacing.sm),
+              const SizedBox(height: Spacing.lg),
               DailyPuzzleCard(
                 streakCount:    _dailyStreak,
                 todayCompleted: _isDailyCompleted,
@@ -475,7 +475,7 @@ class _DifficultyGrid extends StatelessWidget {
             variant: isResume
                 ? ChunkyButtonVariant.primary
                 : ChunkyButtonVariant.soft,
-            height:  64,
+            height:  72,
             onTap:   isResume ? onContinue : () => onStartGame(d),
           ),
         ),

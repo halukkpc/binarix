@@ -32,3 +32,6 @@
 -dontwarn com.google.android.play.core.tasks.OnFailureListener
 -dontwarn com.google.android.play.core.tasks.OnSuccessListener
 -dontwarn com.google.android.play.core.tasks.Task
+
+# flutter_local_notifications — R8 full mode'da BroadcastReceiver silinmesini önle
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
