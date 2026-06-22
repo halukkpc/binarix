@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/haptic_service.dart';
+import 'package:binarix/core/services/player_level_service.dart';
 import 'package:binarix/core/services/player_rank_service.dart';
 import 'package:binarix/core/sync/sync_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/widgets/atoms/level_icon.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_state.dart';
 import 'package:binarix/features/auth/domain/entities/app_user.dart';
@@ -82,6 +84,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       unlocked: unlocked,
                       toNext:   toNext,
                     ),
+                    const SizedBox(height: Spacing.lg),
+                    _LevelCard(totalSolved: totalSolved, l10n: l10n),
                     const SizedBox(height: Spacing.lg),
                     _StatsRow(
                       totalSolved: totalSolved,
@@ -185,6 +189,90 @@ class _HeroCard extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: Text('$unlocked / 60', style: AppTextStyles.bodySmall.copyWith(color: onVariant, fontSize: 11)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Seviye kartı ──────────────────────────────────────────────────────────────
+//
+// Başarım/unvan sisteminden bağımsız, sınırsız büyüyen ikinci bir ilerleme
+// göstergesi — toplam çözülen bulmaca sayısına dayanır (bkz. PlayerLevelService).
+
+class _LevelCard extends StatelessWidget {
+  final int              totalSolved;
+  final AppLocalizations l10n;
+
+  const _LevelCard({required this.totalSolved, required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final surface   = isDark ? ColorTokens.surfaceDk   : ColorTokens.surface;
+    final outline   = isDark ? ColorTokens.outlineDk   : ColorTokens.outline;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final accent     = isDark ? ColorTokens.accentDk    : ColorTokens.accent;
+
+    final level    = PlayerLevelService.levelFor(totalSolved);
+    final toNext   = PlayerLevelService.puzzlesToNextLevel(totalSolved);
+    final progress = level.progressFor(totalSolved);
+
+    return Container(
+      padding: const EdgeInsets.all(Spacing.lg),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: Spacing.brMd,
+        border: Border.all(color: outline),
+        boxShadow: Spacing.cardShadow,
+      ),
+      child: Row(
+        children: [
+          // Seviye sembolü — özel tasarım PNG varsa o, yoksa emoji.
+          LevelIcon(level: level, size: 48),
+          const SizedBox(width: Spacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${l10n.profileLevel} ${level.level}',
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color:      accent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  level.name,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    color:      onSurface,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  level.category,
+                  style: AppTextStyles.bodySmall.copyWith(color: onVariant, fontSize: 11),
+                ),
+                const SizedBox(height: Spacing.sm),
+                ClipRRect(
+                  borderRadius: Spacing.brXs,
+                  child: LinearProgressIndicator(
+                    value:            progress,
+                    minHeight:        6,
+                    backgroundColor:  outline,
+                    valueColor:       AlwaysStoppedAnimation<Color>(accent),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.nextLevelIn(toNext),
+                  style: AppTextStyles.bodySmall.copyWith(color: onVariant, fontSize: 11),
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -670,108 +670,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get puzzleIdInvalid => 'Invalid ID. Example: BX-6-H-C-2CRPQ7KS';
 
   @override
-  String get tutorialSkip => 'Skip';
-
-  @override
-  String get tutorialNext => 'Continue';
-
-  @override
-  String get tutorialFinish => 'Play Now!';
-
-  @override
-  String get tutorialSelectTitle => 'How to Play?';
-
-  @override
-  String get tutorialSelectClassicLabel => 'Classic Mode';
-
-  @override
-  String get tutorialSelectClassicDesc =>
-      'Learn the 3 core Takuzu rules on a 4×4 board';
-
-  @override
-  String get tutorialSelectPlusLabel => 'Binary+ Mode';
-
-  @override
-  String get tutorialSelectPlusDesc => 'Learn the = and × constraints';
-
-  @override
-  String get tutorialClassicTitle => 'Classic Tutorial';
-
-  @override
-  String get tutorialPlusTitle => 'Binary+ Tutorial';
-
-  @override
-  String get tutorial_c_1_title => 'No Three in a Row';
-
-  @override
-  String get tutorial_c_1_desc =>
-      'You can never have 3 or more identical symbols adjacent in the same row or column. Tap the highlighted cell to place the correct value.';
-
-  @override
-  String get tutorial_c_2_title => 'Keep It Balanced';
-
-  @override
-  String get tutorial_c_2_desc =>
-      'Every row and column must contain exactly equal numbers of 0s and 1s. Which value completes the balance?';
-
-  @override
-  String get tutorial_c_3_title => 'Every Row Is Unique';
-
-  @override
-  String get tutorial_c_3_desc =>
-      'No two rows or two columns can be identical. The amber row is your reference — make Row 2 different from it!';
-
-  @override
-  String get tutorial_c_4_title => 'Practice Round';
-
-  @override
-  String get tutorial_c_4_desc =>
-      'Apply all three rules and fill in the two highlighted cells. You\'ve got this!';
-
-  @override
-  String get tutorial_p_1_title => 'The = Sign';
-
-  @override
-  String get tutorial_p_1_desc =>
-      'A = between two adjacent cells means they must have the SAME value. Look at the given cell and match it!';
-
-  @override
-  String get tutorial_p_2_title => 'The × Sign';
-
-  @override
-  String get tutorial_p_2_desc =>
-      'A × between two adjacent cells means they must have DIFFERENT values. Look at the given cell and pick the opposite!';
-
-  @override
-  String get tutorial_p_3_title => 'Combined Constraints';
-
-  @override
-  String get tutorial_p_3_desc =>
-      'One cell can be connected to multiple constraints at once. Apply each = and × sign one step at a time.';
-
-  @override
-  String get tutorialTryAgain => 'Not quite — try again!';
-
-  @override
-  String get tutorialCorrect => 'Correct! Moving on...';
-
-  @override
-  String get tutorialCorrectMove => 'Correct Move!';
-
-  @override
-  String get tutorialReady => 'Now You\'re Ready!';
-
-  @override
-  String get tutorialCompleteTitle => 'Great Job!';
-
-  @override
-  String get tutorial_p_4_title => 'Practice Round';
-
-  @override
-  String get tutorial_p_4_desc =>
-      'Use = and × constraints along with Takuzu rules to fill the empty cells!';
-
-  @override
   String get showErrors => 'Show Errors';
 
   @override
@@ -862,6 +760,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Violation: No two identical rows or columns allowed!';
 
   @override
+  String get lineTypeRow => 'Row';
+
+  @override
+  String get lineTypeCol => 'Column';
+
+  @override
+  String violationConsecutiveAt(String lineType, int index, int value) {
+    return '$lineType $index: three ${value}s in a row are not allowed.';
+  }
+
+  @override
+  String violationImbalanceAt(String lineType, int index) {
+    return '$lineType $index: the number of 0s and 1s is not equal.';
+  }
+
+  @override
+  String violationDuplicateAt(String lineType, int index, int otherIndex) {
+    return '$lineType $index is identical to $lineType $otherIndex.';
+  }
+
+  @override
+  String violationMoreCount(int count) {
+    return '(+$count more)';
+  }
+
+  @override
+  String get showErrorsNoneFound => 'No rule violations found.';
+
+  @override
   String timerSemanticLabel(String minutes, String seconds) {
     return 'Duration: $minutes minutes $seconds seconds';
   }
@@ -899,6 +826,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String nextRankIn(int count) {
     return '$count achievements to next rank';
+  }
+
+  @override
+  String get profileLevel => 'Level';
+
+  @override
+  String get levelUpTitle => 'Level Up!';
+
+  @override
+  String nextLevelIn(int count) {
+    return '$count puzzles to next level';
   }
 
   @override
@@ -1077,4 +1015,183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gotIt => 'Got it';
+
+  @override
+  String get howToPlay => 'How to Play?';
+
+  @override
+  String get settingsBackgroundTheme => 'Background Theme';
+
+  @override
+  String get bgPaletteVanillaCloud => 'Vanilla Cloud';
+
+  @override
+  String get bgPaletteMintCream => 'Mint Cream';
+
+  @override
+  String get bgPaletteBlushPink => 'Blush Pink';
+
+  @override
+  String get bgPaletteLavenderMist => 'Lavender Mist';
+
+  @override
+  String get bgPaletteSkyBlue => 'Sky Blue';
+
+  @override
+  String get bgPalettePeachSorbet => 'Peach Sorbet';
+
+  @override
+  String get bgPaletteSageWhisper => 'Sage Whisper';
+
+  @override
+  String get bgPaletteSandDune => 'Sand Dune';
+
+  @override
+  String get tutorialWelcomeTitle => 'Welcome to Binarix';
+
+  @override
+  String get tutorialWelcomeBody =>
+      'If you\'re new to this game, make sure to play the tutorial. If you already know it, you can skip this screen.';
+
+  @override
+  String get tutorialPlayButton => 'Play Tutorial';
+
+  @override
+  String get tutorialSkipButton => 'I Already Know';
+
+  @override
+  String get tutorialCellTapTitle => 'Tap the Cell';
+
+  @override
+  String get tutorialCellTapBody =>
+      'Each tap cycles the cell through 0 → 1 → empty.';
+
+  @override
+  String get tutorialRule1Title => 'Rule 1 — Equal Number of 0s and 1s';
+
+  @override
+  String get tutorialRule1Body =>
+      'Every row and column must have an equal number of 0s and 1s. This row of 4 needs two 0s and two 1s.';
+
+  @override
+  String tutorialRule1ErrorCount(int zeros, int ones) {
+    return 'Right now there are $zeros×0 and $ones×1 — each value needs exactly 2.';
+  }
+
+  @override
+  String get tutorialRule1ErrorConsecutive =>
+      'Three identical digits in a row break the rules — try a different combination.';
+
+  @override
+  String get tutorialRule2Title => 'Rule 2 — No Three in a Row';
+
+  @override
+  String get tutorialRule2Body =>
+      'Three identical digits can\'t be next to each other. There are already two 1s — what should come next?';
+
+  @override
+  String get tutorialRule2ErrorOnes =>
+      'That makes 1, 1, 1 — three in a row is not allowed. You should place a 0.';
+
+  @override
+  String get tutorialRule3Title => 'Rule 3 — No Duplicate Rows';
+
+  @override
+  String get tutorialRule3Body =>
+      'No two rows (or columns) can be identical. Complete the second row so it\'s different from the first.';
+
+  @override
+  String tutorialRule3ErrorCount(int zeros, int ones) {
+    return 'The second row has $zeros×0 and $ones×1 — each value needs 2.';
+  }
+
+  @override
+  String get tutorialRule3ErrorConsecutive =>
+      'The second row has three identical digits in a row — that\'s not allowed.';
+
+  @override
+  String get tutorialRule3ErrorDuplicate =>
+      'The two rows are identical — every row must be different.';
+
+  @override
+  String get tutorialFinishTitle => 'You\'re Ready!';
+
+  @override
+  String get tutorialFinishRule1 =>
+      'Every row and column must have an equal number of 0s and 1s.';
+
+  @override
+  String get tutorialFinishRule2 =>
+      'Three identical digits can\'t be next to each other.';
+
+  @override
+  String get tutorialFinishRule3 => 'No two rows or columns can be identical.';
+
+  @override
+  String get tutorialStartPlayingButton => 'Start Playing';
+
+  @override
+  String get tutorialContinueButton => 'Continue';
+
+  @override
+  String get tutorialPlusEqualTitle => 'Rule — The \'=\' Sign';
+
+  @override
+  String get tutorialPlusEqualBody =>
+      'The \'=\' sign between two cells means they must share the same value. Look at the given cell and match it!';
+
+  @override
+  String get tutorialPlusEqualError =>
+      'Wrong — the \'=\' sign requires the same value. It doesn\'t match the given cell.';
+
+  @override
+  String get tutorialPlusDifferentTitle => 'Rule — The \'×\' Sign';
+
+  @override
+  String get tutorialPlusDifferentBody =>
+      'The \'×\' sign between two cells means they must have different values. Pick the opposite of the given cell!';
+
+  @override
+  String get tutorialPlusDifferentError =>
+      'Wrong — the \'×\' sign requires a different value. It can\'t match the given cell.';
+
+  @override
+  String get tutorialPlusCombinedTitle => 'Combined Constraints';
+
+  @override
+  String get tutorialPlusCombinedBody =>
+      'One cell can be linked to multiple constraints at once. The middle cell is connected to both an \'=\' and a \'×\' — apply each one in turn.';
+
+  @override
+  String get tutorialPlusCombinedErrorEqual =>
+      'The middle cell is linked to the left one with \'=\' — it must match its value.';
+
+  @override
+  String get tutorialPlusCombinedErrorDifferent =>
+      'The right cell is linked to the middle one with \'×\' — it must differ from it.';
+
+  @override
+  String get tutorialPlusPracticeTitle => 'Practice Round';
+
+  @override
+  String get tutorialPlusPracticeBody =>
+      'Use the \'=\' and \'×\' constraints together with the classic rules to fill the empty cells.';
+
+  @override
+  String get tutorialPlusPracticeErrorEqual =>
+      'Cell B is linked to A with \'=\' — it must take A\'s value.';
+
+  @override
+  String get tutorialPlusFinishTitle => 'You\'re Ready for Binarix+!';
+
+  @override
+  String get tutorialPlusFinishRule1 =>
+      'Cells linked by \'=\' must share the same value.';
+
+  @override
+  String get tutorialPlusFinishRule2 =>
+      'Cells linked by \'×\' must have different values.';
+
+  @override
+  String get tutorialPlusFinishRule3 => 'The classic Takuzu rules still apply.';
 }

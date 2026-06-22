@@ -12,9 +12,6 @@ import 'package:binarix/features/settings/presentation/pages/settings_page.dart'
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
 import 'package:binarix/features/statistics/presentation/pages/statistics_page.dart';
 import 'package:binarix/features/splash/presentation/pages/splash_page.dart';
-import 'package:binarix/features/tutorial/tutorial_classic_page.dart';
-import 'package:binarix/features/tutorial/tutorial_page.dart';
-import 'package:binarix/features/tutorial/tutorial_plus_page.dart';
 
 /// Uygulama rota tanımları.
 ///
@@ -28,9 +25,6 @@ abstract final class AppRoutes {
   static const String statistics      = '/statistics';
   static const String achievements    = '/achievements';
   static const String dailyPuzzleCalendar = '/daily-puzzle-calendar';
-  static const String tutorial        = '/tutorial';
-  static const String tutorialClassic = '/tutorial-classic';
-  static const String tutorialPlus    = '/tutorial-plus';
 
   static Map<String, WidgetBuilder> get routes => {
         splash: (_) => const SplashPage(),
@@ -41,7 +35,6 @@ abstract final class AppRoutes {
             ),
         achievements: (_) => const AchievementsPage(),
         dailyPuzzleCalendar: (_) => const DailyPuzzleCalendarPage(),
-        tutorialPlus: (_) => const TutorialPlusPage(),
       };
 
   /// `/game` için özel fade + scale geçişi sağlar.
@@ -49,24 +42,13 @@ abstract final class AppRoutes {
   /// `routes` haritasında bulunmayan rota adları buraya düşer; diğer tüm
   /// rotalar [routes] üzerinden varsayılan [MaterialPageRoute] ile açılır.
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    // Splash → menü/tutorial: saf fade geçişi
-    if (settings.name == menu ||
-        settings.name == tutorialClassic ||
-        settings.name == tutorial) {
+    // Splash → menü: saf fade geçişi
+    if (settings.name == menu) {
       return PageRouteBuilder<void>(
         settings: settings,
         transitionDuration: const Duration(milliseconds: 500),
         reverseTransitionDuration: const Duration(milliseconds: 300),
-        pageBuilder: (context, _, __) {
-          if (settings.name == tutorialClassic) {
-            final args = settings.arguments as Map<String, dynamic>? ?? {};
-            return TutorialClassicPage(
-              fromFirstLaunch: args['fromFirstLaunch'] as bool? ?? false,
-            );
-          }
-          if (settings.name == tutorial) return const TutorialPage();
-          return const MainWrapper();
-        },
+        pageBuilder: (context, _, __) => const MainWrapper(),
         transitionsBuilder: (_, animation, __, child) => FadeTransition(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
           child:   child,

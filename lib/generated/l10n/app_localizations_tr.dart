@@ -658,108 +658,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get puzzleIdInvalid => 'Geçersiz ID. Örnek: BX-6-H-C-2CRPQ7KS';
 
   @override
-  String get tutorialSkip => 'Atla';
-
-  @override
-  String get tutorialNext => 'Devam';
-
-  @override
-  String get tutorialFinish => 'Oynamaya Başla!';
-
-  @override
-  String get tutorialSelectTitle => 'Nasıl Oynanır?';
-
-  @override
-  String get tutorialSelectClassicLabel => 'Classic Modu';
-
-  @override
-  String get tutorialSelectClassicDesc =>
-      '4×4 tahtada 3 temel Takuzu kuralını öğren';
-
-  @override
-  String get tutorialSelectPlusLabel => 'Binary+ Modu';
-
-  @override
-  String get tutorialSelectPlusDesc => '= ve × kısıtlarını keşfet';
-
-  @override
-  String get tutorialClassicTitle => 'Classic Öğreticisi';
-
-  @override
-  String get tutorialPlusTitle => 'Binary+ Öğreticisi';
-
-  @override
-  String get tutorial_c_1_title => 'Üçlü Yasak';
-
-  @override
-  String get tutorial_c_1_desc =>
-      'Bir satır veya sütunda yan yana 3 veya daha fazla aynı sembol olamaz. Vurgulanan hücreye doğru değeri yerleştir.';
-
-  @override
-  String get tutorial_c_2_title => 'Denge Şart';
-
-  @override
-  String get tutorial_c_2_desc =>
-      'Her satır ve sütun eşit sayıda 0 ve 1 içermelidir. Dengeyi sağlayan değer hangisi?';
-
-  @override
-  String get tutorial_c_3_title => 'Her Satır Benzersiz';
-
-  @override
-  String get tutorial_c_3_desc =>
-      'İki satır ya da iki sütun birbirinin aynısı olamaz. Turuncu referans satırına bak — 2. satırı farklı yap!';
-
-  @override
-  String get tutorial_c_4_title => 'Uygulama Turu';
-
-  @override
-  String get tutorial_c_4_desc =>
-      'Tüm üç kuralı uygulayarak vurgulanmış iki hücreyi doldur. Başarılar!';
-
-  @override
-  String get tutorial_p_1_title => '= İşareti';
-
-  @override
-  String get tutorial_p_1_desc =>
-      'İki bitişik hücre arasındaki = işareti, ikisinin AYNI değere sahip olması gerektiğini gösterir. Soldaki hücreye bak ve eşleştir!';
-
-  @override
-  String get tutorial_p_2_title => '× İşareti';
-
-  @override
-  String get tutorial_p_2_desc =>
-      'İki bitişik hücre arasındaki × işareti, ikisinin FARKLI değerlere sahip olması gerektiğini gösterir. Soldaki hücreye bak ve tersini seç!';
-
-  @override
-  String get tutorial_p_3_title => 'Kombine Kısıtlar';
-
-  @override
-  String get tutorial_p_3_desc =>
-      'Bir hücre aynı anda birden fazla kısıta bağlı olabilir. Her = ve × işaretini sırayla uygula.';
-
-  @override
-  String get tutorialTryAgain => 'Yanlış — tekrar dene!';
-
-  @override
-  String get tutorialCorrect => 'Doğru! Devam ediyoruz...';
-
-  @override
-  String get tutorialCorrectMove => 'Doğru Hamle!';
-
-  @override
-  String get tutorialReady => 'Artık Hazırsın!';
-
-  @override
-  String get tutorialCompleteTitle => 'Harika İş!';
-
-  @override
-  String get tutorial_p_4_title => 'Uygulama Turu';
-
-  @override
-  String get tutorial_p_4_desc =>
-      '= ve × kısıtlarını ve Takuzu kurallarını kullanarak boş hücreleri doldur!';
-
-  @override
   String get showErrors => 'Hataları Göster';
 
   @override
@@ -850,6 +748,35 @@ class AppLocalizationsTr extends AppLocalizations {
       'İhlal: Aynı satır veya sütun tekrar edemez!';
 
   @override
+  String get lineTypeRow => 'Satır';
+
+  @override
+  String get lineTypeCol => 'Sütun';
+
+  @override
+  String violationConsecutiveAt(String lineType, int index, int value) {
+    return '$lineType $index: yan yana 3 tane $value olamaz.';
+  }
+
+  @override
+  String violationImbalanceAt(String lineType, int index) {
+    return '$lineType $index: 0 ve 1 sayısı eşit değil.';
+  }
+
+  @override
+  String violationDuplicateAt(String lineType, int index, int otherIndex) {
+    return '$lineType $index, $lineType $otherIndex ile birebir aynı.';
+  }
+
+  @override
+  String violationMoreCount(int count) {
+    return '(+$count ihlal daha)';
+  }
+
+  @override
+  String get showErrorsNoneFound => 'Kural ihlali bulunamadı.';
+
+  @override
   String timerSemanticLabel(String minutes, String seconds) {
     return 'Süre: $minutes dakika $seconds saniye';
   }
@@ -887,6 +814,17 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String nextRankIn(int count) {
     return 'Sonraki unvana $count başarım';
+  }
+
+  @override
+  String get profileLevel => 'Seviye';
+
+  @override
+  String get levelUpTitle => 'Seviye Atladın!';
+
+  @override
+  String nextLevelIn(int count) {
+    return 'Sonraki seviyeye $count bulmaca';
   }
 
   @override
@@ -1065,4 +1003,185 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gotIt => 'Anladım';
+
+  @override
+  String get howToPlay => 'Nasıl Oynanır?';
+
+  @override
+  String get settingsBackgroundTheme => 'Arka Plan Teması';
+
+  @override
+  String get bgPaletteVanillaCloud => 'Vanilya Bulutu';
+
+  @override
+  String get bgPaletteMintCream => 'Nane Kremi';
+
+  @override
+  String get bgPaletteBlushPink => 'Pudra Pembe';
+
+  @override
+  String get bgPaletteLavenderMist => 'Lavanta Pus';
+
+  @override
+  String get bgPaletteSkyBlue => 'Gök Mavisi';
+
+  @override
+  String get bgPalettePeachSorbet => 'Şeftali Sorbe';
+
+  @override
+  String get bgPaletteSageWhisper => 'Adaçayı Fısıltısı';
+
+  @override
+  String get bgPaletteSandDune => 'Kum Tepesi';
+
+  @override
+  String get tutorialWelcomeTitle => 'Binarix\'e Hoş Geldin';
+
+  @override
+  String get tutorialWelcomeBody =>
+      'Eğer bu oyunda yeniysen mutlaka eğitici ekranı oyna. Zaten biliyorsan bu ekranı geçebilirsin.';
+
+  @override
+  String get tutorialPlayButton => 'Eğiticiyi Oyna';
+
+  @override
+  String get tutorialSkipButton => 'Zaten Biliyorum';
+
+  @override
+  String get tutorialCellTapTitle => 'Hücreye tıkla';
+
+  @override
+  String get tutorialCellTapBody =>
+      'Her hücre tıklandıkça 0 → 1 → boş sırasıyla döner.';
+
+  @override
+  String get tutorialRule1Title => 'Kural 1 — Eşit sayıda 0 ve 1';
+
+  @override
+  String get tutorialRule1Body =>
+      'Her satır ve sütunda eşit sayıda 0 ve 1 olmalı. Bu 4\'lük satırda 2 adet 0, 2 adet 1 gerekiyor.';
+
+  @override
+  String tutorialRule1ErrorCount(int zeros, int ones) {
+    return 'Şu an $zeros×0 ve $ones×1 var — her değerden tam 2 tane olmalı.';
+  }
+
+  @override
+  String get tutorialRule1ErrorConsecutive =>
+      'Ardışık 3 aynı rakam var — bu kurallara aykırı. Farklı bir kombinasyon dene.';
+
+  @override
+  String get tutorialRule2Title => 'Kural 2 — Ardışık 3 aynı rakam yasak';
+
+  @override
+  String get tutorialRule2Body =>
+      'Yan yana ya da alt alta 3 aynı rakam olamaz. İki tane 1 var — devamına ne koymalısın?';
+
+  @override
+  String get tutorialRule2ErrorOnes =>
+      '1, 1, 1 oldu — yan yana 3 aynı rakam yasak. 0 koymalısın.';
+
+  @override
+  String get tutorialRule3Title =>
+      'Kural 3 — Satırlar birbirinin aynısı olamaz';
+
+  @override
+  String get tutorialRule3Body =>
+      'İki satır (ya da sütun) aynı olamaz. İkinci satırı birinciden farklı olacak şekilde tamamla.';
+
+  @override
+  String tutorialRule3ErrorCount(int zeros, int ones) {
+    return 'İkinci satırda $zeros×0 ve $ones×1 var — her değerden 2 tane olmalı.';
+  }
+
+  @override
+  String get tutorialRule3ErrorConsecutive =>
+      'İkinci satırda ardışık 3 aynı rakam var — bu yasak.';
+
+  @override
+  String get tutorialRule3ErrorDuplicate =>
+      'İki satır birbirinin aynısı — her satır farklı olmalı.';
+
+  @override
+  String get tutorialFinishTitle => 'Artık hazırsın!';
+
+  @override
+  String get tutorialFinishRule1 =>
+      'Her satır ve sütunda eşit sayıda 0 ve 1 olmalı.';
+
+  @override
+  String get tutorialFinishRule2 =>
+      'Yan yana ya da alt alta 3 aynı rakam olamaz.';
+
+  @override
+  String get tutorialFinishRule3 =>
+      'Hiçbir iki satır veya sütun birbirinin aynısı olamaz.';
+
+  @override
+  String get tutorialStartPlayingButton => 'Oynamaya Başla';
+
+  @override
+  String get tutorialContinueButton => 'Devam';
+
+  @override
+  String get tutorialPlusEqualTitle => 'Kural — \'=\' İşareti';
+
+  @override
+  String get tutorialPlusEqualBody =>
+      'İki hücre arasındaki \'=\' işareti, ikisinin aynı değere sahip olması gerektiğini gösterir. Verili hücreye bak ve eşleştir!';
+
+  @override
+  String get tutorialPlusEqualError =>
+      'Yanlış — \'=\' işareti aynı değeri gerektirir. Verili hücreyle eşleşmiyor.';
+
+  @override
+  String get tutorialPlusDifferentTitle => 'Kural — \'×\' İşareti';
+
+  @override
+  String get tutorialPlusDifferentBody =>
+      'İki hücre arasındaki \'×\' işareti, ikisinin farklı değerlere sahip olması gerektiğini gösterir. Verili hücrenin tersini seç!';
+
+  @override
+  String get tutorialPlusDifferentError =>
+      'Yanlış — \'×\' işareti farklı değer gerektirir. Verili hücreyle aynı olamaz.';
+
+  @override
+  String get tutorialPlusCombinedTitle => 'Kombine Kısıtlar';
+
+  @override
+  String get tutorialPlusCombinedBody =>
+      'Bir hücre aynı anda birden fazla kısıta bağlı olabilir. Ortadaki hücre hem \'=\' hem \'×\' işaretine bağlı — her birini sırayla uygula.';
+
+  @override
+  String get tutorialPlusCombinedErrorEqual =>
+      'Ortadaki hücre soldakiyle \'=\' bağlı — aynı değeri almalı.';
+
+  @override
+  String get tutorialPlusCombinedErrorDifferent =>
+      'Sağdaki hücre ortadakiyle \'×\' bağlı — farklı değer almalı.';
+
+  @override
+  String get tutorialPlusPracticeTitle => 'Uygulama Turu';
+
+  @override
+  String get tutorialPlusPracticeBody =>
+      '= ve × kısıtlarını klasik kurallarla birlikte kullanarak boş hücreleri doldur.';
+
+  @override
+  String get tutorialPlusPracticeErrorEqual =>
+      'B hücresi A ile \'=\' bağlı — A\'nın değerini almalı.';
+
+  @override
+  String get tutorialPlusFinishTitle => 'Binarix+\'a Hazırsın!';
+
+  @override
+  String get tutorialPlusFinishRule1 =>
+      '\'=\' işaretli hücreler aynı değeri almalı.';
+
+  @override
+  String get tutorialPlusFinishRule2 =>
+      '\'×\' işaretli hücreler farklı değer almalı.';
+
+  @override
+  String get tutorialPlusFinishRule3 => 'Klasik Takuzu kuralları hâlâ geçerli.';
 }

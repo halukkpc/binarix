@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:binarix/app/routes.dart';
-import 'package:binarix/core/di/injection_container.dart' as di;
-import 'package:binarix/features/tutorial/tutorial_manager.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -48,17 +45,7 @@ class _SplashPageState extends State<SplashPage>
 
   Future<void> _navigate() async {
     if (!mounted) return;
-
-    final mgr         = TutorialManager(di.sl<SharedPreferences>());
-    final destination = mgr.isFirstLaunchShown
-        ? AppRoutes.menu
-        : AppRoutes.tutorialClassic;
-    final args = mgr.isFirstLaunchShown ? null : {'fromFirstLaunch': true};
-
-    await Navigator.of(context).pushReplacementNamed(
-      destination,
-      arguments: args,
-    );
+    await Navigator.of(context).pushReplacementNamed(AppRoutes.menu);
   }
 
   Animation<double> get _titleFade => CurvedAnimation(
@@ -82,7 +69,8 @@ class _SplashPageState extends State<SplashPage>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg     = isDark ? const Color(0xFF111114) : const Color(0xFFF5EFE8);
+    // Açık temada arka plan [SoftBubbleBackground] tarafından sağlanır.
+    final bg     = isDark ? const Color(0xFF111114) : Colors.transparent;
     final title  = isDark ? Colors.white : const Color(0xFF3A3028);
     final sub    = isDark
         ? Colors.white.withValues(alpha: 0.45)

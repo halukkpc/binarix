@@ -44,7 +44,9 @@ abstract final class AppCoreTheme {
       inversePrimary: ColorTokens.primaryLight,
     );
 
-    return _buildTheme(cs, ColorTokens.background);
+    // Şeffaf: gerçek arka plan [SoftBubbleBackground] tarafından
+    // MaterialApp.builder seviyesinde, tüm ekranların altında çizilir.
+    return _buildTheme(cs, Colors.transparent);
   }
 
   // ── Dark Theme ────────────────────────────────────────────────────────────

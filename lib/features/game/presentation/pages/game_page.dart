@@ -17,6 +17,8 @@ import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
+import 'package:binarix/features/achievements/presentation/widgets/achievement_toast.dart';
+import 'package:binarix/features/achievements/presentation/widgets/level_up_toast.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
@@ -25,8 +27,10 @@ import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
+import 'package:binarix/features/game/domain/entities/line_violation.dart';
 import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/game/domain/repositories/game_repository.dart';
+import 'package:binarix/features/game/domain/services/board_violation_scanner.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/bloc/game_state.dart';
@@ -336,7 +340,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     return BlocBuilder<SettingsCubit, SettingsState>(
       buildWhen: (prev, curr) =>
           prev.colorBlindMode != curr.colorBlindMode ||
-          prev.showErrors     != curr.showErrors     ||
           prev.showTimer      != curr.showTimer      ||
           prev.hapticEnabled  != curr.hapticEnabled,
       builder: (context, settings) => SafeArea(
@@ -357,15 +360,18 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     interactive:    state is GameInProgress,
                     constraints:    session.constraints,
                     colorBlindMode: settings.colorBlindMode,
-                    showErrors:     settings.showErrors,
+                    violatingRows:  session.violatingRows,
+                    violatingCols:  session.violatingCols,
                     hapticEnabled:  settings.hapticEnabled,
                   ),
                 ),
               ),
             ),
 
-            // 3. İPUCU MESAJI: Butonların üzerinde
-            if (state is GameInProgress && session.lastHintMessage != null)
+            // 3. MESAJ PANELİ: İpucu ya da hata taraması sonucu (Butonların üzerinde)
+            if (state is GameInProgress && session.violations.isNotEmpty)
+              _ViolationMessagePanel(violations: session.violations)
+            else if (state is GameInProgress && session.lastHintMessage != null)
               _HintMessagePanel(message: session.lastHintMessage!),
 
             // 4. BUTONLAR: Alt kısımda yatay sıra
@@ -392,6 +398,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                       icon: Icons.refresh_rounded,
                       label: l10n.reset,
                       onTap: () => _confirmReset(context),
+                    ),
+                    _GameActionButton(
+                      icon: Icons.error_outline_rounded,
+                      label: l10n.showErrors,
+                      onTap: () => _onShowErrorsTapped(context, session),
                     ),
                   ],
                 ),
@@ -550,7 +561,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                : SessionSlot.difficulty;
     await di.sl<GameRepository>().clearSavedSession(slot: slot);
     final s = state.session;
-    final unlocked = await cubit.checkAfterGame(
+    final result = await cubit.checkAfterGame(
       gridSize:   s.gridSize,
       difficulty: s.difficulty,
       elapsed:    s.elapsed,
@@ -559,32 +570,39 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       undoCount:  s.undoCount,
       gameMode:   s.gameMode,
     );
-    if (!context.mounted || unlocked.isEmpty) {
+    final unlocked    = result.unlocked;
+    final leveledUpTo = result.leveledUpTo;
+    if (!context.mounted || (unlocked.isEmpty && leveledUpTo == null)) {
       return;
     }
     // Kısa bir gecikme — tamamlama dialogu açılsın, sonra toast göster
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (!context.mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    for (final _ in unlocked) {
+    // Seviye atlama, genel ilerlemeyi gösterdiği için önce gösterilir.
+    if (leveledUpTo != null) {
+      LevelUpToast.show(context, leveledUpTo);
+      await Future<void>.delayed(const Duration(milliseconds: 3200));
+    }
+    for (final achievement in unlocked) {
       if (!context.mounted) break;
+      AchievementToast.show(context, achievement);
+      await Future<void>.delayed(const Duration(milliseconds: 3200));
+    }
+  }
+
+  void _onShowErrorsTapped(BuildContext context, GameSession session) {
+    if (scanBoardViolations(session.board).isEmpty) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            '🏆 ${l10n.achievementUnlocked}',
-            style: const TextStyle(
-              fontWeight:          FontWeight.w700,
-              leadingDistribution: TextLeadingDistribution.even,
-            ),
-          ),
-          duration:        const Duration(seconds: 2),
-          behavior:        SnackBarBehavior.floating,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          content:  Text(l10n.showErrorsNoneFound),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 2200));
+      return;
     }
+    context.read<GameBloc>().add(const ErrorsCheckRequested());
   }
 
   void _onHintTapped(BuildContext context, int hintsUsed) {
@@ -882,6 +900,69 @@ class _InfoRowCopyable extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ViolationMessagePanel extends StatelessWidget {
+  const _ViolationMessagePanel({required this.violations});
+  final List<LineViolation> violations;
+
+  String _format(AppLocalizations l10n, LineViolation v) {
+    final lineType = v.isRow ? l10n.lineTypeRow : l10n.lineTypeCol;
+    final index     = v.index + 1;
+    return switch (v.kind) {
+      ViolationKind.consecutive =>
+        l10n.violationConsecutiveAt(lineType, index, v.value ?? 0),
+      ViolationKind.imbalance =>
+        l10n.violationImbalanceAt(lineType, index),
+      ViolationKind.duplicate =>
+        l10n.violationDuplicateAt(lineType, index, (v.otherIndex ?? 0) + 1),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n    = AppLocalizations.of(context)!;
+    final isDark  = Theme.of(context).brightness == Brightness.dark;
+
+    final bgColor   = isDark ? ColorTokens.errorContainerDk : ColorTokens.errorContainer;
+    final iconColor = isDark ? ColorTokens.errorDk : ColorTokens.error;
+    final textColor = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+
+    var message = _format(l10n, violations.first);
+    if (violations.length > 1) {
+      message = '$message ${l10n.violationMoreCount(violations.length - 1)}';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.sm),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: Spacing.brLg,
+          boxShadow: Spacing.cardShadow,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline_rounded, size: 18, color: iconColor),
+            const SizedBox(width: Spacing.sm),
+            Expanded(
+              child: Text(
+                message,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color:      textColor,
+                  fontWeight: FontWeight.w600,
+                  height:     1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

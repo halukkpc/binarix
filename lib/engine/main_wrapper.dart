@@ -47,7 +47,8 @@ class _MainWrapperState extends State<MainWrapper> {
     final l10n   = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? ColorTokens.backgroundDk : ColorTokens.background,
+      // Açık temada arka plan [SoftBubbleBackground] tarafından sağlanır.
+      backgroundColor: isDark ? ColorTokens.backgroundDk : Colors.transparent,
       bottomNavigationBar: _BottomNav(
         selectedIndex: _selectedIndex,
         onTap: (i) => setState(() => _selectedIndex = i),

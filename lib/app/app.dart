@@ -9,8 +9,16 @@ import 'package:binarix/features/achievements/presentation/cubit/achievement_cub
 import 'package:binarix/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
+import 'package:binarix/features/tutorial/tutorial_bloc.dart';
+import 'package:binarix/features/tutorial/tutorial_event.dart';
+import 'package:binarix/features/tutorial/tutorial_screen.dart';
+import 'package:binarix/features/tutorial/tutorial_state.dart';
 import 'package:binarix/core/theme/app_theme.dart';
+import 'package:binarix/core/widgets/soft_bubble_background.dart';
 import 'package:binarix/app/routes.dart';
+
+/// Tüm rotaların üstünde tutorial overlay'ini push/pop edebilmek için.
+final GlobalKey<NavigatorState> tutorialNavigatorKey = GlobalKey<NavigatorState>();
 
 class BinarixApp extends StatelessWidget {
   const BinarixApp({super.key});
@@ -28,6 +36,9 @@ class BinarixApp extends StatelessWidget {
         BlocProvider<AuthCubit>(
           create: (_) => di.sl<AuthCubit>()..initialize(),
         ),
+        BlocProvider<TutorialBloc>(
+          create: (_) => di.sl<TutorialBloc>()..add(const TutorialStarted()),
+        ),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         buildWhen: (prev, curr) =>
@@ -36,6 +47,7 @@ class BinarixApp extends StatelessWidget {
           return MaterialApp(
             title: 'Binarix',
             debugShowCheckedModeBanner: false,
+            navigatorKey: tutorialNavigatorKey,
             theme: AppCoreTheme.lightTheme(),
             darkTheme: AppCoreTheme.darkTheme(),
             themeMode: settings.themeMode,
@@ -58,12 +70,23 @@ class BinarixApp extends StatelessWidget {
               // açık temada koyu ikon, koyu temada açık ikon.
               final isDark =
                   Theme.of(context).brightness == Brightness.dark;
-              return AnnotatedRegion<SystemUiOverlayStyle>(
-                value: (isDark
-                        ? SystemUiOverlayStyle.light
-                        : SystemUiOverlayStyle.dark)
-                    .copyWith(statusBarColor: Colors.transparent),
-                child: child!,
+              return BlocListener<TutorialBloc, TutorialState>(
+                listenWhen: (prev, curr) =>
+                    !prev.isVisible && curr.isVisible,
+                listener: (context, state) {
+                  tutorialNavigatorKey.currentState?.push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TutorialScreen(),
+                    ),
+                  );
+                },
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: (isDark
+                          ? SystemUiOverlayStyle.light
+                          : SystemUiOverlayStyle.dark)
+                      .copyWith(statusBarColor: Colors.transparent),
+                  child: SoftBubbleBackground(child: child!),
+                ),
               );
             },
           );

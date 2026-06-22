@@ -8,6 +8,7 @@ import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/domain/entities/cell.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
+import 'package:binarix/features/game/domain/services/board_violation_scanner.dart';
 import 'package:binarix/features/game/domain/usecases/calculate_score.dart';
 import 'package:binarix/features/game/domain/usecases/check_completion.dart';
 import 'package:binarix/features/game/domain/usecases/generate_puzzle.dart';
@@ -55,6 +56,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     on<HintRequested>(_onHintRequested);
     on<UndoRequested>(_onUndoRequested);
     on<BoardReset>(_onBoardReset);
+    on<ErrorsCheckRequested>(_onErrorsCheckRequested);
     on<GamePaused>(_onGamePaused);
     on<GameResumed>(_onGameResumed);
   }
@@ -164,6 +166,8 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       errorCount: placedHasViolation
           ? session.errorCount + 1
           : session.errorCount,
+      // Hamle sonrası önceki "Hataları Göster" taraması geçersiz kalır.
+      violations: const [],
     );
 
     // Tamamlanma kontrolü
@@ -227,6 +231,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       board:           newBoard,
       hintsUsed:       session.hintsUsed + 1,
       lastHintMessage: hint.message,
+      violations:      const [],
     );
 
     final completed = await _checkCompletion(newBoard);
@@ -248,9 +253,10 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     final undoStack = [...current.session.undoStack];
     final prevBoard = undoStack.removeLast();
     final newSession = current.session.copyWith(
-      board:     prevBoard,
-      undoStack: undoStack,
-      undoCount: current.session.undoCount + 1,
+      board:      prevBoard,
+      undoStack:  undoStack,
+      undoCount:  current.session.undoCount + 1,
+      violations: const [],
     );
     emit(current.copyWith(session: newSession));
   }
@@ -274,9 +280,25 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
     emit(current.copyWith(
       session: session.copyWith(
-        board:     resetBoard,
-        undoStack: const [],
+        board:      resetBoard,
+        undoStack:  const [],
+        violations: const [],
       ),
+    ));
+  }
+
+  /// "Hataları Göster" — tüm tahta taranır, ihlalli satır/sütunlar
+  /// session.violations'a yazılır; görsel vurgu BoardWidget'ta tetiklenir.
+  void _onErrorsCheckRequested(
+    ErrorsCheckRequested event,
+    Emitter<GameState> emit,
+  ) {
+    final current = state;
+    if (current is! GameInProgress) return;
+
+    final violations = scanBoardViolations(current.session.board);
+    emit(current.copyWith(
+      session: current.session.copyWith(violations: violations),
     ));
   }
 

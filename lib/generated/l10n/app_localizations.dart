@@ -1351,192 +1351,6 @@ abstract class AppLocalizations {
   /// **'Invalid ID. Example: BX-6-H-C-2CRPQ7KS'**
   String get puzzleIdInvalid;
 
-  /// No description provided for @tutorialSkip.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip'**
-  String get tutorialSkip;
-
-  /// No description provided for @tutorialNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get tutorialNext;
-
-  /// No description provided for @tutorialFinish.
-  ///
-  /// In en, this message translates to:
-  /// **'Play Now!'**
-  String get tutorialFinish;
-
-  /// No description provided for @tutorialSelectTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How to Play?'**
-  String get tutorialSelectTitle;
-
-  /// No description provided for @tutorialSelectClassicLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Classic Mode'**
-  String get tutorialSelectClassicLabel;
-
-  /// No description provided for @tutorialSelectClassicDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Learn the 3 core Takuzu rules on a 4×4 board'**
-  String get tutorialSelectClassicDesc;
-
-  /// No description provided for @tutorialSelectPlusLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Binary+ Mode'**
-  String get tutorialSelectPlusLabel;
-
-  /// No description provided for @tutorialSelectPlusDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Learn the = and × constraints'**
-  String get tutorialSelectPlusDesc;
-
-  /// No description provided for @tutorialClassicTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Classic Tutorial'**
-  String get tutorialClassicTitle;
-
-  /// No description provided for @tutorialPlusTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Binary+ Tutorial'**
-  String get tutorialPlusTitle;
-
-  /// No description provided for @tutorial_c_1_title.
-  ///
-  /// In en, this message translates to:
-  /// **'No Three in a Row'**
-  String get tutorial_c_1_title;
-
-  /// No description provided for @tutorial_c_1_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'You can never have 3 or more identical symbols adjacent in the same row or column. Tap the highlighted cell to place the correct value.'**
-  String get tutorial_c_1_desc;
-
-  /// No description provided for @tutorial_c_2_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep It Balanced'**
-  String get tutorial_c_2_title;
-
-  /// No description provided for @tutorial_c_2_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Every row and column must contain exactly equal numbers of 0s and 1s. Which value completes the balance?'**
-  String get tutorial_c_2_desc;
-
-  /// No description provided for @tutorial_c_3_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Every Row Is Unique'**
-  String get tutorial_c_3_title;
-
-  /// No description provided for @tutorial_c_3_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'No two rows or two columns can be identical. The amber row is your reference — make Row 2 different from it!'**
-  String get tutorial_c_3_desc;
-
-  /// No description provided for @tutorial_c_4_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Practice Round'**
-  String get tutorial_c_4_title;
-
-  /// No description provided for @tutorial_c_4_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply all three rules and fill in the two highlighted cells. You\'ve got this!'**
-  String get tutorial_c_4_desc;
-
-  /// No description provided for @tutorial_p_1_title.
-  ///
-  /// In en, this message translates to:
-  /// **'The = Sign'**
-  String get tutorial_p_1_title;
-
-  /// No description provided for @tutorial_p_1_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'A = between two adjacent cells means they must have the SAME value. Look at the given cell and match it!'**
-  String get tutorial_p_1_desc;
-
-  /// No description provided for @tutorial_p_2_title.
-  ///
-  /// In en, this message translates to:
-  /// **'The × Sign'**
-  String get tutorial_p_2_title;
-
-  /// No description provided for @tutorial_p_2_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'A × between two adjacent cells means they must have DIFFERENT values. Look at the given cell and pick the opposite!'**
-  String get tutorial_p_2_desc;
-
-  /// No description provided for @tutorial_p_3_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Combined Constraints'**
-  String get tutorial_p_3_title;
-
-  /// No description provided for @tutorial_p_3_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'One cell can be connected to multiple constraints at once. Apply each = and × sign one step at a time.'**
-  String get tutorial_p_3_desc;
-
-  /// No description provided for @tutorialTryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Not quite — try again!'**
-  String get tutorialTryAgain;
-
-  /// No description provided for @tutorialCorrect.
-  ///
-  /// In en, this message translates to:
-  /// **'Correct! Moving on...'**
-  String get tutorialCorrect;
-
-  /// No description provided for @tutorialCorrectMove.
-  ///
-  /// In en, this message translates to:
-  /// **'Correct Move!'**
-  String get tutorialCorrectMove;
-
-  /// No description provided for @tutorialReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Now You\'re Ready!'**
-  String get tutorialReady;
-
-  /// No description provided for @tutorialCompleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Great Job!'**
-  String get tutorialCompleteTitle;
-
-  /// No description provided for @tutorial_p_4_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Practice Round'**
-  String get tutorial_p_4_title;
-
-  /// No description provided for @tutorial_p_4_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Use = and × constraints along with Takuzu rules to fill the empty cells!'**
-  String get tutorial_p_4_desc;
-
   /// No description provided for @showErrors.
   ///
   /// In en, this message translates to:
@@ -1705,6 +1519,48 @@ abstract class AppLocalizations {
   /// **'Violation: No two identical rows or columns allowed!'**
   String get violationDuplicate;
 
+  /// No description provided for @lineTypeRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row'**
+  String get lineTypeRow;
+
+  /// No description provided for @lineTypeCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get lineTypeCol;
+
+  /// No description provided for @violationConsecutiveAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{lineType} {index}: three {value}s in a row are not allowed.'**
+  String violationConsecutiveAt(String lineType, int index, int value);
+
+  /// No description provided for @violationImbalanceAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{lineType} {index}: the number of 0s and 1s is not equal.'**
+  String violationImbalanceAt(String lineType, int index);
+
+  /// No description provided for @violationDuplicateAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{lineType} {index} is identical to {lineType} {otherIndex}.'**
+  String violationDuplicateAt(String lineType, int index, int otherIndex);
+
+  /// No description provided for @violationMoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'(+{count} more)'**
+  String violationMoreCount(int count);
+
+  /// No description provided for @showErrorsNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule violations found.'**
+  String get showErrorsNoneFound;
+
   /// No description provided for @timerSemanticLabel.
   ///
   /// In en, this message translates to:
@@ -1770,6 +1626,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} achievements to next rank'**
   String nextRankIn(int count);
+
+  /// No description provided for @profileLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get profileLevel;
+
+  /// No description provided for @levelUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Level Up!'**
+  String get levelUpTitle;
+
+  /// No description provided for @nextLevelIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} puzzles to next level'**
+  String nextLevelIn(int count);
 
   /// No description provided for @shareError.
   ///
@@ -2094,6 +1968,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get gotIt;
+
+  /// No description provided for @howToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to Play?'**
+  String get howToPlay;
+
+  /// No description provided for @settingsBackgroundTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Background Theme'**
+  String get settingsBackgroundTheme;
+
+  /// No description provided for @bgPaletteVanillaCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Vanilla Cloud'**
+  String get bgPaletteVanillaCloud;
+
+  /// No description provided for @bgPaletteMintCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint Cream'**
+  String get bgPaletteMintCream;
+
+  /// No description provided for @bgPaletteBlushPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Blush Pink'**
+  String get bgPaletteBlushPink;
+
+  /// No description provided for @bgPaletteLavenderMist.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender Mist'**
+  String get bgPaletteLavenderMist;
+
+  /// No description provided for @bgPaletteSkyBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky Blue'**
+  String get bgPaletteSkyBlue;
+
+  /// No description provided for @bgPalettePeachSorbet.
+  ///
+  /// In en, this message translates to:
+  /// **'Peach Sorbet'**
+  String get bgPalettePeachSorbet;
+
+  /// No description provided for @bgPaletteSageWhisper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage Whisper'**
+  String get bgPaletteSageWhisper;
+
+  /// No description provided for @bgPaletteSandDune.
+  ///
+  /// In en, this message translates to:
+  /// **'Sand Dune'**
+  String get bgPaletteSandDune;
+
+  /// No description provided for @tutorialWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Binarix'**
+  String get tutorialWelcomeTitle;
+
+  /// No description provided for @tutorialWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you\'re new to this game, make sure to play the tutorial. If you already know it, you can skip this screen.'**
+  String get tutorialWelcomeBody;
+
+  /// No description provided for @tutorialPlayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Tutorial'**
+  String get tutorialPlayButton;
+
+  /// No description provided for @tutorialSkipButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I Already Know'**
+  String get tutorialSkipButton;
+
+  /// No description provided for @tutorialCellTapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the Cell'**
+  String get tutorialCellTapTitle;
+
+  /// No description provided for @tutorialCellTapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each tap cycles the cell through 0 → 1 → empty.'**
+  String get tutorialCellTapBody;
+
+  /// No description provided for @tutorialRule1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule 1 — Equal Number of 0s and 1s'**
+  String get tutorialRule1Title;
+
+  /// No description provided for @tutorialRule1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row and column must have an equal number of 0s and 1s. This row of 4 needs two 0s and two 1s.'**
+  String get tutorialRule1Body;
+
+  /// No description provided for @tutorialRule1ErrorCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Right now there are {zeros}×0 and {ones}×1 — each value needs exactly 2.'**
+  String tutorialRule1ErrorCount(int zeros, int ones);
+
+  /// No description provided for @tutorialRule1ErrorConsecutive.
+  ///
+  /// In en, this message translates to:
+  /// **'Three identical digits in a row break the rules — try a different combination.'**
+  String get tutorialRule1ErrorConsecutive;
+
+  /// No description provided for @tutorialRule2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule 2 — No Three in a Row'**
+  String get tutorialRule2Title;
+
+  /// No description provided for @tutorialRule2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Three identical digits can\'t be next to each other. There are already two 1s — what should come next?'**
+  String get tutorialRule2Body;
+
+  /// No description provided for @tutorialRule2ErrorOnes.
+  ///
+  /// In en, this message translates to:
+  /// **'That makes 1, 1, 1 — three in a row is not allowed. You should place a 0.'**
+  String get tutorialRule2ErrorOnes;
+
+  /// No description provided for @tutorialRule3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule 3 — No Duplicate Rows'**
+  String get tutorialRule3Title;
+
+  /// No description provided for @tutorialRule3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'No two rows (or columns) can be identical. Complete the second row so it\'s different from the first.'**
+  String get tutorialRule3Body;
+
+  /// No description provided for @tutorialRule3ErrorCount.
+  ///
+  /// In en, this message translates to:
+  /// **'The second row has {zeros}×0 and {ones}×1 — each value needs 2.'**
+  String tutorialRule3ErrorCount(int zeros, int ones);
+
+  /// No description provided for @tutorialRule3ErrorConsecutive.
+  ///
+  /// In en, this message translates to:
+  /// **'The second row has three identical digits in a row — that\'s not allowed.'**
+  String get tutorialRule3ErrorConsecutive;
+
+  /// No description provided for @tutorialRule3ErrorDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'The two rows are identical — every row must be different.'**
+  String get tutorialRule3ErrorDuplicate;
+
+  /// No description provided for @tutorialFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re Ready!'**
+  String get tutorialFinishTitle;
+
+  /// No description provided for @tutorialFinishRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Every row and column must have an equal number of 0s and 1s.'**
+  String get tutorialFinishRule1;
+
+  /// No description provided for @tutorialFinishRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Three identical digits can\'t be next to each other.'**
+  String get tutorialFinishRule2;
+
+  /// No description provided for @tutorialFinishRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'No two rows or columns can be identical.'**
+  String get tutorialFinishRule3;
+
+  /// No description provided for @tutorialStartPlayingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Playing'**
+  String get tutorialStartPlayingButton;
+
+  /// No description provided for @tutorialContinueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get tutorialContinueButton;
+
+  /// No description provided for @tutorialPlusEqualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule — The \'=\' Sign'**
+  String get tutorialPlusEqualTitle;
+
+  /// No description provided for @tutorialPlusEqualBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The \'=\' sign between two cells means they must share the same value. Look at the given cell and match it!'**
+  String get tutorialPlusEqualBody;
+
+  /// No description provided for @tutorialPlusEqualError.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong — the \'=\' sign requires the same value. It doesn\'t match the given cell.'**
+  String get tutorialPlusEqualError;
+
+  /// No description provided for @tutorialPlusDifferentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule — The \'×\' Sign'**
+  String get tutorialPlusDifferentTitle;
+
+  /// No description provided for @tutorialPlusDifferentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The \'×\' sign between two cells means they must have different values. Pick the opposite of the given cell!'**
+  String get tutorialPlusDifferentBody;
+
+  /// No description provided for @tutorialPlusDifferentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong — the \'×\' sign requires a different value. It can\'t match the given cell.'**
+  String get tutorialPlusDifferentError;
+
+  /// No description provided for @tutorialPlusCombinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined Constraints'**
+  String get tutorialPlusCombinedTitle;
+
+  /// No description provided for @tutorialPlusCombinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One cell can be linked to multiple constraints at once. The middle cell is connected to both an \'=\' and a \'×\' — apply each one in turn.'**
+  String get tutorialPlusCombinedBody;
+
+  /// No description provided for @tutorialPlusCombinedErrorEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'The middle cell is linked to the left one with \'=\' — it must match its value.'**
+  String get tutorialPlusCombinedErrorEqual;
+
+  /// No description provided for @tutorialPlusCombinedErrorDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'The right cell is linked to the middle one with \'×\' — it must differ from it.'**
+  String get tutorialPlusCombinedErrorDifferent;
+
+  /// No description provided for @tutorialPlusPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Round'**
+  String get tutorialPlusPracticeTitle;
+
+  /// No description provided for @tutorialPlusPracticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the \'=\' and \'×\' constraints together with the classic rules to fill the empty cells.'**
+  String get tutorialPlusPracticeBody;
+
+  /// No description provided for @tutorialPlusPracticeErrorEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell B is linked to A with \'=\' — it must take A\'s value.'**
+  String get tutorialPlusPracticeErrorEqual;
+
+  /// No description provided for @tutorialPlusFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re Ready for Binarix+!'**
+  String get tutorialPlusFinishTitle;
+
+  /// No description provided for @tutorialPlusFinishRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Cells linked by \'=\' must share the same value.'**
+  String get tutorialPlusFinishRule1;
+
+  /// No description provided for @tutorialPlusFinishRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cells linked by \'×\' must have different values.'**
+  String get tutorialPlusFinishRule2;
+
+  /// No description provided for @tutorialPlusFinishRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The classic Takuzu rules still apply.'**
+  String get tutorialPlusFinishRule3;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
+import 'package:binarix/features/game/domain/entities/line_violation.dart';
 import 'package:binarix/features/game/domain/entities/session_slot.dart';
 
 /// Tek bir oyun oturumunun tüm durumunu tutar.
@@ -19,6 +20,7 @@ class GameSession extends Equatable {
   final int              moveCount;
   final bool             isCompleted;
   final String?          lastHintMessage;
+  final List<LineViolation> violations;
   final List<Board>      undoStack;
   final GameMode         gameMode;
   final PlusConstraints  constraints;
@@ -38,6 +40,7 @@ class GameSession extends Equatable {
     this.moveCount   = 0,
     this.isCompleted = false,
     this.lastHintMessage,
+    this.violations  = const [],
     this.undoStack          = const [],
     this.gameMode           = GameMode.classic,
     this.constraints        = PlusConstraints.empty,
@@ -59,6 +62,7 @@ class GameSession extends Equatable {
     bool?             isCompleted,
     String?           lastHintMessage,
     bool              clearHintMessage = false,
+    List<LineViolation>? violations,
     List<Board>?      undoStack,
     GameMode?         gameMode,
     PlusConstraints?  constraints,
@@ -78,6 +82,7 @@ class GameSession extends Equatable {
         moveCount:   moveCount   ?? this.moveCount,
         isCompleted:     isCompleted     ?? this.isCompleted,
         lastHintMessage: clearHintMessage ? null : (lastHintMessage ?? this.lastHintMessage),
+        violations:      violations      ?? this.violations,
         undoStack:       undoStack       ?? this.undoStack,
         gameMode:    gameMode    ?? this.gameMode,
         constraints: constraints ?? this.constraints,
@@ -87,6 +92,12 @@ class GameSession extends Equatable {
       );
 
   bool get canUndo => undoStack.isNotEmpty;
+
+  Set<int> get violatingRows =>
+      {for (final v in violations) if (v.isRow) v.index};
+
+  Set<int> get violatingCols =>
+      {for (final v in violations) if (!v.isRow) v.index};
 
   SessionSlot get slot {
     if (isDaily)  return SessionSlot.daily;
@@ -98,6 +109,6 @@ class GameSession extends Equatable {
   List<Object?> get props => [
         board, solution, difficulty, gridSize,
         elapsed, hintsUsed, moveCount, isCompleted,
-        lastHintMessage, puzzleId,
+        lastHintMessage, violations, puzzleId,
       ];
 }

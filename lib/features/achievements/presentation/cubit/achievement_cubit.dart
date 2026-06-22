@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:binarix/core/services/player_level_service.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/achievements/domain/entities/achievement.dart';
@@ -65,8 +66,8 @@ class AchievementCubit extends Cubit<AchievementState> {
   // ── Oyun sonu kontrol ─────────────────────────────────
 
   /// Her bulmaca tamamlandığında çağrılır.
-  /// Yeni açılan başarımları döndürür (toast için).
-  Future<List<Achievement>> checkAfterGame({
+  /// Yeni açılan başarımları ve (varsa) yeni seviyeyi döndürür (toast için).
+  Future<({List<Achievement> unlocked, LevelInfo? leveledUpTo})> checkAfterGame({
     required int              gridSize,
     required TakuzuDifficulty difficulty,
     required Duration         elapsed,
@@ -265,7 +266,12 @@ class AchievementCubit extends Cubit<AchievementState> {
       emit(state.copyWith(achievements: state.achievements));
     }
 
-    return unlocked;
+    // Seviye atlandı mı? (total, bu fonksiyonun başında zaten +1 edildi)
+    final levelBefore = PlayerLevelService.levelFor(total - 1);
+    final levelAfter   = PlayerLevelService.levelFor(total);
+    final leveledUpTo  = levelAfter.level > levelBefore.level ? levelAfter : null;
+
+    return (unlocked: unlocked, leveledUpTo: leveledUpTo);
   }
 
   /// ARB başlık anahtarına göre başarım aç (ID kullanmadan).

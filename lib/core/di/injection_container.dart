@@ -32,6 +32,7 @@ import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart
 import 'package:binarix/features/statistics/domain/usecases/get_scores.dart';
 import 'package:binarix/features/statistics/domain/usecases/get_all_scores.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
+import 'package:binarix/features/tutorial/tutorial_bloc.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -131,6 +132,9 @@ Future<void> init() async {
   sl.registerLazySingleton(
     () => SettingsCubit(sl<SharedPreferences>(), sl<NotificationService>()),
   );
+
+  // ── Tutorial ──────────────────────────────────────────
+  sl.registerLazySingleton(() => TutorialBloc(sl<SharedPreferences>()));
 }
 
 Future<Database> _openDatabase() async {

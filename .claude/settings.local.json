@@ -116,7 +116,11 @@
       "Bash(identify android/app/src/main/res/drawable/background.png)",
       "Bash(Test-Path \"C:\\\\projects\\\\binarix\\\\android\\\\key.properties\")",
       "Bash(Test-Path \"C:\\\\projects\\\\binarix\\\\android\\\\app\\\\proguard-rules.pro\")",
-      "Bash(git -C \"C:\\\\projects\\\\binarix\" ls-files android/key.properties android/app/binarix-release.jks)"
+      "Bash(git -C \"C:\\\\projects\\\\binarix\" ls-files android/key.properties android/app/binarix-release.jks)",
+      "Bash(xargs grep -l \"tutorial\\\\|TutorialPage\\\\|TutorialManager\")",
+      "Bash(git checkout *)",
+      "Bash(node -e ' *)",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('lib/l10n/app_en.arb','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('lib/l10n/app_tr.arb','utf8'\\)\\); console.log\\('valid json'\\)\")"
     ]
   }
 }

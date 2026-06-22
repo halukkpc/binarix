@@ -65,6 +65,12 @@ final class BoardReset extends GameEvent {
   const BoardReset();
 }
 
+/// Kullanıcı "Hataları Göster" butonuna bastı — tahta taranır, ihlalli
+/// satır/sütunlar bulunur ve görsel olarak işaretlenir.
+final class ErrorsCheckRequested extends GameEvent {
+  const ErrorsCheckRequested();
+}
+
 /// Oyun duraklatıldı (bilgi paneli açıldı vb.) — timer durur.
 final class GamePaused extends GameEvent {
   const GamePaused();

@@ -6,15 +6,18 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 
-import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/services/haptic_service.dart';
+import 'package:binarix/core/theme/background_palette.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/widgets/atoms/pill_badge.dart';
 import 'package:binarix/core/widgets/molecules/settings_row.dart';
+import 'package:binarix/core/widgets/soft_bubble_background.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
+import 'package:binarix/features/tutorial/tutorial_bloc.dart';
+import 'package:binarix/features/tutorial/tutorial_event.dart';
 
 // ── URL sabitleri ─────────────────────────────────────────────────────────────
 const _kRateUrl    = 'https://play.google.com/store/apps/details?id=com.logiko.binarix';
@@ -107,14 +110,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   const _RowDivider(),
                   SettingsRow(
-                    icon:      Icons.error_outline_rounded,
-                    iconColor: primary,
-                    title:     l10n.showErrors,
-                    value:     state.showErrors,
-                    onChanged: (_) => cubit.toggleShowErrors(),
-                  ),
-                  const _RowDivider(),
-                  SettingsRow(
                     icon:      Icons.timer_outlined,
                     iconColor: primary,
                     title:     l10n.showTimer,
@@ -184,9 +179,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   const _RowDivider(),
                   _NavRow(
                     icon: Icons.help_outline_rounded,
-                    label: l10n.tutorialSelectTitle,
-                    onTap: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.tutorial),
+                    label: l10n.howToPlay,
+                    onTap: () => context
+                        .read<TutorialBloc>()
+                        .add(const TutorialStarted(force: true)),
+                  ),
+                  const _RowDivider(),
+                  _NavRow(
+                    icon: Icons.gradient_rounded,
+                    label: l10n.settingsBackgroundTheme,
+                    trailing: _paletteLabel(l10n, state.backgroundPalette),
+                    onTap: () => _showBackgroundPalettePicker(context, state, cubit, l10n),
                   ),
                 ]),
 
@@ -411,7 +414,76 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  // ── Arka plan teması seçici ───────────────────────────────────────────────────
+  void _showBackgroundPalettePicker(
+    BuildContext context,
+    SettingsState state,
+    SettingsCubit cubit,
+    AppLocalizations l10n,
+  ) {
+    final isDarkSheet = Theme.of(context).brightness == Brightness.dark;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: isDarkSheet ? ColorTokens.surfaceDk : ColorTokens.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(Spacing.radiusXl),
+        ),
+      ),
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.md, Spacing.sm, Spacing.md, Spacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _SheetHandle(),
+              const SizedBox(height: Spacing.md),
+              Text(
+                l10n.settingsBackgroundTheme,
+                style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: Spacing.md),
+              GridView.count(
+                crossAxisCount: 4,
+                shrinkWrap: true,
+                mainAxisSpacing: Spacing.sm,
+                crossAxisSpacing: Spacing.sm,
+                childAspectRatio: 0.78,
+                children: [
+                  for (final palette in BackgroundPalette.values)
+                    _PaletteOption(
+                      palette:  palette,
+                      label:    _paletteLabel(l10n, palette),
+                      selected: state.backgroundPalette == palette,
+                      onTap: () {
+                        cubit.setBackgroundPalette(palette);
+                        Navigator.pop(context);
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: Spacing.sm),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
 }
+
+String _paletteLabel(AppLocalizations l10n, BackgroundPalette palette) => switch (palette) {
+      BackgroundPalette.vanillaCloud  => l10n.bgPaletteVanillaCloud,
+      BackgroundPalette.mintCream     => l10n.bgPaletteMintCream,
+      BackgroundPalette.blushPink     => l10n.bgPaletteBlushPink,
+      BackgroundPalette.lavenderMist  => l10n.bgPaletteLavenderMist,
+      BackgroundPalette.skyBlue       => l10n.bgPaletteSkyBlue,
+      BackgroundPalette.peachSorbet   => l10n.bgPalettePeachSorbet,
+      BackgroundPalette.sageWhisper   => l10n.bgPaletteSageWhisper,
+      BackgroundPalette.sandDune      => l10n.bgPaletteSandDune,
+    };
 
 // ── Section Header ────────────────────────────────────────────────────────────
 
@@ -730,6 +802,82 @@ class _SheetOption extends StatelessWidget {
             if (selected) Icon(Icons.check_rounded, size: 18, color: primary),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Arka Plan Paleti Seçeneği ──────────────────────────────────────────────────
+
+class _PaletteOption extends StatelessWidget {
+  final BackgroundPalette palette;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _PaletteOption({
+    required this.palette,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark    = Theme.of(context).brightness == Brightness.dark;
+    final primary   = isDark ? ColorTokens.primaryDk   : ColorTokens.primary;
+    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+
+    return GestureDetector(
+      onTap: () { HapticService.instance.selectionClick(); onTap(); },
+      child: Column(
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: selected ? primary : Colors.transparent,
+                  width: 2,
+                ),
+                boxShadow: Spacing.chipShadow,
+              ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: BubblePalettePreview(palette: palette),
+                    ),
+                  ),
+                  if (selected)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(color: primary, shape: BoxShape.circle),
+                        child: const Icon(Icons.check_rounded, size: 12, color: Colors.white),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.labelSmall.copyWith(
+              fontSize:   10,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              color:      selected ? onSurface : onVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

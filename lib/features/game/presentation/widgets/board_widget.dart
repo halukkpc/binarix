@@ -1,43 +1,43 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/theme/spacing.dart';
-import 'package:binarix/generated/l10n/app_localizations.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/widgets/cell_widget.dart';
 
-enum _ViolationType { consecutive, imbalance, duplicate }
-
 /// Takuzu tahtasını çizen widget.
 ///
-/// Hata Bildirimi (Dolaylı):
-/// - İhlal tespit edildiğinde spesifik hücre değil; tüm satır yatay,
-///   tüm sütun dikey olarak sallanır.
-/// - Etkilenen satır/sütun üzerine 500ms kırmızı overlay gelir.
-/// - HapticFeedback.heavyImpact() + SnackBar ihlal türünü bildirir.
+/// Hata Bildirimi (Yalnızca İstek Üzerine):
+/// - Otomatik hata gösterimi yok — yalnızca [violatingRows]/[violatingCols]
+///   dolu geldiğinde (yani kullanıcı "Hataları Göster" butonuna bastığında)
+///   ilgili tüm satır/sütunlar kırmızı renkte sallanır.
+/// - HapticFeedback.heavyImpact() bu tetiklemede bir kez çalışır.
 class BoardWidget extends StatefulWidget {
   final Board            board;
   final bool             interactive;
   final PlusConstraints? constraints;
   final bool             colorBlindMode;
-  final bool             showErrors;
+  final Set<int>         violatingRows;
+  final Set<int>         violatingCols;
   final bool             hapticEnabled;
 
   const BoardWidget({
     super.key,
     required this.board,
-    this.interactive    = true,
+    this.interactive     = true,
     this.constraints,
-    this.colorBlindMode = false,
-    this.showErrors     = true,
-    this.hapticEnabled  = true,
+    this.colorBlindMode  = false,
+    this.violatingRows   = const {},
+    this.violatingCols   = const {},
+    this.hapticEnabled   = true,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -62,8 +62,8 @@ class _BoardWidgetState extends State<BoardWidget>
   late final Animation<double> _rowFlashAnim;
   late final Animation<double> _colFlashAnim;
 
-  int? _shakingRow;
-  int? _shakingCol;
+  final Set<int> _shakingRows = {};
+  final Set<int> _shakingCols = {};
 
   // Başarı bildirimi — tamamlanan satır/sütun takibi
   final Set<int> _completedRows = {};
@@ -100,12 +100,12 @@ class _BoardWidgetState extends State<BoardWidget>
     // Flash reverse tamamlandığında overlay kaldır
     _rowFlashCtrl.addStatusListener((s) {
       if (s == AnimationStatus.dismissed && mounted) {
-        setState(() => _shakingRow = null);
+        setState(() => _shakingRows.clear());
       }
     });
     _colFlashCtrl.addStatusListener((s) {
       if (s == AnimationStatus.dismissed && mounted) {
-        setState(() => _shakingCol = null);
+        setState(() => _shakingCols.clear());
       }
     });
   }
@@ -114,37 +114,21 @@ class _BoardWidgetState extends State<BoardWidget>
   void didUpdateWidget(BoardWidget old) {
     super.didUpdateWidget(old);
 
-    // Değişen hücreyi tespit et (İster ihlal olsun ister doğru hamle)
-    final n = widget.board.size;
-    int? changedRow, changedCol;
-    bool isNewViolation = false;
-
-    outer:
-    for (int r = 0; r < n; r++) {
-      for (int c = 0; c < n; c++) {
-        final newCell = widget.board.cellAt(r, c);
-        final oldCell = old.board.cellAt(r, c);
-        
-        if (newCell.value != oldCell.value || newCell.hasViolation != oldCell.hasViolation) {
-          changedRow = r;
-          changedCol = c;
-          if (newCell.hasViolation && !oldCell.hasViolation) {
-            isNewViolation = true;
-          }
-          break outer;
-        }
-      }
-    }
-
-    if (changedRow == null) return;
-
-    // ── İhlal Durumu ──────────────────────────────────────
-    if (isNewViolation && widget.showErrors) {
+    // ── "Hataları Göster" vurgusu ──────────────────────────
+    // Yalnızca yeni bir tarama sonucu geldiğinde (set değişip boş değilken) tetiklenir.
+    final violationsChanged = !setEquals(widget.violatingRows, old.violatingRows) ||
+        !setEquals(widget.violatingCols, old.violatingCols);
+    if (violationsChanged &&
+        (widget.violatingRows.isNotEmpty || widget.violatingCols.isNotEmpty)) {
       if (widget.hapticEnabled) HapticFeedback.heavyImpact();
 
       setState(() {
-        _shakingRow = changedRow;
-        _shakingCol = changedCol;
+        _shakingRows
+          ..clear()
+          ..addAll(widget.violatingRows);
+        _shakingCols
+          ..clear()
+          ..addAll(widget.violatingCols);
       });
 
       _rowShakeCtrl.forward(from: 0.0);
@@ -155,34 +139,26 @@ class _BoardWidgetState extends State<BoardWidget>
       _colFlashCtrl.forward(from: 0.0).then((_) {
         if (mounted) _colFlashCtrl.reverse();
       });
-
-      final msg = _violationMessage(
-        AppLocalizations.of(context)!,
-        _detectViolationType(widget.board, changedRow, changedCol!),
-      );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context)
-          ..clearSnackBars()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                msg,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              backgroundColor: Colors.red.shade700,
-              behavior:        SnackBarBehavior.floating,
-              duration:        const Duration(milliseconds: 2500),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          );
-      });
     }
 
-    // Başarı kontrolü (Hamle ister doğru ister yanlış olsun)
-    _updateCompletedLines(widget.board, changedRow: changedRow, changedCol: changedCol);
+    // ── Değişen hücreyi tespit et (başarı/tamamlanma takibi için) ──
+    final n = widget.board.size;
+    int? changedRow, changedCol;
+
+    outer:
+    for (int r = 0; r < n; r++) {
+      for (int c = 0; c < n; c++) {
+        if (widget.board.cellAt(r, c).value != old.board.cellAt(r, c).value) {
+          changedRow = r;
+          changedCol = c;
+          break outer;
+        }
+      }
+    }
+
+    if (changedRow != null) {
+      _updateCompletedLines(widget.board, changedRow: changedRow, changedCol: changedCol);
+    }
   }
 
   // ── Başarı / Doğrulama Mantığı ────────────────────────────────────────────
@@ -244,7 +220,7 @@ class _BoardWidgetState extends State<BoardWidget>
     for (int i = 0; i < n; i++) {
       final cell = isRow ? board.cellAt(index, i) : board.cellAt(i, index);
       if (cell.isEmpty) return false;
-      if (widget.showErrors && cell.hasViolation) return false;
+      if (cell.hasViolation) return false;
       values.add(cell.value);
     }
 
@@ -296,55 +272,6 @@ class _BoardWidgetState extends State<BoardWidget>
     _colFlashCtrl.dispose();
     super.dispose();
   }
-
-  // ── İhlal türü tespiti ────────────────────────────────────────────────────
-
-  _ViolationType _detectViolationType(Board board, int row, int col) {
-    final n = board.size;
-    final v = board.cellAt(row, col).value;
-    if (v == null) return _ViolationType.consecutive;
-
-    // 3 ardışık — satır
-    for (int c = 0; c <= n - 3; c++) {
-      if (board.cellAt(row, c).value     == v &&
-          board.cellAt(row, c + 1).value == v &&
-          board.cellAt(row, c + 2).value == v) {
-        return _ViolationType.consecutive;
-      }
-    }
-
-    // 3 ardışık — sütun
-    for (int r = 0; r <= n - 3; r++) {
-      if (board.cellAt(r, col).value     == v &&
-          board.cellAt(r + 1, col).value == v &&
-          board.cellAt(r + 2, col).value == v) {
-        return _ViolationType.consecutive;
-      }
-    }
-
-    // Eşitsizlik — satır
-    int cnt = 0;
-    for (int c = 0; c < n; c++) {
-      if (board.cellAt(row, c).value == v) cnt++;
-    }
-    if (cnt > n ~/ 2) return _ViolationType.imbalance;
-
-    // Eşitsizlik — sütun
-    cnt = 0;
-    for (int r = 0; r < n; r++) {
-      if (board.cellAt(r, col).value == v) cnt++;
-    }
-    if (cnt > n ~/ 2) return _ViolationType.imbalance;
-
-    return _ViolationType.duplicate;
-  }
-
-  String _violationMessage(AppLocalizations l10n, _ViolationType type) =>
-      switch (type) {
-        _ViolationType.consecutive => l10n.violationConsecutive,
-        _ViolationType.imbalance   => l10n.violationImbalance,
-        _ViolationType.duplicate   => l10n.violationDuplicate,
-      };
 
   // ── Build ─────────────────────────────────────────────────────────────────
 
@@ -446,7 +373,7 @@ class _BoardWidgetState extends State<BoardWidget>
       );
     }
 
-    if (r != _shakingRow) return rowWidget;
+    if (!_shakingRows.contains(r)) return rowWidget;
 
     return AnimatedBuilder(
       animation: Listenable.merge([_rowShakeAnim, _rowFlashAnim]),
@@ -514,7 +441,7 @@ class _BoardWidgetState extends State<BoardWidget>
     }
 
     // Sütun sallama: ihlal sütunundaki hücreler dikey kayar + kızarır
-    if (c != _shakingCol) return cellWidget;
+    if (!_shakingCols.contains(c)) return cellWidget;
 
     return AnimatedBuilder(
       animation: Listenable.merge([_colShakeAnim, _colFlashAnim]),

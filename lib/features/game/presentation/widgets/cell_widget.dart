@@ -138,7 +138,13 @@ class _CellWidgetState extends State<CellWidget> {
         width: 2.0,
       );
     } else {
-      border = Border.all(color: cs.outlineVariant, width: 0.5);
+      // Hücreyi zemin renginden net şekilde ayıran belirgin kontur —
+      // boş hücreler zemine çok yakın renkte olduğundan kontur tek ayrım.
+      border = Border.all(
+        color: (isDark ? ColorTokens.borderStrongDk : ColorTokens.borderStrong)
+            .withValues(alpha: 0.85),
+        width: 1.2,
+      );
     }
 
     return Semantics(

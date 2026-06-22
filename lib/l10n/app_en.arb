@@ -222,37 +222,6 @@
   "enterPuzzleIdHint": "e.g. BX-6-M-C-1A3Z",
   "goToPuzzle": "Go",
   "puzzleIdInvalid": "Invalid ID. Example: BX-6-H-C-2CRPQ7KS",
-  "tutorialSkip": "Skip",
-  "tutorialNext": "Continue",
-  "tutorialFinish": "Play Now!",
-  "tutorialSelectTitle": "How to Play?",
-  "tutorialSelectClassicLabel": "Classic Mode",
-  "tutorialSelectClassicDesc": "Learn the 3 core Takuzu rules on a 4×4 board",
-  "tutorialSelectPlusLabel": "Binary+ Mode",
-  "tutorialSelectPlusDesc": "Learn the = and × constraints",
-  "tutorialClassicTitle": "Classic Tutorial",
-  "tutorialPlusTitle": "Binary+ Tutorial",
-  "tutorial_c_1_title": "No Three in a Row",
-  "tutorial_c_1_desc": "You can never have 3 or more identical symbols adjacent in the same row or column. Tap the highlighted cell to place the correct value.",
-  "tutorial_c_2_title": "Keep It Balanced",
-  "tutorial_c_2_desc": "Every row and column must contain exactly equal numbers of 0s and 1s. Which value completes the balance?",
-  "tutorial_c_3_title": "Every Row Is Unique",
-  "tutorial_c_3_desc": "No two rows or two columns can be identical. The amber row is your reference — make Row 2 different from it!",
-  "tutorial_c_4_title": "Practice Round",
-  "tutorial_c_4_desc": "Apply all three rules and fill in the two highlighted cells. You've got this!",
-  "tutorial_p_1_title": "The = Sign",
-  "tutorial_p_1_desc": "A = between two adjacent cells means they must have the SAME value. Look at the given cell and match it!",
-  "tutorial_p_2_title": "The × Sign",
-  "tutorial_p_2_desc": "A × between two adjacent cells means they must have DIFFERENT values. Look at the given cell and pick the opposite!",
-  "tutorial_p_3_title": "Combined Constraints",
-  "tutorial_p_3_desc": "One cell can be connected to multiple constraints at once. Apply each = and × sign one step at a time.",
-  "tutorialTryAgain": "Not quite — try again!",
-  "tutorialCorrect": "Correct! Moving on...",
-  "tutorialCorrectMove": "Correct Move!",
-  "tutorialReady": "Now You're Ready!",
-  "tutorialCompleteTitle": "Great Job!",
-  "tutorial_p_4_title": "Practice Round",
-  "tutorial_p_4_desc": "Use = and × constraints along with Takuzu rules to fill the empty cells!",
   "showErrors": "Show Errors",
   "showTimer": "Show Timer",
   "resetConfirmMessage": "Are you sure you want to reset the board?",
@@ -286,6 +255,38 @@
   "violationConsecutive": "Violation: Three consecutive identical values are not allowed!",
   "violationImbalance": "Violation: Each row/column must have equal numbers of 0 and 1!",
   "violationDuplicate": "Violation: No two identical rows or columns allowed!",
+  "lineTypeRow": "Row",
+  "lineTypeCol": "Column",
+  "violationConsecutiveAt": "{lineType} {index}: three {value}s in a row are not allowed.",
+  "@violationConsecutiveAt": {
+    "placeholders": {
+      "lineType": { "type": "String" },
+      "index": { "type": "int" },
+      "value": { "type": "int" }
+    }
+  },
+  "violationImbalanceAt": "{lineType} {index}: the number of 0s and 1s is not equal.",
+  "@violationImbalanceAt": {
+    "placeholders": {
+      "lineType": { "type": "String" },
+      "index": { "type": "int" }
+    }
+  },
+  "violationDuplicateAt": "{lineType} {index} is identical to {lineType} {otherIndex}.",
+  "@violationDuplicateAt": {
+    "placeholders": {
+      "lineType": { "type": "String" },
+      "index": { "type": "int" },
+      "otherIndex": { "type": "int" }
+    }
+  },
+  "violationMoreCount": "(+{count} more)",
+  "@violationMoreCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "showErrorsNoneFound": "No rule violations found.",
 
   "timerSemanticLabel": "Duration: {minutes} minutes {seconds} seconds",
   "@timerSemanticLabel": {
@@ -313,6 +314,15 @@
 
   "nextRankIn": "{count} achievements to next rank",
   "@nextRankIn": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "profileLevel": "Level",
+  "levelUpTitle": "Level Up!",
+  "nextLevelIn": "{count} puzzles to next level",
+  "@nextLevelIn": {
     "placeholders": {
       "count": { "type": "int" }
     }
@@ -404,5 +414,68 @@
   "menuSetupTitle": "Puzzle Settings",
   "binarixPlusInfoTitle": "What is Binarix+?",
   "binarixPlusInfoBody": "In Binarix+ mode, some adjacent cell pairs show '=' or '×' marks. Cells linked by '=' must share the same value, while '×' pairs must differ. These extra rules add a fresh layer of challenge.",
-  "gotIt": "Got it"
+  "gotIt": "Got it",
+  "howToPlay": "How to Play?",
+  "settingsBackgroundTheme": "Background Theme",
+  "bgPaletteVanillaCloud": "Vanilla Cloud",
+  "bgPaletteMintCream": "Mint Cream",
+  "bgPaletteBlushPink": "Blush Pink",
+  "bgPaletteLavenderMist": "Lavender Mist",
+  "bgPaletteSkyBlue": "Sky Blue",
+  "bgPalettePeachSorbet": "Peach Sorbet",
+  "bgPaletteSageWhisper": "Sage Whisper",
+  "bgPaletteSandDune": "Sand Dune",
+  "tutorialWelcomeTitle": "Welcome to Binarix",
+  "tutorialWelcomeBody": "If you're new to this game, make sure to play the tutorial. If you already know it, you can skip this screen.",
+  "tutorialPlayButton": "Play Tutorial",
+  "tutorialSkipButton": "I Already Know",
+  "tutorialCellTapTitle": "Tap the Cell",
+  "tutorialCellTapBody": "Each tap cycles the cell through 0 → 1 → empty.",
+  "tutorialRule1Title": "Rule 1 — Equal Number of 0s and 1s",
+  "tutorialRule1Body": "Every row and column must have an equal number of 0s and 1s. This row of 4 needs two 0s and two 1s.",
+  "tutorialRule1ErrorCount": "Right now there are {zeros}×0 and {ones}×1 — each value needs exactly 2.",
+  "@tutorialRule1ErrorCount": {
+    "placeholders": {
+      "zeros": { "type": "int" },
+      "ones": { "type": "int" }
+    }
+  },
+  "tutorialRule1ErrorConsecutive": "Three identical digits in a row break the rules — try a different combination.",
+  "tutorialRule2Title": "Rule 2 — No Three in a Row",
+  "tutorialRule2Body": "Three identical digits can't be next to each other. There are already two 1s — what should come next?",
+  "tutorialRule2ErrorOnes": "That makes 1, 1, 1 — three in a row is not allowed. You should place a 0.",
+  "tutorialRule3Title": "Rule 3 — No Duplicate Rows",
+  "tutorialRule3Body": "No two rows (or columns) can be identical. Complete the second row so it's different from the first.",
+  "tutorialRule3ErrorCount": "The second row has {zeros}×0 and {ones}×1 — each value needs 2.",
+  "@tutorialRule3ErrorCount": {
+    "placeholders": {
+      "zeros": { "type": "int" },
+      "ones": { "type": "int" }
+    }
+  },
+  "tutorialRule3ErrorConsecutive": "The second row has three identical digits in a row — that's not allowed.",
+  "tutorialRule3ErrorDuplicate": "The two rows are identical — every row must be different.",
+  "tutorialFinishTitle": "You're Ready!",
+  "tutorialFinishRule1": "Every row and column must have an equal number of 0s and 1s.",
+  "tutorialFinishRule2": "Three identical digits can't be next to each other.",
+  "tutorialFinishRule3": "No two rows or columns can be identical.",
+  "tutorialStartPlayingButton": "Start Playing",
+  "tutorialContinueButton": "Continue",
+  "tutorialPlusEqualTitle": "Rule — The '=' Sign",
+  "tutorialPlusEqualBody": "The '=' sign between two cells means they must share the same value. Look at the given cell and match it!",
+  "tutorialPlusEqualError": "Wrong — the '=' sign requires the same value. It doesn't match the given cell.",
+  "tutorialPlusDifferentTitle": "Rule — The '×' Sign",
+  "tutorialPlusDifferentBody": "The '×' sign between two cells means they must have different values. Pick the opposite of the given cell!",
+  "tutorialPlusDifferentError": "Wrong — the '×' sign requires a different value. It can't match the given cell.",
+  "tutorialPlusCombinedTitle": "Combined Constraints",
+  "tutorialPlusCombinedBody": "One cell can be linked to multiple constraints at once. The middle cell is connected to both an '=' and a '×' — apply each one in turn.",
+  "tutorialPlusCombinedErrorEqual": "The middle cell is linked to the left one with '=' — it must match its value.",
+  "tutorialPlusCombinedErrorDifferent": "The right cell is linked to the middle one with '×' — it must differ from it.",
+  "tutorialPlusPracticeTitle": "Practice Round",
+  "tutorialPlusPracticeBody": "Use the '=' and '×' constraints together with the classic rules to fill the empty cells.",
+  "tutorialPlusPracticeErrorEqual": "Cell B is linked to A with '=' — it must take A's value.",
+  "tutorialPlusFinishTitle": "You're Ready for Binarix+!",
+  "tutorialPlusFinishRule1": "Cells linked by '=' must share the same value.",
+  "tutorialPlusFinishRule2": "Cells linked by '×' must have different values.",
+  "tutorialPlusFinishRule3": "The classic Takuzu rules still apply."
 }

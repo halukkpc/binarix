@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/app/routes.dart';
@@ -18,6 +19,9 @@ import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_
 import 'package:binarix/features/game/domain/entities/game_session.dart';
 import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/game/domain/repositories/game_repository.dart';
+import 'package:binarix/features/tutorial/tutorial_bloc.dart';
+import 'package:binarix/features/tutorial/tutorial_event.dart';
+import 'package:binarix/features/tutorial/tutorial_kind.dart';
 
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
@@ -100,6 +104,11 @@ class _MenuPageState extends State<MenuPage> {
     setState(() {
       _gameMode = mode;
     });
+    // Binarix+ ilk defa seçildiğinde eğiticiyi aç — TutorialBloc, `tutorial_plus_seen`
+    // tercihini kontrol ettiğinden bu sonraki seçimlerde tekrar açılmaz.
+    if (mode == GameMode.plus) {
+      context.read<TutorialBloc>().add(const TutorialStarted(kind: TutorialKind.plus));
+    }
   }
 
   // 12×12 ve 14×14 motor tarafında destekleniyor ama şimdilik menüde sunulmuyor.

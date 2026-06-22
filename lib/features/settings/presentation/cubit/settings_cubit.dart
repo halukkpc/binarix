@@ -6,16 +6,17 @@ import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
+import 'package:binarix/core/theme/background_palette.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
-  static const _keySoundEnabled    = 'settings_sound';
-  static const _keyHapticEnabled   = 'settings_haptic';
-  static const _keyThemeMode       = 'settings_theme';
-  static const _keyLocale          = 'settings_locale';
-  static const _keyColorBlindMode  = 'settings_color_blind';
-  static const _keyShowErrors      = 'settings_show_errors';
-  static const _keyShowTimer       = 'settings_show_timer';
+  static const _keySoundEnabled      = 'settings_sound';
+  static const _keyHapticEnabled     = 'settings_haptic';
+  static const _keyThemeMode         = 'settings_theme';
+  static const _keyLocale            = 'settings_locale';
+  static const _keyColorBlindMode    = 'settings_color_blind';
+  static const _keyShowTimer         = 'settings_show_timer';
+  static const _keyBackgroundPalette = 'settings_background_palette';
 
   final SharedPreferences _prefs;
   final NotificationService _notifications;
@@ -32,9 +33,9 @@ class SettingsCubit extends Cubit<SettingsState> {
     final haptic     = _prefs.getBool(_keyHapticEnabled)  ?? true;
     final themeIndex = _prefs.getInt(_keyThemeMode)       ?? ThemeMode.system.index;
     final localeCode = _prefs.getString(_keyLocale)       ?? 'tr';
-    final colorBlind = _prefs.getBool(_keyColorBlindMode) ?? false;
-    final showErrors = _prefs.getBool(_keyShowErrors)     ?? true;
-    final showTimer  = _prefs.getBool(_keyShowTimer)      ?? true;
+    final colorBlind   = _prefs.getBool(_keyColorBlindMode) ?? false;
+    final showTimer    = _prefs.getBool(_keyShowTimer)      ?? true;
+    final paletteIndex = _prefs.getInt(_keyBackgroundPalette) ?? BackgroundPalette.vanillaCloud.index;
 
     AudioService.instance.setEnabled(sound);
     HapticService.instance.setEnabled(haptic);
@@ -47,12 +48,13 @@ class SettingsCubit extends Cubit<SettingsState> {
       themeMode:       ThemeMode.values[themeIndex],
       locale:          Locale(localeCode),
       colorBlindMode:  colorBlind,
-      showErrors:      showErrors,
       showTimer:       showTimer,
       adsRemoved:      adsRemoved,
       reminderEnabled: _notifications.isReminderEnabled,
       reminderHour:    _notifications.reminderHour,
       reminderMinute:  _notifications.reminderMinute,
+      backgroundPalette: BackgroundPalette.values[
+          paletteIndex.clamp(0, BackgroundPalette.values.length - 1)],
     ));
   }
 
@@ -88,16 +90,15 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(colorBlindMode: next));
   }
 
-  Future<void> toggleShowErrors() async {
-    final next = !state.showErrors;
-    await _prefs.setBool(_keyShowErrors, next);
-    emit(state.copyWith(showErrors: next));
-  }
-
   Future<void> toggleShowTimer() async {
     final next = !state.showTimer;
     await _prefs.setBool(_keyShowTimer, next);
     emit(state.copyWith(showTimer: next));
+  }
+
+  Future<void> setBackgroundPalette(BackgroundPalette palette) async {
+    await _prefs.setInt(_keyBackgroundPalette, palette.index);
+    emit(state.copyWith(backgroundPalette: palette));
   }
 
   /// Hatırlatma durumunu [NotificationService]'ten yeniden okur.
