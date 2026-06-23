@@ -373,7 +373,7 @@ class _CellTapPage extends StatefulWidget {
 }
 
 class _CellTapPageState extends State<_CellTapPage> {
-  // Döngü: null → 1 → 0 → null. Tam döngü tamamlanınca (null'a dönünce) adım biter.
+  // Döngü: null → 0 → 1 → null. Tam döngü tamamlanınca (null'a dönünce) adım biter.
   int? _value;
   bool _hasCycled = false;
 
@@ -381,9 +381,9 @@ class _CellTapPageState extends State<_CellTapPage> {
     HapticService.instance.selectionClick();
     setState(() {
       if (_value == null) {
-        _value = 1;
-      } else if (_value == 1) {
         _value = 0;
+      } else if (_value == 0) {
+        _value = 1;
       } else {
         _value = null;
         _hasCycled = true;
