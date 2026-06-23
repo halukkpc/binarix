@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -10,6 +11,7 @@ import 'package:binarix/app/app.dart';
 import 'package:binarix/core/ads/ad_service.dart';
 import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/firebase_options.dart';
 
 void main() async {
@@ -31,6 +33,10 @@ void main() async {
   ]);
 
   await AdService.instance.initialize();
+
+  // Ses dosyalarını önceden yükle — splash ekranı zaten gösteriliyor
+  // olduğundan başlangıcı bloklamaya gerek yok.
+  unawaited(AudioService.instance.preload());
 
   // Bağımlılık enjeksiyonu başlat
   try {

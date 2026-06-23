@@ -9,6 +9,7 @@ import 'package:binarix/features/profile/presentation/pages/profile_page.dart';
 import 'package:binarix/features/settings/presentation/pages/settings_page.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
 import 'package:binarix/features/statistics/presentation/pages/statistics_page.dart';
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 
@@ -174,7 +175,11 @@ class _ChunkyCircleButtonState extends State<_ChunkyCircleButton> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown:   (_) => setState(() => _pressed = true),
-      onTapUp:     (_) { setState(() => _pressed = false); widget.onTap(); },
+      onTapUp:     (_) {
+        setState(() => _pressed = false);
+        AudioService.instance.playButtonClick();
+        widget.onTap();
+      },
       onTapCancel: ()  => setState(() => _pressed = false),
       child: Column(
         mainAxisSize: MainAxisSize.min,

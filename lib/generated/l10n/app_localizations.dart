@@ -350,18 +350,6 @@ abstract class AppLocalizations {
   /// **'Sign Out'**
   String get profileSignOut;
 
-  /// No description provided for @profileTotalSolved.
-  ///
-  /// In en, this message translates to:
-  /// **'Solved'**
-  String get profileTotalSolved;
-
-  /// No description provided for @profileStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Play Streak'**
-  String get profileStreak;
-
   /// No description provided for @profileSyncNow.
   ///
   /// In en, this message translates to:
@@ -1621,12 +1609,6 @@ abstract class AppLocalizations {
   /// **'puzzles'**
   String get puzzlesUnit;
 
-  /// No description provided for @nextRankIn.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} achievements to next rank'**
-  String nextRankIn(int count);
-
   /// No description provided for @profileLevel.
   ///
   /// In en, this message translates to:
@@ -1699,6 +1681,12 @@ abstract class AppLocalizations {
   /// **'Ads Removed ✓'**
   String get removeAdsPurchased;
 
+  /// No description provided for @removeAdsHintNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint packs aren\'t included in this purchase — buy a hint pack from the Store for unlimited hints.'**
+  String get removeAdsHintNote;
+
   /// No description provided for @removeAdsPrice.
   ///
   /// In en, this message translates to:
@@ -1740,6 +1728,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch a short ad to reveal the value of this cell.'**
   String get rewardedAdDialogBody;
+
+  /// No description provided for @rewardedAdDialogBodyAdsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Since you removed ads, there\'s no ad option here — buy a hint pack to reveal this cell\'s value.'**
+  String get rewardedAdDialogBodyAdsRemoved;
 
   /// No description provided for @rewardedAdDialogWatch.
   ///

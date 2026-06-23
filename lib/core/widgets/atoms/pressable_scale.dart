@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
 
 /// Tap'te küçülen ortak basma animasyonu — chip, CTA butonları ve nav
@@ -56,7 +57,12 @@ class _PressableScaleState extends State<PressableScale>
       },
       onTapUp:     (_) => _controller.reverse(),
       onTapCancel: _controller.reverse,
-      onTap:       widget.onTap,
+      onTap: widget.onTap == null
+          ? null
+          : () {
+              AudioService.instance.playButtonClick();
+              widget.onTap!();
+            },
       child: ScaleTransition(scale: _scale, child: widget.child),
     );
   }

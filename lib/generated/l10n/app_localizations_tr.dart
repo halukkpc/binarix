@@ -108,7 +108,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backToMenu => 'Menüye Dön';
 
   @override
-  String get playAgain => 'Tekrar Oyna';
+  String get playAgain => 'Yeni Oyun';
 
   @override
   String get colorBlindMode => 'Renk Körü Modu';
@@ -133,12 +133,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileSignOut => 'Çıkış Yap';
-
-  @override
-  String get profileTotalSolved => 'Çözülen';
-
-  @override
-  String get profileStreak => 'Oynama Serisi';
 
   @override
   String get profileSyncNow => 'Buluta Senkronize Et';
@@ -812,11 +806,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get puzzlesUnit => 'bulmaca';
 
   @override
-  String nextRankIn(int count) {
-    return 'Sonraki unvana $count başarım';
-  }
-
-  @override
   String get profileLevel => 'Seviye';
 
   @override
@@ -859,6 +848,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get removeAdsPurchased => 'Reklamlar Kaldırıldı ✓';
 
   @override
+  String get removeAdsHintNote =>
+      'İpucu paketleri bu satın almaya dahil değildir — sınırsız ipucu için Mağaza\'dan ipucu paketi satın alabilirsin.';
+
+  @override
   String get removeAdsPrice => '\$1.99';
 
   @override
@@ -880,6 +873,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rewardedAdDialogBody =>
       'Kısa bir reklam izleyerek bu hücrenin değerini öğrenebilirsin.';
+
+  @override
+  String get rewardedAdDialogBodyAdsRemoved =>
+      'Reklamları kaldırdığın için reklam izleme seçeneği yok — bir ipucu paketi satın alarak bu hücrenin değerini öğrenebilirsin.';
 
   @override
   String get rewardedAdDialogWatch => 'İzle ve Al';

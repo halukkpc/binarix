@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
+import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -635,55 +636,60 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             });
           }
 
-          final cs = Theme.of(ctx).colorScheme;
+          final cs        = Theme.of(ctx).colorScheme;
+          final adsRemoved = PurchaseService.instance.adsRemoved;
 
           return AlertDialog(
             title: Text(l10n.rewardedAdDialogTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l10n.rewardedAdDialogBody),
+                Text(adsRemoved
+                    ? l10n.rewardedAdDialogBodyAdsRemoved
+                    : l10n.rewardedAdDialogBody),
                 const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: AdService.instance.isRewardedReady
-                        ? () {
-                            HapticService.instance.selectionClick();
-                            Navigator.of(ctx).pop(true);
-                          }
-                        : null,
-                    icon: AdService.instance.isRewardedReady
-                        ? const Icon(Icons.play_circle_outline, size: 18)
-                        : const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                    label: Text(AdService.instance.isRewardedReady
-                        ? l10n.rewardedAdDialogWatch
-                        : l10n.rewardedAdLoading),
+                if (!adsRemoved) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: AdService.instance.isRewardedReady
+                          ? () {
+                              HapticService.instance.selectionClick();
+                              Navigator.of(ctx).pop(true);
+                            }
+                          : null,
+                      icon: AdService.instance.isRewardedReady
+                          ? const Icon(Icons.play_circle_outline, size: 18)
+                          : const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                      label: Text(AdService.instance.isRewardedReady
+                          ? l10n.rewardedAdDialogWatch
+                          : l10n.rewardedAdLoading),
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      const Expanded(child: Divider()),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          l10n.hintPackageOr,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: cs.onSurface.withValues(alpha: 0.45),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text(
+                            l10n.hintPackageOr,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: cs.onSurface.withValues(alpha: 0.45),
+                            ),
                           ),
                         ),
-                      ),
-                      const Expanded(child: Divider()),
-                    ],
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
                   ),
-                ),
+                ],
                 if (products == null)
                   const SizedBox(
                     height: 40,
@@ -791,8 +797,9 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     void navigateToWin() {
       if (!context.mounted) return;
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => BlocProvider.value(
+        AppRoutes.fadeRoute<void>(
+          const RouteSettings(),
+          (_) => BlocProvider.value(
             value: bloc,
             child: GameWinPage(
               state:          state,

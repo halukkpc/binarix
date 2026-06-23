@@ -109,6 +109,13 @@ class GameRepositoryImpl implements GameRepository {
     );
   }
 
+  @override
+  void warmUp({
+    required int              gridSize,
+    required TakuzuDifficulty difficulty,
+    GameMode                  gameMode = GameMode.classic,
+  }) => _triggerWarmUp(gridSize, difficulty, gameMode);
+
   /// Arka planda bir sonraki bulmacayı üretip önbelleğe alır.
   void _triggerWarmUp(int gridSize, TakuzuDifficulty difficulty, GameMode gameMode) {
     final key = _cacheKey(gridSize, difficulty, gameMode);

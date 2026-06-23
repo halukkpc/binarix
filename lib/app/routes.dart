@@ -13,9 +13,15 @@ import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.
 import 'package:binarix/features/statistics/presentation/pages/statistics_page.dart';
 import 'package:binarix/features/splash/presentation/pages/splash_page.dart';
 
+/// Uygulamanın tüm ekran geçişlerinde kullanılan ortak süre.
+const Duration appTransitionDuration = Duration(milliseconds: 800);
+
 /// Uygulama rota tanımları.
 ///
 /// Named route sistemi — Navigator 1.0.
+/// Tüm rotalar [onGenerateRoute] üzerinden, ortak [appTransitionDuration]
+/// süresine sahip fade geçişiyle açılır — varsayılan [MaterialPageRoute]'un
+/// sabit 300ms süresi hiçbir ekranda kullanılmaz.
 /// Daha karmaşık deep-link ihtiyacı doğarsa go_router'a geçilebilir.
 abstract final class AppRoutes {
   static const String splash          = '/';
@@ -26,72 +32,93 @@ abstract final class AppRoutes {
   static const String achievements    = '/achievements';
   static const String dailyPuzzleCalendar = '/daily-puzzle-calendar';
 
-  static Map<String, WidgetBuilder> get routes => {
-        splash: (_) => const SplashPage(),
-        settings:     (_) => const SettingsPage(),
-        statistics:   (_) => BlocProvider(
-              create: (context) => di.sl<StatisticsCubit>()..loadScores(),
-              child:  const StatisticsPage(),
-            ),
-        achievements: (_) => const AchievementsPage(),
-        dailyPuzzleCalendar: (_) => const DailyPuzzleCalendarPage(),
-      };
-
-  /// `/game` için özel fade + scale geçişi sağlar.
-  ///
-  /// `routes` haritasında bulunmayan rota adları buraya düşer; diğer tüm
-  /// rotalar [routes] üzerinden varsayılan [MaterialPageRoute] ile açılır.
-  static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    // Splash → menü: saf fade geçişi
-    if (settings.name == menu) {
-      return PageRouteBuilder<void>(
-        settings: settings,
-        transitionDuration: const Duration(milliseconds: 500),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
-        pageBuilder: (context, _, __) => const MainWrapper(),
-        transitionsBuilder: (_, animation, __, child) => FadeTransition(
-          opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
-          child:   child,
-        ),
-      );
-    }
-
-    if (settings.name != game) return null;
-
-    final args = settings.arguments as Map<String, dynamic>;
-
-    return PageRouteBuilder<void>(
-      settings: settings,
-      transitionDuration: const Duration(milliseconds: 300),
-      reverseTransitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, animation, secondaryAnimation) {
-        // Kayıtlı oturumu devam ettirme modu
-        // isDaily bayrağını aktif oturum kaydından geri yükle —
-        // böylece günlük bulmaca resume sonrası tamamlandı olarak işaretlenir.
-        if (args['resume'] == true) {
-          final slotName = args['resumeSlot'] as String? ?? SessionSlot.difficulty.name;
-          final slot     = SessionSlot.values.byName(slotName);
-          return GamePage(
-            resume:   true,
-            isDaily:  slot == SessionSlot.daily,
-            isFromId: slot == SessionSlot.id,
-          );
-        }
-
-        final gameModeStr = args['gameMode'] as String? ?? 'classic';
-        return GamePage(
-          gridSize:   args['gridSize']   as int,
-          difficulty: args['difficulty'] as String,
-          seed:       args['seed']       as int?,
-          gameMode:   GameMode.values.byName(gameModeStr),
-          isDaily:    args['isDaily']    as bool? ?? false,
-          isFromId:   args['isFromId']   as bool? ?? false,
-        );
-      },
+  static Route<T> fadeRoute<T>(
+    RouteSettings routeSettings,
+    WidgetBuilder builder, {
+    Duration duration = appTransitionDuration,
+  }) {
+    return PageRouteBuilder<T>(
+      settings: routeSettings,
+      transitionDuration: duration,
+      reverseTransitionDuration: duration,
+      pageBuilder: (context, _, __) => builder(context),
       transitionsBuilder: (_, animation, __, child) => FadeTransition(
         opacity: CurvedAnimation(parent: animation, curve: Curves.easeIn),
         child:   child,
       ),
     );
+  }
+
+  /// Geçiş animasyonu yok — yeni ekran anında belirir. Bulmaca ekranı için
+  /// kullanılır (oyuna girişte gecikme hissi istenmiyor).
+  static Route<T> instantRoute<T>(
+    RouteSettings routeSettings,
+    WidgetBuilder builder,
+  ) {
+    return PageRouteBuilder<T>(
+      settings: routeSettings,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+      pageBuilder: (context, _, __) => builder(context),
+      transitionsBuilder: (_, __, ___, child) => child,
+    );
+  }
+
+  static Route<dynamic>? onGenerateRoute(RouteSettings routeSettings) {
+    switch (routeSettings.name) {
+      case splash:
+        return fadeRoute<void>(routeSettings, (_) => const SplashPage());
+
+      case menu:
+        return fadeRoute<void>(routeSettings, (_) => const MainWrapper());
+
+      case settings:
+        return fadeRoute<void>(routeSettings, (_) => const SettingsPage());
+
+      case statistics:
+        return fadeRoute<void>(
+          routeSettings,
+          (context) => BlocProvider(
+            create: (context) => di.sl<StatisticsCubit>()..loadScores(),
+            child:  const StatisticsPage(),
+          ),
+        );
+
+      case achievements:
+        return fadeRoute<void>(routeSettings, (_) => const AchievementsPage());
+
+      case dailyPuzzleCalendar:
+        return fadeRoute<void>(routeSettings, (_) => const DailyPuzzleCalendarPage());
+
+      case game:
+        final args = routeSettings.arguments as Map<String, dynamic>;
+        return instantRoute<void>(routeSettings, (context) {
+          // Kayıtlı oturumu devam ettirme modu
+          // isDaily bayrağını aktif oturum kaydından geri yükle —
+          // böylece günlük bulmaca resume sonrası tamamlandı olarak işaretlenir.
+          if (args['resume'] == true) {
+            final slotName = args['resumeSlot'] as String? ?? SessionSlot.difficulty.name;
+            final slot     = SessionSlot.values.byName(slotName);
+            return GamePage(
+              resume:   true,
+              isDaily:  slot == SessionSlot.daily,
+              isFromId: slot == SessionSlot.id,
+            );
+          }
+
+          final gameModeStr = args['gameMode'] as String? ?? 'classic';
+          return GamePage(
+            gridSize:   args['gridSize']   as int,
+            difficulty: args['difficulty'] as String,
+            seed:       args['seed']       as int?,
+            gameMode:   GameMode.values.byName(gameModeStr),
+            isDaily:    args['isDaily']    as bool? ?? false,
+            isFromId:   args['isFromId']   as bool? ?? false,
+          );
+        });
+
+      default:
+        return null;
+    }
   }
 }

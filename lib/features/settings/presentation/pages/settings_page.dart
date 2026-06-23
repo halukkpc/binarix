@@ -198,13 +198,25 @@ class _SettingsPageState extends State<SettingsPage> {
                 // ── Premium ───────────────────────────────────────────────
                 _SectionHeader(l10n.settingsSectionPremium),
                 _SettingsCard(children: [
-                  if (state.adsRemoved)
+                  if (state.adsRemoved) ...[
                     _PremiumRow(
                       icon: Icons.block_rounded,
                       label: l10n.removeAdsPurchased,
                       purchased: true,
                       onTap: () {},
-                    )
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, 12),
+                      child: Text(
+                        l10n.removeAdsHintNote,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? ColorTokens.onSurfaceVariantDk
+                              : ColorTokens.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ]
                   else ...[
                     _PremiumRow(
                       icon: Icons.block_rounded,

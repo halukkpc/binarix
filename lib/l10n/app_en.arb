@@ -42,8 +42,6 @@
   "profileGuest": "Guest",
   "profileSignIn": "Sign in with Google",
   "profileSignOut": "Sign Out",
-  "profileTotalSolved": "Solved",
-  "profileStreak": "Play Streak",
   "profileSyncNow": "Sync to Cloud",
   "profileSyncSuccess": "Sync complete",
   "profileSyncFailed": "Sync failed",
@@ -312,13 +310,6 @@
   "consistency": "Consistency",
   "puzzlesUnit": "puzzles",
 
-  "nextRankIn": "{count} achievements to next rank",
-  "@nextRankIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "profileLevel": "Level",
   "levelUpTitle": "Level Up!",
   "nextLevelIn": "{count} puzzles to next level",
@@ -348,6 +339,7 @@
   "rewardedAdFailed": "Ad could not be loaded. Please try again.",
   "removeAdsTitle": "Remove Ads",
   "removeAdsPurchased": "Ads Removed ✓",
+  "removeAdsHintNote": "Hint packs aren't included in this purchase — buy a hint pack from the Store for unlimited hints.",
   "removeAdsPrice": "$1.99",
   "removeAdsRestore": "Restore Purchase",
   "removeAdsFailedTitle": "Purchase failed",
@@ -355,6 +347,7 @@
   "settingsSectionPremium": "PREMIUM",
   "rewardedAdDialogTitle": "Get a Hint",
   "rewardedAdDialogBody": "Watch a short ad to reveal the value of this cell.",
+  "rewardedAdDialogBodyAdsRemoved": "Since you removed ads, there's no ad option here — buy a hint pack to reveal this cell's value.",
   "rewardedAdDialogWatch": "Watch & Get",
   "rewardedAdLoading": "Loading ad...",
   "rewardedAdDialogCancel": "Cancel",

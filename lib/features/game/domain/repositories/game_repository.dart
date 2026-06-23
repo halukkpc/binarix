@@ -19,6 +19,16 @@ abstract interface class GameRepository {
     GameMode                  gameMode = GameMode.classic,
   });
 
+  /// Belirtilen ızgara/zorluk/mod kombinasyonu için bir bulmacayı arka
+  /// planda önbelleğe alır — kullanıcı henüz "Oyna"ya basmadan önce
+  /// çağrılırsa, basıldığında üretim gecikmesi olmaz. Zaten önbellekte
+  /// veya üretiliyorsa hiçbir şey yapmaz.
+  void warmUp({
+    required int              gridSize,
+    required TakuzuDifficulty difficulty,
+    GameMode                  gameMode = GameMode.classic,
+  });
+
   /// Hamlenin kurallara uygun olup olmadığını döndürür.
   Future<bool> isValidMove({
     required Board board,

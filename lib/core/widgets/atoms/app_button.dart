@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -72,6 +73,7 @@ class _AppButtonState extends State<AppButton>
   void _onTapUp(TapUpDetails _) {
     _pressCtrl.reverse();
     HapticService.instance.selectionClick();
+    AudioService.instance.playButtonClick();
     widget.onTap();
   }
   void _onTapCancel() => _pressCtrl.reverse();

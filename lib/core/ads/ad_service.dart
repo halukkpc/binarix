@@ -146,11 +146,6 @@ class AdService {
     required VoidCallback onRewarded,
     VoidCallback? onFailed,
   }) async {
-    if (PurchaseService.instance.adsRemoved) {
-      onRewarded();
-      return;
-    }
-
     if (_rewardedAd == null) {
       debugPrint('[AdService] Rewarded hazır değil');
       onFailed?.call();

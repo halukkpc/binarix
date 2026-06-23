@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/core/services/haptic_service.dart';
@@ -92,17 +93,73 @@ class _TutorialScreenState extends State<TutorialScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              if (_page > 0) Padding(
-                padding: const EdgeInsets.fromLTRB(Spacing.sm, Spacing.sm, Spacing.sm, 0),
+              // Premium Progress Header
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.md,
+                  vertical: Spacing.sm,
+                ),
                 child: Row(
                   children: [
                     IconButton(
                       onPressed: _back,
                       icon: Icon(
-                        Icons.arrow_back_rounded,
+                        _page == 0 ? Icons.close_rounded : Icons.arrow_back_rounded,
                         color: isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface,
                       ),
                     ),
+                    const SizedBox(width: Spacing.xs),
+                    Expanded(
+                      child: Container(
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? ColorTokens.surfaceSunkenDk
+                              : ColorTokens.surfaceSunken,
+                          borderRadius: Spacing.brPill,
+                          border: Border.all(
+                            color: isDark
+                                ? ColorTokens.borderSubtleDk
+                                : ColorTokens.borderSubtle,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: Spacing.brPill,
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(
+                              begin: 0,
+                              end: (_page + 1) / (_lastPage + 1),
+                            ),
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, value, _) {
+                              return FractionallySizedBox(
+                                alignment: Alignment.centerLeft,
+                                widthFactor: value,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? ColorTokens.successColorDk
+                                        : ColorTokens.successColor,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: Spacing.md),
+                    Text(
+                      '${_page + 1}/${_lastPage + 1}',
+                      style: AppTextStyles.eyebrow.copyWith(
+                        color: isDark
+                            ? ColorTokens.onSurfaceVariantDk
+                            : ColorTokens.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: Spacing.xs),
                   ],
                 ),
               ),
@@ -139,6 +196,37 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
 // ── Ortak sayfa iskeleti ───────────────────────────────────────────────────
 
+class _InteractiveCard extends StatelessWidget {
+  final Widget child;
+
+  const _InteractiveCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
+    final border = isDark ? ColorTokens.outlineDk : ColorTokens.outline;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: Spacing.xl, horizontal: Spacing.lg),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: Spacing.brLg,
+        border: Border.all(color: border, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(child: child),
+    );
+  }
+}
+
 class _TutorialPageScaffold extends StatelessWidget {
   final String title;
   final String body;
@@ -158,26 +246,39 @@ class _TutorialPageScaffold extends StatelessWidget {
     final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
     final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.md, Spacing.lg, Spacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            title,
-            style: AppTextStyles.cardTitle.copyWith(color: onSurface),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.md, Spacing.lg, Spacing.lg),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyles.cardTitle.copyWith(color: onSurface),
+                    ),
+                    const SizedBox(height: Spacing.sm),
+                    Text(
+                      body,
+                      style: AppTextStyles.bodyLarge.copyWith(color: onVariant),
+                    ),
+                    const SizedBox(height: Spacing.xl),
+                    _InteractiveCard(child: interactive),
+                    const SizedBox(height: Spacing.xl),
+                    bottom,
+                  ],
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: Spacing.sm),
-          Text(
-            body,
-            style: AppTextStyles.bodyLarge.copyWith(color: onVariant),
-          ),
-          const SizedBox(height: Spacing.xl),
-          Center(child: interactive),
-          const SizedBox(height: Spacing.xl),
-          bottom,
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -209,7 +310,26 @@ class _WelcomePageState extends State<_WelcomePage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: Spacing.xxl),
-          Icon(Icons.grid_view_rounded, size: 96, color: primary),
+          Container(
+            padding: const EdgeInsets.all(Spacing.xl),
+            decoration: BoxDecoration(
+              color: primary.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: primary.withValues(alpha: 0.25),
+                width: 2.5,
+              ),
+            ),
+            child: Icon(Icons.grid_view_rounded, size: 64, color: primary),
+          ).animate().scale(
+            duration: 500.ms,
+            curve: Curves.elasticOut,
+          ).rotate(
+            begin: -0.05,
+            end: 0,
+            duration: 600.ms,
+            curve: Curves.elasticOut,
+          ),
           const SizedBox(height: Spacing.lg),
           Text(
             l10n.tutorialWelcomeTitle,
@@ -366,7 +486,7 @@ class _Rule1PageState extends State<_Rule1Page> {
           interactive: Column(
             children: [
               _TutorialRow(values: _row, given: const [true, false, false, true], onTap: _onTap),
-              if (_error != null) _ErrorBanner(_error!),
+              _ErrorSlot(_error),
             ],
           ),
           bottom: ChunkyButton(
@@ -462,7 +582,7 @@ class _Rule2PageState extends State<_Rule2Page> {
                   ),
                 ],
               ),
-              if (_error != null) _ErrorBanner(_error!),
+              _ErrorSlot(_error),
             ],
           ),
           bottom: ChunkyButton(
@@ -552,7 +672,7 @@ class _Rule3PageState extends State<_Rule3Page> {
               const _TutorialRow(values: _row1, given: [true, true, true, true]),
               const SizedBox(height: Spacing.sm),
               _TutorialRow(values: _row2, given: const [true, true, false, false], onTap: _onTap),
-              if (_error != null) _ErrorBanner(_error!),
+              _ErrorSlot(_error),
             ],
           ),
           bottom: ChunkyButton(
@@ -585,7 +705,24 @@ class _FinishPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: Spacing.xl),
-          Icon(Icons.emoji_events_rounded, size: 96, color: success),
+          Container(
+            padding: const EdgeInsets.all(Spacing.xl),
+            decoration: BoxDecoration(
+              color: success.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: success.withValues(alpha: 0.25),
+                width: 2.5,
+              ),
+            ),
+            child: Icon(Icons.emoji_events_rounded, size: 64, color: success),
+          ).animate().scale(
+            duration: 600.ms,
+            curve: Curves.elasticOut,
+          ).then().shake(
+            duration: 500.ms,
+            hz: 3,
+          ),
           const SizedBox(height: Spacing.lg),
           Text(
             l10n.tutorialFinishTitle,
@@ -593,11 +730,26 @@ class _FinishPage extends StatelessWidget {
             style: AppTextStyles.screenTitle.copyWith(color: onSurface, fontSize: 28),
           ),
           const SizedBox(height: Spacing.lg),
-          _RuleSummaryItem(text: l10n.tutorialFinishRule1),
-          const SizedBox(height: Spacing.sm),
-          _RuleSummaryItem(text: l10n.tutorialFinishRule2),
-          const SizedBox(height: Spacing.sm),
-          _RuleSummaryItem(text: l10n.tutorialFinishRule3),
+          Container(
+            padding: const EdgeInsets.all(Spacing.md),
+            decoration: BoxDecoration(
+              color: isDark ? ColorTokens.surfaceDk : ColorTokens.surface,
+              borderRadius: Spacing.brLg,
+              border: Border.all(
+                color: isDark ? ColorTokens.borderSubtleDk : ColorTokens.borderSubtle,
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              children: [
+                _RuleSummaryItem(text: l10n.tutorialFinishRule1),
+                const SizedBox(height: Spacing.md),
+                _RuleSummaryItem(text: l10n.tutorialFinishRule2),
+                const SizedBox(height: Spacing.md),
+                _RuleSummaryItem(text: l10n.tutorialFinishRule3),
+              ],
+            ),
+          ).animate().fadeIn(delay: 200.ms, duration: 400.ms).slideY(begin: 0.1, end: 0),
           const SizedBox(height: Spacing.xxl),
           ChunkyButton(
             label: l10n.tutorialStartPlayingButton,
@@ -646,6 +798,29 @@ bool _hasThreeConsecutive(List<int?> row) {
   return false;
 }
 
+/// Hata mesajı için sabit yükseklikli yer tutucu — mesaj görünür/kaybolur
+/// olsa da altındaki "Devam" butonu yerinden kaymaz.
+class _ErrorSlot extends StatelessWidget {
+  final String? message;
+
+  const _ErrorSlot(this.message);
+
+  static const double _height = 64;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: _height,
+      child: message != null
+          ? Padding(
+              padding: const EdgeInsets.only(top: Spacing.md),
+              child: _ErrorBanner(message!),
+            )
+          : null,
+    );
+  }
+}
+
 class _ErrorBanner extends StatelessWidget {
   final String message;
 
@@ -657,23 +832,20 @@ class _ErrorBanner extends StatelessWidget {
     final error = isDark ? ColorTokens.errorDk : ColorTokens.error;
     final container = isDark ? ColorTokens.errorContainerDk : ColorTokens.errorContainer;
 
-    return Padding(
-      padding: const EdgeInsets.only(top: Spacing.md),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(Spacing.sm),
-        decoration: BoxDecoration(color: container, borderRadius: Spacing.brMd),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline_rounded, color: error, size: 18),
-            const SizedBox(width: Spacing.xs),
-            Expanded(
-              child: Text(message, style: AppTextStyles.bodySmall.copyWith(color: error)),
-            ),
-          ],
-        ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(Spacing.sm),
+      decoration: BoxDecoration(color: container, borderRadius: Spacing.brMd),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, color: error, size: 18),
+          const SizedBox(width: Spacing.xs),
+          Expanded(
+            child: Text(message, style: AppTextStyles.bodySmall.copyWith(color: error)),
+          ),
+        ],
       ),
-    );
+    ).animate().fadeIn(duration: 150.ms).shake(hz: 5, duration: 250.ms, curve: Curves.easeOutCubic);
   }
 }
 
@@ -681,13 +853,13 @@ class _ErrorBanner extends StatelessWidget {
 
 enum _TutorialCellStatus { normal, correct, wrong }
 
-class _TutorialCell extends StatelessWidget {
+class _TutorialCell extends StatefulWidget {
   final int? value;
   final bool isGiven;
   final _TutorialCellStatus status;
   final VoidCallback? onTap;
 
-  static const double _size = 56;
+  static const double _size = 68;
 
   const _TutorialCell({
     required this.value,
@@ -697,7 +869,24 @@ class _TutorialCell extends StatelessWidget {
   });
 
   @override
+  State<_TutorialCell> createState() => _TutorialCellState();
+}
+
+class _TutorialCellState extends State<_TutorialCell> {
+  bool _showLock = false;
+
+  void _onGivenTap() {
+    setState(() => _showLock = true);
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) setState(() => _showLock = false);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final value  = widget.value;
+    final isGiven = widget.isGiven;
+    final status = widget.status;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final Color bg = switch (status) {
@@ -714,20 +903,48 @@ class _TutorialCell extends StatelessWidget {
         },
     };
 
+    final Border border = switch (status) {
+      _TutorialCellStatus.correct => Border.all(
+          color: ColorTokens.successColor.withValues(alpha: 0.8),
+          width: 1.8,
+        ),
+      _TutorialCellStatus.wrong => Border.all(
+          color: (isDark ? ColorTokens.errorDk : ColorTokens.error).withValues(alpha: 0.8),
+          width: 1.8,
+        ),
+      _TutorialCellStatus.normal => Border.all(
+          color: (isDark ? ColorTokens.borderStrongDk : ColorTokens.borderStrong)
+              .withValues(alpha: 0.85),
+          width: 1.2,
+        ),
+    };
+
     return GestureDetector(
-      onTap: onTap,
+      onTap: isGiven ? _onGivenTap : widget.onTap,
+      child: RepaintBoundary(
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: _size,
-        height: _size,
+        duration: const Duration(milliseconds: 250),
+        width: _TutorialCell._size,
+        height: _TutorialCell._size,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: Spacing.brMd,
-          border: Border.all(
-            color: (isDark ? ColorTokens.borderStrongDk : ColorTokens.borderStrong)
-                .withValues(alpha: 0.85),
-            width: 1.2,
-          ),
+          borderRadius: BorderRadius.circular(12.0),
+          border: border,
+          boxShadow: status == _TutorialCellStatus.correct
+              ? [
+                  BoxShadow(
+                    color: ColorTokens.successColor.withValues(alpha: 0.15),
+                    blurRadius: 4,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         alignment: Alignment.center,
         child: Stack(
@@ -737,19 +954,36 @@ class _TutorialCell extends StatelessWidget {
               Text(
                 '$value',
                 style: TextStyle(
-                  fontSize: _size * 0.45,
+                  fontSize: _TutorialCell._size * 0.45,
                   fontWeight: value == 0 ? FontWeight.w900 : FontWeight.w700,
                   color: Colors.white,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black.withValues(alpha: 0.25),
+                      blurRadius: 4,
+                      offset: const Offset(1, 1),
+                    ),
+                  ],
                 ),
-              ),
-            if (isGiven)
-              Positioned(
-                top: 3,
-                right: 3,
-                child: Icon(Icons.lock_rounded, size: 12, color: Colors.white.withValues(alpha: 0.7)),
-              ),
+              ).animate(key: ValueKey(value)).scale(
+                    begin: const Offset(0.8, 0.8),
+                    end: const Offset(1.0, 1.0),
+                    duration: 250.ms,
+                    curve: Curves.easeOutCubic,
+                  ),
+            if (_showLock)
+              Icon(
+                Icons.lock_rounded,
+                size:  _TutorialCell._size * 0.45,
+                color: Colors.black,
+              )
+                  .animate()
+                  .fadeIn(duration: 80.ms)
+                  .then()
+                  .fadeOut(delay: 350.ms, duration: 150.ms),
           ],
         ),
+      ),
       ),
     );
   }
@@ -768,18 +1002,21 @@ class _TutorialRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(values.length, (i) {
-        return Padding(
-          padding: EdgeInsets.only(left: i == 0 ? 0 : Spacing.sm),
-          child: _TutorialCell(
-            value: values[i],
-            isGiven: given[i],
-            onTap: given[i] || onTap == null ? null : () => onTap!(i),
-          ),
-        );
-      }),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(values.length, (i) {
+          return Padding(
+            padding: EdgeInsets.only(left: i == 0 ? 0 : Spacing.sm),
+            child: _TutorialCell(
+              value: values[i],
+              isGiven: given[i],
+              onTap: given[i] || onTap == null ? null : () => onTap!(i),
+            ),
+          );
+        }),
+      ),
     );
   }
 }
@@ -796,7 +1033,7 @@ class _TutorialConstraintBadge extends StatelessWidget {
 
   const _TutorialConstraintBadge({required this.type});
 
-  static const double _size = 22;
+  static const double _size = 26;
 
   @override
   Widget build(BuildContext context) {
@@ -816,17 +1053,74 @@ class _TutorialConstraintBadge extends StatelessWidget {
           ],
         ),
         child: Center(
-          child: Text(
-            symbol,
-            style: TextStyle(
-              fontSize:   _size * 0.6,
-              fontWeight: FontWeight.w900,
-              color:      cs.onSurface,
-              height:     1,
+          child: Transform.scale(
+            scale: 1.4,
+            child: Text(
+              symbol,
+              textAlign: TextAlign.center,
+              textHeightBehavior: const TextHeightBehavior(
+                applyHeightToFirstAscent: false,
+                applyHeightToLastDescent: false,
+              ),
+              style: TextStyle(
+                fontSize:            _size * 0.66,
+                fontWeight:          FontWeight.w900,
+                color:               cs.onSurface,
+                height:              1,
+                leadingDistribution: TextLeadingDistribution.even,
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Hücreleri sabit küçük boşlukla yan yana dizer ve kısıt rozetlerini, gerçek
+/// oyundaki [board_widget.dart]'taki `_ConstraintBadge` overlay tekniğiyle
+/// aynı şekilde, hücrelerin tam kesişim noktasına bindirerek ortalar — rozet
+/// bir `Row` öğesi gibi boşlukta yüzmez, hücrelere hafifçe biner.
+class _ConstrainedCellRow extends StatelessWidget {
+  final List<Widget> cells;
+  /// Uzunluğu cells.length - 1 olmalı; null → o aralıkta rozet yok.
+  final List<ConstraintType?> badges;
+
+  static const double _gap = 6;
+
+  const _ConstrainedCellRow({required this.cells, required this.badges});
+
+  @override
+  Widget build(BuildContext context) {
+    const cellSize  = _TutorialCell._size;
+    const badgeSize = _TutorialConstraintBadge._size;
+
+    final overlays = <Widget>[];
+    for (int i = 0; i < badges.length; i++) {
+      final type = badges[i];
+      if (type == null) continue;
+      final cx = i * (cellSize + _gap) + cellSize + _gap / 2;
+      overlays.add(Positioned(
+        left: cx - badgeSize / 2,
+        top:  cellSize / 2 - badgeSize / 2,
+        child: _TutorialConstraintBadge(type: type),
+      ));
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (int i = 0; i < cells.length; i++) ...[
+              cells[i],
+              if (i < cells.length - 1) const SizedBox(width: _gap),
+            ],
+          ],
+        ),
+        ...overlays,
+      ],
     );
   }
 }
@@ -853,24 +1147,48 @@ class _PlusWelcomePage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: Spacing.xxl),
-          SizedBox(
-            width:  96,
-            height: 96,
+          Container(
+            width: 120,
+            height: 120,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: accent.withValues(alpha: 0.25),
+                width: 2.5,
+              ),
+            ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Icon(Icons.grid_view_rounded, size: 96, color: accent),
+                Icon(Icons.grid_view_rounded, size: 56, color: accent),
                 Positioned(
                   right: -4,
                   top:   -4,
                   child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-                    child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: accent,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDark ? ColorTokens.backgroundDk : Colors.white,
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(Icons.add_rounded, size: 14, color: Colors.white),
                   ),
                 ),
               ],
             ),
+          ).animate().scale(
+            duration: 500.ms,
+            curve: Curves.elasticOut,
+          ).rotate(
+            begin: 0.05,
+            end: 0,
+            duration: 600.ms,
+            curve: Curves.elasticOut,
           ),
           const SizedBox(height: Spacing.lg),
           const Row(
@@ -880,7 +1198,7 @@ class _PlusWelcomePage extends StatelessWidget {
               SizedBox(width: Spacing.md),
               _TutorialConstraintBadge(type: ConstraintType.different),
             ],
-          ),
+          ).animate().fadeIn(delay: 200.ms, duration: 350.ms),
           const SizedBox(height: Spacing.lg),
           Text(
             l10n.binarixPlusInfoTitle,
@@ -925,7 +1243,7 @@ class _PlusEqualPage extends StatefulWidget {
 }
 
 class _PlusEqualPageState extends State<_PlusEqualPage> {
-  static const int _given = 1;
+  static const int _given = 0;
 
   int? _value;
   _TutorialCellStatus _status = _TutorialCellStatus.normal;
@@ -982,17 +1300,14 @@ class _PlusEqualPageState extends State<_PlusEqualPage> {
           body: l10n.tutorialPlusEqualBody,
           interactive: Column(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              _ConstrainedCellRow(
+                cells: [
                   const _TutorialCell(value: _given, isGiven: true),
-                  const SizedBox(width: Spacing.sm),
-                  const _TutorialConstraintBadge(type: ConstraintType.equal),
-                  const SizedBox(width: Spacing.sm),
                   _TutorialCell(value: _value, status: _status, onTap: _onTap),
                 ],
+                badges: const [ConstraintType.equal],
               ),
-              if (_error != null) _ErrorBanner(_error!),
+              _ErrorSlot(_error),
             ],
           ),
           bottom: ChunkyButton(
@@ -1017,7 +1332,7 @@ class _PlusDifferentPage extends StatefulWidget {
 }
 
 class _PlusDifferentPageState extends State<_PlusDifferentPage> {
-  static const int _given = 0;
+  static const int _given = 1;
 
   int? _value;
   _TutorialCellStatus _status = _TutorialCellStatus.normal;
@@ -1074,17 +1389,14 @@ class _PlusDifferentPageState extends State<_PlusDifferentPage> {
           body: l10n.tutorialPlusDifferentBody,
           interactive: Column(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              _ConstrainedCellRow(
+                cells: [
                   const _TutorialCell(value: _given, isGiven: true),
-                  const SizedBox(width: Spacing.sm),
-                  const _TutorialConstraintBadge(type: ConstraintType.different),
-                  const SizedBox(width: Spacing.sm),
                   _TutorialCell(value: _value, status: _status, onTap: _onTap),
                 ],
+                badges: const [ConstraintType.different],
               ),
-              if (_error != null) _ErrorBanner(_error!),
+              _ErrorSlot(_error),
             ],
           ),
           bottom: ChunkyButton(
@@ -1179,21 +1491,18 @@ class _PlusCombinedPageState extends State<_PlusCombinedPage> {
           body: l10n.tutorialPlusCombinedBody,
           interactive: Column(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const _TutorialCell(value: _xGiven, isGiven: true),
-                  const SizedBox(width: Spacing.sm),
-                  const _TutorialConstraintBadge(type: ConstraintType.equal),
-                  const SizedBox(width: Spacing.sm),
-                  _TutorialCell(value: _y, onTap: _onTapY),
-                  const SizedBox(width: Spacing.sm),
-                  const _TutorialConstraintBadge(type: ConstraintType.different),
-                  const SizedBox(width: Spacing.sm),
-                  _TutorialCell(value: _z, onTap: _onTapZ),
-                ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _ConstrainedCellRow(
+                  cells: [
+                    const _TutorialCell(value: _xGiven, isGiven: true),
+                    _TutorialCell(value: _y, onTap: _onTapY),
+                    _TutorialCell(value: _z, onTap: _onTapZ),
+                  ],
+                  badges: const [ConstraintType.equal, ConstraintType.different],
+                ),
               ),
-              if (_error != null) _ErrorBanner(_error!),
+              _ErrorSlot(_error),
             ],
           ),
           bottom: ChunkyButton(
@@ -1221,8 +1530,8 @@ class _PlusPracticePage extends StatefulWidget {
 }
 
 class _PlusPracticePageState extends State<_PlusPracticePage> {
-  static const int _aGiven = 1;
-  static const int _dGiven = 0;
+  static const int _aGiven = 0;
+  static const int _dGiven = 1;
 
   final List<int?> _row = [_aGiven, null, null, _dGiven];
   String? _error;
@@ -1285,21 +1594,19 @@ class _PlusPracticePageState extends State<_PlusPracticePage> {
           body: l10n.tutorialPlusPracticeBody,
           interactive: Column(
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _TutorialCell(value: _row[0], isGiven: true),
-                  const SizedBox(width: Spacing.xs),
-                  const _TutorialConstraintBadge(type: ConstraintType.equal),
-                  const SizedBox(width: Spacing.xs),
-                  _TutorialCell(value: _row[1], onTap: () => _onTap(1)),
-                  const SizedBox(width: Spacing.sm),
-                  _TutorialCell(value: _row[2], onTap: () => _onTap(2)),
-                  const SizedBox(width: Spacing.sm),
-                  _TutorialCell(value: _row[3], isGiven: true),
-                ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _ConstrainedCellRow(
+                  cells: [
+                    _TutorialCell(value: _row[0], isGiven: true),
+                    _TutorialCell(value: _row[1], onTap: () => _onTap(1)),
+                    _TutorialCell(value: _row[2], onTap: () => _onTap(2)),
+                    _TutorialCell(value: _row[3], isGiven: true),
+                  ],
+                  badges: const [ConstraintType.equal, null, null],
+                ),
               ),
-              if (_error != null) _ErrorBanner(_error!),
+              _ErrorSlot(_error),
             ],
           ),
           bottom: ChunkyButton(
@@ -1332,7 +1639,24 @@ class _PlusFinishPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: Spacing.xl),
-          Icon(Icons.emoji_events_rounded, size: 96, color: success),
+          Container(
+            padding: const EdgeInsets.all(Spacing.xl),
+            decoration: BoxDecoration(
+              color: success.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: success.withValues(alpha: 0.25),
+                width: 2.5,
+              ),
+            ),
+            child: Icon(Icons.emoji_events_rounded, size: 64, color: success),
+          ).animate().scale(
+            duration: 600.ms,
+            curve: Curves.elasticOut,
+          ).then().shake(
+            duration: 500.ms,
+            hz: 3,
+          ),
           const SizedBox(height: Spacing.lg),
           Text(
             l10n.tutorialPlusFinishTitle,
@@ -1340,11 +1664,26 @@ class _PlusFinishPage extends StatelessWidget {
             style: AppTextStyles.screenTitle.copyWith(color: onSurface, fontSize: 28),
           ),
           const SizedBox(height: Spacing.lg),
-          _RuleSummaryItem(text: l10n.tutorialPlusFinishRule1),
-          const SizedBox(height: Spacing.sm),
-          _RuleSummaryItem(text: l10n.tutorialPlusFinishRule2),
-          const SizedBox(height: Spacing.sm),
-          _RuleSummaryItem(text: l10n.tutorialPlusFinishRule3),
+          Container(
+            padding: const EdgeInsets.all(Spacing.md),
+            decoration: BoxDecoration(
+              color: isDark ? ColorTokens.surfaceDk : ColorTokens.surface,
+              borderRadius: Spacing.brLg,
+              border: Border.all(
+                color: isDark ? ColorTokens.borderSubtleDk : ColorTokens.borderSubtle,
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              children: [
+                _RuleSummaryItem(text: l10n.tutorialPlusFinishRule1),
+                const SizedBox(height: Spacing.md),
+                _RuleSummaryItem(text: l10n.tutorialPlusFinishRule2),
+                const SizedBox(height: Spacing.md),
+                _RuleSummaryItem(text: l10n.tutorialPlusFinishRule3),
+              ],
+            ),
+          ).animate().fadeIn(delay: 200.ms, duration: 400.ms).slideY(begin: 0.1, end: 0),
           const SizedBox(height: Spacing.xxl),
           ChunkyButton(
             label: l10n.tutorialStartPlayingButton,

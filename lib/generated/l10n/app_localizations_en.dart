@@ -136,12 +136,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignOut => 'Sign Out';
 
   @override
-  String get profileTotalSolved => 'Solved';
-
-  @override
-  String get profileStreak => 'Play Streak';
-
-  @override
   String get profileSyncNow => 'Sync to Cloud';
 
   @override
@@ -824,11 +818,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get puzzlesUnit => 'puzzles';
 
   @override
-  String nextRankIn(int count) {
-    return '$count achievements to next rank';
-  }
-
-  @override
   String get profileLevel => 'Level';
 
   @override
@@ -871,6 +860,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeAdsPurchased => 'Ads Removed ✓';
 
   @override
+  String get removeAdsHintNote =>
+      'Hint packs aren\'t included in this purchase — buy a hint pack from the Store for unlimited hints.';
+
+  @override
   String get removeAdsPrice => '\$1.99';
 
   @override
@@ -892,6 +885,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rewardedAdDialogBody =>
       'Watch a short ad to reveal the value of this cell.';
+
+  @override
+  String get rewardedAdDialogBodyAdsRemoved =>
+      'Since you removed ads, there\'s no ad option here — buy a hint pack to reveal this cell\'s value.';
 
   @override
   String get rewardedAdDialogWatch => 'Watch & Get';

@@ -120,7 +120,13 @@
       "Bash(xargs grep -l \"tutorial\\\\|TutorialPage\\\\|TutorialManager\")",
       "Bash(git checkout *)",
       "Bash(node -e ' *)",
-      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('lib/l10n/app_en.arb','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('lib/l10n/app_tr.arb','utf8'\\)\\); console.log\\('valid json'\\)\")"
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('lib/l10n/app_en.arb','utf8'\\)\\); JSON.parse\\(require\\('fs'\\).readFileSync\\('lib/l10n/app_tr.arb','utf8'\\)\\); console.log\\('valid json'\\)\")",
+      "Bash(unzip -l \"C:\\\\Users\\\\hayalperest44\\\\Desktop\\\\files.zip\")",
+      "Bash(mkdir -p /tmp/bg_preview)",
+      "Bash(unzip -o \"C:\\\\Users\\\\hayalperest44\\\\Desktop\\\\files.zip\" -d /tmp/bg_preview)",
+      "Bash(echo \"exit:$?\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(list\\(d.keys\\(\\)\\)[:5]\\)\")",
+      "Bash(mkdir -p assets/backgrounds && cp /tmp/bg_preview/*.png assets/backgrounds/ && ls -la assets/backgrounds/)"
     ]
   }
 }

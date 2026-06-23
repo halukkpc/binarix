@@ -211,7 +211,7 @@ child: AnimatedContainer(
                 Icon(
                   Icons.lock_rounded,
                   size:  size * 0.45,
-                  color: Colors.black,
+                  color: bgColor.computeLuminance() < 0.5 ? Colors.white : Colors.black,
                 )
                     .animate()
                     .fadeIn(duration: 80.ms)
@@ -219,11 +219,10 @@ child: AnimatedContainer(
                     .fadeOut(delay: 350.ms, duration: 150.ms),
             ],
           ),
-        ).animate(target: isHintTarget ? 1 : (isHintGlow || isCompleted ? 0.6 : 0)).tint(
+        ).animate(target: isHintTarget ? 1 : (isHintGlow ? 0.6 : 0)).tint(
           color: isHintTarget
               ? const Color(0xFFFFB300).withValues(alpha: 0.18)
-              : (isCompleted ? ColorTokens.successColor : ColorTokens.primary)
-                  .withValues(alpha: 0.1),
+              : ColorTokens.primary.withValues(alpha: 0.1),
           duration: 300.ms,
         ),
       ),

@@ -71,6 +71,13 @@ class _BoardWidgetState extends State<BoardWidget>
   final Set<int> _flashingRows  = {};
   final Set<int> _flashingCols  = {};
 
+  // Satır/sütun tamamlanınca hücrelerin soldan sağa / üstten aşağı sırayla
+  // zıplaması (juicy pop) — her hücre kendi index'ine göre gecikmeli başlar.
+  late final AnimationController _rowPopCtrl;
+  late final AnimationController _colPopCtrl;
+  static const double _popStaggerMs  = 40;
+  static const double _popDurationMs = 320;
+
   static final _shakeSequence = TweenSequence<double>([
     TweenSequenceItem(tween: Tween(begin: 0.0, end: -4.0), weight: 1),
     TweenSequenceItem(tween: Tween(begin: -4.0, end: 4.0), weight: 2),
@@ -91,6 +98,10 @@ class _BoardWidgetState extends State<BoardWidget>
       vsync: this, duration: const Duration(milliseconds: 250));
     _colFlashCtrl = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 250));
+    _rowPopCtrl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 600));
+    _colPopCtrl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 600));
 
     _rowShakeAnim = _shakeSequence.animate(_rowShakeCtrl);
     _colShakeAnim = _shakeSequence.animate(_colShakeCtrl);
@@ -187,21 +198,30 @@ class _BoardWidgetState extends State<BoardWidget>
 
     if (newlyCompletedRow || newlyCompletedCol) {
       if (widget.hapticEnabled) HapticFeedback.lightImpact();
-      
+
       setState(() {
         if (newlyCompletedRow) _flashingRows.add(changedRow);
         if (newlyCompletedCol) _flashingCols.add(changedCol);
       });
 
-      // 400ms sonra parlamayı kaldır
-      Future.delayed(const Duration(milliseconds: 400), () {
-        if (mounted) {
-          setState(() {
-            if (newlyCompletedRow) _flashingRows.remove(changedRow);
-            if (newlyCompletedCol) _flashingCols.remove(changedCol);
-          });
-        }
-      });
+      // Dalga süresi hücre sayısına göre değişir: her hücre kendi
+      // gecikmesiyle başlar, son hücre sönümlenince dalga tamamen biter.
+      final waveMs = (_popStaggerMs * (n - 1) + _popDurationMs).round();
+
+      if (newlyCompletedRow) {
+        _rowPopCtrl.duration = Duration(milliseconds: waveMs);
+        _rowPopCtrl.forward(from: 0);
+        Future.delayed(Duration(milliseconds: waveMs), () {
+          if (mounted) setState(() => _flashingRows.remove(changedRow));
+        });
+      }
+      if (newlyCompletedCol) {
+        _colPopCtrl.duration = Duration(milliseconds: waveMs);
+        _colPopCtrl.forward(from: 0);
+        Future.delayed(Duration(milliseconds: waveMs), () {
+          if (mounted) setState(() => _flashingCols.remove(changedCol));
+        });
+      }
     }
 
     setState(() {
@@ -270,6 +290,8 @@ class _BoardWidgetState extends State<BoardWidget>
     _colShakeCtrl.dispose();
     _rowFlashCtrl.dispose();
     _colFlashCtrl.dispose();
+    _rowPopCtrl.dispose();
+    _colPopCtrl.dispose();
     super.dispose();
   }
 
@@ -282,10 +304,14 @@ class _BoardWidgetState extends State<BoardWidget>
         final n   = widget.board.size;
         const gap = AppConstants.spacingXS;
 
-        final maxW = box.maxWidth;
+        // Binarix+ modunda kısıt rozetleri hücreler arası boşluğa taşar;
+        // kenardaki rozetlerin kırpılmaması için ızgaraya pay ayır.
+        final badgeOverflow = widget._isPlus ? 14.0 : 0.0;
+
+        final maxW = box.maxWidth - badgeOverflow * 2;
         // Izgaranın her zaman kare kalması için yüksekliği genişliğe göre kısıtla (clamp)
         double maxH = box.maxHeight.isFinite ? box.maxHeight : maxW;
-        maxH = math.min(maxW, maxH);
+        maxH = math.min(maxW, maxH - badgeOverflow * 2);
 
         final rawW = (maxW - gap * (n - 1)) / n;
         final rawH = (maxH - gap * (n - 1)) / n;
@@ -297,17 +323,20 @@ class _BoardWidgetState extends State<BoardWidget>
         final gridSide = cellSize * n + gap * (n - 1);
 
         return Center(
-          child: SizedBox(
-            width:  gridSide,
-            height: gridSide,
-            child: RepaintBoundary(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _buildGrid(context, n, cellSize, gap),
-                  if (widget._isPlus)
-                    ..._buildSymbolOverlays(context, n, cellSize, gap),
-                ],
+          child: Padding(
+            padding: EdgeInsets.all(badgeOverflow),
+            child: SizedBox(
+              width:  gridSide,
+              height: gridSide,
+              child: RepaintBoundary(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _buildGrid(context, n, cellSize, gap),
+                    if (widget._isPlus)
+                      ..._buildSymbolOverlays(context, n, cellSize, gap),
+                  ],
+                ),
               ),
             ),
           ),
@@ -343,7 +372,6 @@ class _BoardWidgetState extends State<BoardWidget>
     double       cellSize,
     double       gap,
   ) {
-    final isFlashing = _flashingRows.contains(r);
     final rowWidget = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -353,25 +381,6 @@ class _BoardWidgetState extends State<BoardWidget>
         ],
       ],
     );
-
-    // Yeşillenme (Flash) efekti
-    if (isFlashing) {
-      return Stack(
-        children: [
-          rowWidget,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
 
     if (!_shakingRows.contains(r)) return rowWidget;
 
@@ -406,7 +415,8 @@ class _BoardWidgetState extends State<BoardWidget>
   ) {
     final cell        = widget.board.cellAt(r, c);
     final isCompleted = _completedRows.contains(r) || _completedCols.contains(c);
-    final isFlashing  = _flashingCols.contains(c);
+    final isRowPopping = _flashingRows.contains(r);
+    final isColPopping = _flashingCols.contains(c);
 
     final cellWidget = CellWidget(
       cell:           cell,
@@ -421,48 +431,86 @@ class _BoardWidgetState extends State<BoardWidget>
           : null,
     );
 
-    // Sütun yeşillenme (Flash) efekti
-    if (isFlashing) {
-      return Stack(
-        children: [
-          cellWidget,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
+    final isColShaking = _shakingCols.contains(c);
+
+    // Hiçbir efekt aktif değilse düz hücreyi döndür.
+    if (!isRowPopping && !isColPopping && !isColShaking) return cellWidget;
+
+    // Pop (başarı) ve sütun sallama (hata) efektleri aynı hücrede aynı anda
+    // tetiklenebilir (örn. bir satır tamamlanırken kesiştiği sütun hâlâ
+    // önceki hata taramasından sallanıyor olabilir) — bu yüzden birbirini
+    // dışlamayan, üst üste binebilen tek bir builder'da birleştiriliyor.
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        if (isRowPopping) _rowPopCtrl,
+        if (isColPopping) _colPopCtrl,
+        if (isColShaking) _colShakeAnim,
+        if (isColShaking) _colFlashAnim,
+      ]),
+      builder: (_, child) {
+        // Pop: dalga şeklinde zıplama + yeşil parıltı.
+        // Hücre kendi index'ine (satırda c, sütunda r) göre gecikmeli tepe yapar.
+        var scale = 1.0;
+        var glow  = 0.0;
+        if (isRowPopping) {
+          final t = _cellPopProgress(_rowPopCtrl, c);
+          scale = math.max(scale, 1 + 0.14 * math.sin(math.pi * t));
+          glow  = math.max(glow,  0.45 * math.sin(math.pi * t));
+        }
+        if (isColPopping) {
+          final t = _cellPopProgress(_colPopCtrl, r);
+          scale = math.max(scale, 1 + 0.14 * math.sin(math.pi * t));
+          glow  = math.max(glow,  0.45 * math.sin(math.pi * t));
+        }
+
+        // Sallama: ihlal sütunundaki hücreler dikey kayar + kızarır.
+        final dy    = isColShaking ? _colShakeAnim.value : 0.0;
+        final flash = isColShaking ? _colFlashAnim.value : 0.0;
+
+        return Transform.translate(
+          offset: Offset(0, dy),
+          child: Transform.scale(
+            scale: scale,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                child!,
+                if (glow > 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.green.withValues(alpha: glow),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (flash > 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: ColoredBox(
+                        color: Colors.red.withValues(alpha: flash),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-        ],
-      );
-    }
-
-    // Sütun sallama: ihlal sütunundaki hücreler dikey kayar + kızarır
-    if (!_shakingCols.contains(c)) return cellWidget;
-
-    return AnimatedBuilder(
-      animation: Listenable.merge([_colShakeAnim, _colFlashAnim]),
-      builder: (_, child) => Transform.translate(
-        offset: Offset(0, _colShakeAnim.value),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            child!,
-            Positioned.fill(
-              child: IgnorePointer(
-                child: ColoredBox(
-                  color: Colors.red.withValues(alpha: _colFlashAnim.value),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+        );
+      },
       child: cellWidget,
     );
+  }
+
+  /// [index] (satırda sütun, sütunda satır) sıradaki hücrenin, verilen pop
+  /// controller'ına göre yerel ilerlemesi — 0 (henüz başlamadı/bitti) ile
+  /// 1 (tam tepe noktası... aslında sin eğrisinde 0.5) arası.
+  double _cellPopProgress(AnimationController ctrl, int index) {
+    final totalMs   = (ctrl.duration ?? Duration.zero).inMilliseconds.toDouble();
+    final elapsedMs = ctrl.value * totalMs;
+    final delayMs   = index * _popStaggerMs;
+    return ((elapsedMs - delayMs) / _popDurationMs).clamp(0.0, 1.0);
   }
 
   // ── Sembol overlay'leri ───────────────────────────────────────────────────

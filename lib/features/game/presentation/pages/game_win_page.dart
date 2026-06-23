@@ -8,9 +8,15 @@ import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:binarix/core/constants/app_constants.dart';
+import 'package:binarix/core/services/audio_service.dart';
+import 'package:binarix/core/services/haptic_service.dart';
+import 'package:binarix/core/services/player_level_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
+import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
@@ -215,41 +221,61 @@ class _GameWinPageState extends State<GameWinPage>
     final ss      = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
     final title   = _resolveTitle(l10n);
 
+    final totalSolved   = di.sl<SharedPreferences>().getInt('ach_total_solved') ?? 0;
+    final levelInfo      = PlayerLevelService.levelFor(totalSolved);
+    final levelProgress  = levelInfo.progressFor(totalSolved);
+    final levelLabel     = '${l10n.profileLevel} ${levelInfo.level} · ${levelInfo.name}';
+
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.spacingL,
-            vertical: AppConstants.spacingXL,
+            vertical: AppConstants.spacingM,
           ),
           child: Column(
             children: [
-              SizedBox(
-                height: 140,
-                child: Lottie.asset(
-                  'assets/animations/confetti.json',
-                  repeat: false,
-                  errorBuilder: (_, __, ___) =>
-                      const Icon(Icons.star, size: 60, color: Colors.amber),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 140,
+                        child: Lottie.asset(
+                          'assets/animations/confetti.json',
+                          repeat: false,
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.star, size: 60, color: Colors.amber),
+                        ),
+                      ),
+                      const SizedBox(height: AppConstants.spacingM),
+
+                      // ── Başarı Kartı ──────────────────────────────────────────
+                      Screenshot(
+                        controller: _screenshotController,
+                        child: _buildShareCard(context, l10n, title, mm, ss),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+
               const SizedBox(height: AppConstants.spacingM),
 
-              // ── Başarı Kartı ──────────────────────────────────────────
-              Screenshot(
-                controller: _screenshotController,
-                child: _buildShareCard(context, l10n, title, mm, ss),
-              ),
-
-              const SizedBox(height: AppConstants.spacingXL),
-
-              // ── Paylaş Butonu ─────────────────────────────────────────
-              ChunkyButton(
-                label:     l10n.shareButton,
-                icon:      Icons.share_rounded,
-                variant:   ChunkyButtonVariant.neutral,
-                isLoading: _isSharing,
-                onTap:     () => _shareResult(l10n),
+              // ── Yeni Oyun Butonu — içinde seviye ilerleme çizgisi ──────
+              _NewGameButton(
+                label:         l10n.playAgain,
+                levelLabel:    levelLabel,
+                levelProgress: levelProgress,
+                onTap: () {
+                  final bloc = context.read<GameBloc>();
+                  Navigator.pop(context);
+                  bloc.add(StartGame(
+                    gridSize:   s.gridSize,
+                    difficulty: s.difficulty,
+                    gameMode:   s.gameMode,
+                  ));
+                },
               ).animate().fadeIn(delay: 1600.ms),
 
               const SizedBox(height: Spacing.sm),
@@ -270,16 +296,11 @@ class _GameWinPageState extends State<GameWinPage>
                   const SizedBox(width: Spacing.sm),
                   Expanded(
                     child: ChunkyButton(
-                      label: l10n.playAgain,
-                      onTap: () {
-                        final bloc = context.read<GameBloc>();
-                        Navigator.pop(context);
-                        bloc.add(StartGame(
-                          gridSize:   s.gridSize,
-                          difficulty: s.difficulty,
-                          gameMode:   s.gameMode,
-                        ));
-                      },
+                      label:     l10n.shareButton,
+                      icon:      Icons.share_rounded,
+                      variant:   ChunkyButtonVariant.neutral,
+                      isLoading: _isSharing,
+                      onTap:     () => _shareResult(l10n),
                     ),
                   ),
                 ],
@@ -397,6 +418,89 @@ class _GameWinPageState extends State<GameWinPage>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Yeni Oyun" butonu — [ChunkyButton] ile aynı tactile/3D basma hissi,
+/// ancak etiketin altında seviye ilerleme çizgisini barındırabilmek için
+/// özel bir içerik düzenine sahip.
+class _NewGameButton extends StatefulWidget {
+  final String       label;
+  final String       levelLabel;
+  final double       levelProgress;
+  final VoidCallback onTap;
+
+  const _NewGameButton({
+    required this.label,
+    required this.levelLabel,
+    required this.levelProgress,
+    required this.onTap,
+  });
+
+  @override
+  State<_NewGameButton> createState() => _NewGameButtonState();
+}
+
+class _NewGameButtonState extends State<_NewGameButton> {
+  static const double _edgeDepth = 4;
+
+  bool _pressed = false;
+
+  void _setPressed(bool value) => setState(() => _pressed = value);
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface   = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
+    final edge      = isDark ? ColorTokens.primaryDarkDk : ColorTokens.primaryDark;
+    final onSurface = isDark ? ColorTokens.onPrimaryDk : ColorTokens.onPrimary;
+    final accent    = isDark ? ColorTokens.accentDk : ColorTokens.accent;
+
+    return GestureDetector(
+      onTapDown: (_) => _setPressed(true),
+      onTapCancel: () => _setPressed(false),
+      onTapUp: (_) {
+        _setPressed(false);
+        HapticService.instance.selectionClick();
+        AudioService.instance.playButtonClick();
+        widget.onTap();
+      },
+      child: Container(
+        decoration: BoxDecoration(color: edge, borderRadius: Spacing.brPill),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 80),
+          curve: Curves.easeOut,
+          margin: EdgeInsets.only(bottom: _pressed ? 0 : _edgeDepth),
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: 18),
+          decoration: BoxDecoration(color: surface, borderRadius: Spacing.brPill),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.buttonLabel.copyWith(color: onSurface, fontSize: 26),
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: Spacing.brPill,
+                child: LinearProgressIndicator(
+                  value:           widget.levelProgress.clamp(0.0, 1.0),
+                  minHeight:       5,
+                  backgroundColor: onSurface.withValues(alpha: 0.30),
+                  valueColor:      AlwaysStoppedAnimation<Color>(accent),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                widget.levelLabel,
+                style: AppTextStyles.bodySmall.copyWith(color: onSurface.withValues(alpha: 0.85), fontSize: 11),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

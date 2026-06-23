@@ -126,6 +126,8 @@ class DailyPuzzleCard extends StatelessWidget {
   final bool         todayCompleted;
   final bool         inProgress;
   final bool         idCardResume;
+  final String       levelLabel;
+  final double       levelProgress;
   final VoidCallback onPlay;
   final VoidCallback onOpenWithId;
   final VoidCallback? onResumeId;
@@ -136,6 +138,8 @@ class DailyPuzzleCard extends StatelessWidget {
     required this.todayCompleted,
     this.inProgress   = false,
     this.idCardResume = false,
+    required this.levelLabel,
+    required this.levelProgress,
     required this.onPlay,
     required this.onOpenWithId,
     this.onResumeId,
@@ -294,6 +298,30 @@ class DailyPuzzleCard extends StatelessWidget {
           onTap:         idCardResume ? (onResumeId ?? onOpenWithId) : onOpenWithId,
           cardPadding:   cardPadding,
           cardRadius:    cardRadius,
+        ),
+        const SizedBox(height: Spacing.sm),
+        // ── Seviye ilerleme çizgisi — ID kartının altında ───────────────────
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: Spacing.brPill,
+                child: LinearProgressIndicator(
+                  value:           levelProgress.clamp(0.0, 1.0),
+                  minHeight:       6,
+                  backgroundColor: isDark ? ColorTokens.outlineDk : ColorTokens.outline,
+                  valueColor:      AlwaysStoppedAnimation<Color>(accentColor),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                levelLabel,
+                style: AppTextStyles.bodySmall.copyWith(color: mutedColor, fontSize: 13),
+              ),
+            ],
+          ),
         ),
       ],
     );

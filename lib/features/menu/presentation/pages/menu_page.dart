@@ -7,8 +7,11 @@ import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
+import 'package:binarix/core/services/player_level_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/core/services/puzzle_id_service.dart';
 import 'package:binarix/core/extensions/difficulty_extensions.dart';
+
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -119,8 +122,7 @@ class _MenuPageState extends State<MenuPage> {
         TakuzuDifficulty.expert => 10,
       };
 
-  void _startGameWithDifficulty(TakuzuDifficulty difficulty) {
-    final gridSize = _gridSizeFor(difficulty);
+  void _startGameWithGridAndDifficulty(int gridSize, TakuzuDifficulty difficulty) {
     setState(() {
       _difficulty = difficulty;
     });
@@ -316,7 +318,7 @@ class _MenuPageState extends State<MenuPage> {
                     ? _savedSession?.difficulty
                     : null,
                 l10n:            l10n,
-                onStartGame:     _startGameWithDifficulty,
+                onStartGame:     _startGameWithGridAndDifficulty,
                 onContinue:      _continueGame,
               ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
@@ -326,15 +328,24 @@ class _MenuPageState extends State<MenuPage> {
                 color: Theme.of(context).colorScheme.outlineVariant,
               ),
               const SizedBox(height: Spacing.lg),
-              DailyPuzzleCard(
-                streakCount:    _dailyStreak,
-                todayCompleted: _isDailyCompleted,
-                inProgress:     _isDailyInProgress,
-                idCardResume:   _savedSessionIsFromId,
-                onPlay:         _onDailyTap,
-                onOpenWithId:   _showPuzzleIdDialog,
-                onResumeId:     () => _continueGame(slot: SessionSlot.id),
-              ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
+              Builder(
+                builder: (context) {
+                  final totalSolved = di.sl<SharedPreferences>().getInt('ach_total_solved') ?? 0;
+                  final levelInfo   = PlayerLevelService.levelFor(totalSolved);
+                  final l = AppLocalizations.of(context)!;
+                  return DailyPuzzleCard(
+                    streakCount:    _dailyStreak,
+                    todayCompleted: _isDailyCompleted,
+                    inProgress:     _isDailyInProgress,
+                    idCardResume:   _savedSessionIsFromId,
+                    levelLabel:     '${l.profileLevel} ${levelInfo.level} · ${levelInfo.name}',
+                    levelProgress:  levelInfo.progressFor(totalSolved),
+                    onPlay:         _onDailyTap,
+                    onOpenWithId:   _showPuzzleIdDialog,
+                    onResumeId:     () => _continueGame(slot: SessionSlot.id),
+                  ).animate().fadeIn(delay: 320.ms, duration: 400.ms);
+                },
+              ),
               const SizedBox(height: Spacing.lg),
             ],
                 ),
@@ -452,15 +463,16 @@ class _GameModeTab extends StatelessWidget {
 }
 
 
-/// Zorluk seçimi — 2×2 ızgara halinde Kolay/Orta/Zor/Uzman [ChunkyButton]ları.
+/// Izgara boyutu seçimi — 2×2 düzende 4×4 / 6×6 / 8×8 / 10×10 butonları.
 ///
-/// [savedDifficulty] verildiğinde o zorluğun butonu "Devam Et" alt etiketiyle
-/// öne çıkar ve [onContinue]'yu tetikler; diğerleri yeni oyun başlatır.
+/// Her butona basıldığında zorluk seçimi için bir dropdown menü açılır.
+/// [savedDifficulty] verildiğinde o boyutun butonu "Devam Et" olarak
+/// gösterilir ve [onContinue]'yu tetikler.
 class _DifficultyGrid extends StatelessWidget {
   final TakuzuDifficulty selected;
   final TakuzuDifficulty? savedDifficulty;
   final AppLocalizations l10n;
-  final ValueChanged<TakuzuDifficulty> onStartGame;
+  final void Function(int gridSize, TakuzuDifficulty difficulty) onStartGame;
   final VoidCallback onContinue;
 
   const _DifficultyGrid({
@@ -471,22 +483,128 @@ class _DifficultyGrid extends StatelessWidget {
     required this.onContinue,
   });
 
+  void _showDifficultyMenu(BuildContext context, int gridSize) {
+    final renderBox = context.findRenderObject() as RenderBox;
+    final offset = renderBox.localToGlobal(Offset.zero);
+    final size = renderBox.size;
+
+    final lastIndex = TakuzuDifficulty.values.length - 1;
+
+    showGeneralDialog<TakuzuDifficulty>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Dismiss',
+      barrierColor: Colors.black.withOpacity(0.35),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (ctx, anim1, anim2) {
+        return Stack(
+          children: [
+            // Fullscreen GestureDetector to catch taps outside the menu
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => Navigator.of(ctx).pop(),
+                behavior: HitTestBehavior.opaque,
+                child: const SizedBox.shrink(),
+              ),
+            ),
+            Positioned(
+              left: offset.dx,
+              top: offset.dy + size.height + 8,
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(lastIndex + 1, (i) {
+                    final diff = TakuzuDifficulty.values[i];
+                    final itemBg = switch (diff) {
+                      TakuzuDifficulty.easy   => ColorTokens.difficultyEasy,
+                      TakuzuDifficulty.medium => ColorTokens.difficultyMedium,
+                      TakuzuDifficulty.hard   => ColorTokens.difficultyHard,
+                      TakuzuDifficulty.expert => ColorTokens.difficultyExpert,
+                    };
+                    const itemText = Colors.black;
+
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: i == lastIndex ? 0 : 6),
+                      child: Material(
+                        color: itemBg,
+                        borderRadius: BorderRadius.circular(10),
+                        clipBehavior: Clip.antiAlias,
+                        elevation: 4,
+                        shadowColor: Colors.black.withOpacity(0.18),
+                        child: InkWell(
+                          onTap: () => Navigator.of(ctx).pop(diff),
+                          child: Container(
+                            width: size.width,
+                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                            alignment: Alignment.center,
+                            child: Text(
+                              diff.localizedLabel(l10n),
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.labelLarge.copyWith(fontSize: 18, color: itemText),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      transitionBuilder: (ctx, anim, secAnim, child) {
+        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(begin: const Offset(0, -0.02), end: Offset.zero).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    ).then((selectedDifficulty) {
+      if (selectedDifficulty != null) onStartGame(gridSize, selectedDifficulty);
+    });
+  }
+
+  static IconData _iconForDifficulty(TakuzuDifficulty d) => switch (d) {
+    TakuzuDifficulty.easy   => Icons.sentiment_satisfied_rounded,
+    TakuzuDifficulty.medium => Icons.trending_up_rounded,
+    TakuzuDifficulty.hard   => Icons.local_fire_department_rounded,
+    TakuzuDifficulty.expert => Icons.bolt_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     Widget card(TakuzuDifficulty d) {
       final isResume = d == savedDifficulty;
+      final gridSize = _MenuPageState._gridSizeFor(d);
       return Expanded(
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: ChunkyButton(
-            label:   isResume ? l10n.continueGame : d.localizedLabel(l10n),
-            icon:    Icons.play_arrow_rounded,
-            variant: isResume
-                ? ChunkyButtonVariant.primary
-                : ChunkyButtonVariant.soft,
-            height:  72,
-            onTap:   isResume ? onContinue : () => onStartGame(d),
-          ),
+                child: Builder(
+                builder: (btnContext) {
+                  final isDarkBtn = Theme.of(btnContext).brightness == Brightness.dark;
+                  return ChunkyButton(
+                    label:   isResume ? l10n.continueGame : '$gridSize×$gridSize',
+                    icon:    isResume ? Icons.play_arrow_rounded : Icons.grid_view_rounded,
+                    variant: isResume ? ChunkyButtonVariant.primary : ChunkyButtonVariant.soft,
+                    height:  72,
+                    trailing: isResume
+                        ? null
+                        : Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                            color: isDarkBtn ? ColorTokens.onSurfaceDk : ColorTokens.onSurface,
+                          ),
+                    onTap:   isResume
+                        ? onContinue
+                        : () => _showDifficultyMenu(btnContext, gridSize),
+                  );
+                },
+              ),
         ),
       );
     }

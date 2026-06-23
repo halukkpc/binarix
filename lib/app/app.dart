@@ -63,7 +63,6 @@ class BinarixApp extends StatelessWidget {
               Locale('en'),
             ],
             initialRoute: AppRoutes.splash,
-            routes: AppRoutes.routes,
             onGenerateRoute: AppRoutes.onGenerateRoute,
             builder: (context, child) {
               // Status bar ikonları zemine göre okunur kalsın:
@@ -75,8 +74,9 @@ class BinarixApp extends StatelessWidget {
                     !prev.isVisible && curr.isVisible,
                 listener: (context, state) {
                   tutorialNavigatorKey.currentState?.push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const TutorialScreen(),
+                    AppRoutes.fadeRoute<void>(
+                      const RouteSettings(),
+                      (_) => const TutorialScreen(),
                     ),
                   );
                 },

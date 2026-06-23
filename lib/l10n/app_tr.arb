@@ -33,7 +33,7 @@
   "puzzleSolved": "Bulmaca çözüldü!",
   "newRecord": "Yeni Rekor!",
   "backToMenu": "Menüye Dön",
-  "playAgain": "Tekrar Oyna",
+  "playAgain": "Yeni Oyun",
   "colorBlindMode": "Renk Körü Modu",
   "colorBlindModeDescription": "Mavi/turuncu kontrast paleti kullan",
   "achievements": "Başarımlar",
@@ -42,8 +42,6 @@
   "profileGuest": "Misafir",
   "profileSignIn": "Google ile Giriş Yap",
   "profileSignOut": "Çıkış Yap",
-  "profileTotalSolved": "Çözülen",
-  "profileStreak": "Oynama Serisi",
   "profileSyncNow": "Buluta Senkronize Et",
   "profileSyncSuccess": "Senkronizasyon tamamlandı",
   "profileSyncFailed": "Senkronizasyon başarısız",
@@ -312,13 +310,6 @@
   "consistency": "Devamlılık",
   "puzzlesUnit": "bulmaca",
 
-  "nextRankIn": "Sonraki unvana {count} başarım",
-  "@nextRankIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "profileLevel": "Seviye",
   "levelUpTitle": "Seviye Atladın!",
   "nextLevelIn": "Sonraki seviyeye {count} bulmaca",
@@ -348,6 +339,7 @@
   "rewardedAdFailed": "Reklam yüklenemedi. Lütfen tekrar deneyin.",
   "removeAdsTitle": "Reklamları Kaldır",
   "removeAdsPurchased": "Reklamlar Kaldırıldı ✓",
+  "removeAdsHintNote": "İpucu paketleri bu satın almaya dahil değildir — sınırsız ipucu için Mağaza'dan ipucu paketi satın alabilirsin.",
   "removeAdsPrice": "$1.99",
   "removeAdsRestore": "Satın Almayı Geri Yükle",
   "removeAdsFailedTitle": "Satın alma başarısız",
@@ -355,6 +347,7 @@
   "settingsSectionPremium": "PREMİUM",
   "rewardedAdDialogTitle": "İpucu Al",
   "rewardedAdDialogBody": "Kısa bir reklam izleyerek bu hücrenin değerini öğrenebilirsin.",
+  "rewardedAdDialogBodyAdsRemoved": "Reklamları kaldırdığın için reklam izleme seçeneği yok — bir ipucu paketi satın alarak bu hücrenin değerini öğrenebilirsin.",
   "rewardedAdDialogWatch": "İzle ve Al",
   "rewardedAdLoading": "Reklam yükleniyor...",
   "rewardedAdDialogCancel": "Vazgeç",

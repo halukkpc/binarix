@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
@@ -36,6 +37,9 @@ class ChunkyButton extends StatefulWidget {
   final VoidCallback? onTap;
   final ChunkyButtonVariant variant;
   final IconData? icon;
+  /// Optional widget to show at the end (trailing) of the button, e.g. a
+  /// chevron for dropdowns.
+  final Widget? trailing;
   /// İkon için özel renk. Verilmezse varyantın `onSurface` rengi kullanılır.
   final Color? iconColor;
   final bool fullWidth;
@@ -50,6 +54,7 @@ class ChunkyButton extends StatefulWidget {
     required this.onTap,
     this.variant = ChunkyButtonVariant.primary,
     this.icon,
+    this.trailing,
     this.iconColor,
     this.fullWidth = true,
     this.isLoading = false,
@@ -159,6 +164,7 @@ class _ChunkyButtonState extends State<ChunkyButton> {
       onTapUp: (_) {
         _setPressed(false);
         HapticService.instance.selectionClick();
+        AudioService.instance.playButtonClick();
         widget.onTap?.call();
       },
       child: Container(
@@ -190,6 +196,10 @@ class _ChunkyButtonState extends State<ChunkyButton> {
                           widget.label,
                           style: AppTextStyles.buttonLabel.copyWith(color: colors.onSurface),
                         ),
+                        if (widget.trailing != null) ...[
+                          const SizedBox(width: Spacing.sm),
+                          widget.trailing!,
+                        ],
                       ],
                     ),
                   ),
