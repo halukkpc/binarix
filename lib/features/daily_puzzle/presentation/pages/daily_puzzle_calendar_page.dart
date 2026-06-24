@@ -58,6 +58,11 @@ class _DailyPuzzleCalendarPageState extends State<DailyPuzzleCalendarPage> {
     super.initState();
     final now = DateTime.now();
     _displayedMonth = DateTime(now.year, now.month, 1);
+    // Geçmiş tam-dolu ayların madalyalarını geriye dönük ver (ay bitiminden
+    // sonra hiç günlük oynanmadıysa verilmemiş olabilir), sonra ekranı tazele.
+    di.sl<DailyPuzzleService>().reconcileMedals().then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   bool get _canGoNext {

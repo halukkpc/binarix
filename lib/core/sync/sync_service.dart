@@ -2,13 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'package:binarix/core/theme/background_palette.dart';
+
 /// Firestore ve yerel veri arasında senkronizasyon yapar.
 ///
 /// Strateji:
 /// - Başarım sayaçları: max(local, cloud) kazanır
 /// - Unlocked başarımlar: union (ikisinde de olanlar + sadece birinde olanlar)
 /// - Best time: min(local, cloud)
-/// - Settings: cloud öncelikli (üzerine yazar)
+/// - Settings: son-yazan kazanır (updatedAt epoch-ms karşılaştırması)
 /// - Scores: createdAt bazlı dedup ile eksikler eklenir
 class SyncService {
   final FirebaseFirestore _firestore;
@@ -78,12 +80,17 @@ class SyncService {
   }
 
   Map<String, dynamic> _buildSettingsMap() => {
-        'soundEnabled':  _prefs.getBool('settings_sound')         ?? true,
-        'hapticEnabled': _prefs.getBool('settings_haptic')        ?? true,
-        'themeMode':     _prefs.getInt('settings_theme')          ?? 2,
-        'locale':        _prefs.getString('settings_locale')      ?? 'tr',
-        'colorBlindMode':_prefs.getBool('settings_color_blind')   ?? false,
-        'updatedAt':     FieldValue.serverTimestamp(),
+        'soundEnabled':   _prefs.getBool('settings_sound')        ?? true,
+        'hapticEnabled':  _prefs.getBool('settings_haptic')       ?? true,
+        'themeMode':      _prefs.getInt('settings_theme')         ?? 0, // ThemeMode.system
+        'locale':         _prefs.getString('settings_locale')     ?? 'tr',
+        'colorBlindMode': _prefs.getBool('settings_color_blind')  ?? false,
+        'showTimer':      _prefs.getBool('settings_show_timer')   ?? true,
+        'backgroundPalette':
+            _prefs.getInt('settings_background_palette') ?? BackgroundPalette.vanillaCloud.index,
+        // Son-yazan-kazanır karşılaştırması için yerel epoch-ms.
+        // serverTimestamp ile karıştırılmaz (ikisi kıyaslanamaz).
+        'updatedAt':      _prefs.getInt('settings_updated_at')    ?? 0,
       };
 
   Future<void> _uploadScores(String uid) async {
@@ -179,7 +186,13 @@ class SyncService {
   }
 
   Future<void> _mergeSettings(Map<String, dynamic> cloud) async {
-    // Settings: cloud öncelikli — üzerine yaz
+    // Son-yazan kazanır: bulut yalnızca yerelden daha yeniyse uygulanır.
+    // Eski kayıtlarda updatedAt serverTimestamp olabilir (int değil) → 0 say,
+    // böylece yerel korunur ve sonraki uploadAll int olarak yeniden yazar.
+    final cloudUpdated = cloud['updatedAt'] is int ? cloud['updatedAt'] as int : 0;
+    final localUpdated = _prefs.getInt('settings_updated_at') ?? 0;
+    if (cloudUpdated <= localUpdated) return;
+
     if (cloud['soundEnabled'] is bool) {
       await _prefs.setBool('settings_sound', cloud['soundEnabled'] as bool);
     }
@@ -195,6 +208,13 @@ class SyncService {
     if (cloud['colorBlindMode'] is bool) {
       await _prefs.setBool('settings_color_blind', cloud['colorBlindMode'] as bool);
     }
+    if (cloud['showTimer'] is bool) {
+      await _prefs.setBool('settings_show_timer', cloud['showTimer'] as bool);
+    }
+    if (cloud['backgroundPalette'] is int) {
+      await _prefs.setInt('settings_background_palette', cloud['backgroundPalette'] as int);
+    }
+    await _prefs.setInt('settings_updated_at', cloudUpdated);
   }
 
   Future<void> _downloadScores(String uid) async {

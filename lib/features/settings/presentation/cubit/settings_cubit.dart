@@ -17,6 +17,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyColorBlindMode    = 'settings_color_blind';
   static const _keyShowTimer         = 'settings_show_timer';
   static const _keyBackgroundPalette = 'settings_background_palette';
+  static const _keyUpdatedAt         = 'settings_updated_at';
 
   final SharedPreferences _prefs;
   final NotificationService _notifications;
@@ -58,9 +59,16 @@ class SettingsCubit extends Cubit<SettingsState> {
     ));
   }
 
+  /// Senkronizasyonun "son-yazan kazanır" karşılaştırması için yerel ayar
+  /// değişiklik zaman damgasını (epoch-ms) günceller. Yalnızca buluta
+  /// senkronlanan ayarlar değiştiğinde çağrılır (hatırlatma/reklam hariç).
+  Future<void> _touch() =>
+      _prefs.setInt(_keyUpdatedAt, DateTime.now().millisecondsSinceEpoch);
+
   Future<void> toggleSound() async {
     final next = !state.soundEnabled;
     await _prefs.setBool(_keySoundEnabled, next);
+    await _touch();
     AudioService.instance.setEnabled(next);
     emit(state.copyWith(soundEnabled: next));
   }
@@ -71,33 +79,39 @@ class SettingsCubit extends Cubit<SettingsState> {
     // yeni durumu kullanarak tetiklenebilsin (açarken anında geri bildirim).
     HapticService.instance.setEnabled(next);
     await _prefs.setBool(_keyHapticEnabled, next);
+    await _touch();
     emit(state.copyWith(hapticEnabled: next));
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     await _prefs.setInt(_keyThemeMode, mode.index);
+    await _touch();
     emit(state.copyWith(themeMode: mode));
   }
 
   Future<void> setLocale(Locale locale) async {
     await _prefs.setString(_keyLocale, locale.languageCode);
+    await _touch();
     emit(state.copyWith(locale: locale));
   }
 
   Future<void> toggleColorBlindMode() async {
     final next = !state.colorBlindMode;
     await _prefs.setBool(_keyColorBlindMode, next);
+    await _touch();
     emit(state.copyWith(colorBlindMode: next));
   }
 
   Future<void> toggleShowTimer() async {
     final next = !state.showTimer;
     await _prefs.setBool(_keyShowTimer, next);
+    await _touch();
     emit(state.copyWith(showTimer: next));
   }
 
   Future<void> setBackgroundPalette(BackgroundPalette palette) async {
     await _prefs.setInt(_keyBackgroundPalette, palette.index);
+    await _touch();
     emit(state.copyWith(backgroundPalette: palette));
   }
 

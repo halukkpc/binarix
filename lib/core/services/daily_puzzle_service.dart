@@ -152,6 +152,24 @@ class DailyPuzzleService {
     }
   }
 
+  /// Geçmiş (sona ermiş) tüm tam-dolu ayların madalyalarını geriye dönük verir.
+  ///
+  /// [_checkAndAwardMedal] yalnızca bir günlük tamamlandığında çağrıldığından,
+  /// bir ay tamamen doldurulup ay bittikten sonra hiç günlük oynanmazsa madalya
+  /// verilmeden kalabilir. Bu metot takvim açılışında o boşluğu kapatır;
+  /// guard'lar sayesinde idempotenttir.
+  Future<void> reconcileMedals() async {
+    final months = <String>{};
+    for (final d in _completedDates) {
+      final p = d.split('-');
+      if (p.length == 3) months.add('${p[0]}-${p[1]}');
+    }
+    for (final m in months) {
+      final p = m.split('-');
+      await _checkAndAwardMedal(int.parse(p[0]), int.parse(p[1]));
+    }
+  }
+
   // ── Yardımcılar ───────────────────────────────────────
 
   /// Tüm tamamlanan tarihler ("YYYY-MM-DD"). Eski tek-tarih anahtarı
