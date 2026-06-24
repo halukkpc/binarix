@@ -19,6 +19,14 @@ class PurchaseService {
   StreamSubscription<List<PurchaseDetails>>? _subscription;
   SharedPreferences? _prefs;
 
+  // Ayni anda birden fazla satin alma akisinin baslamasini onleyen guard.
+  // Cift-dokunus/yaris durumunda ikinci launchBillingFlow cagrisi Google'in
+  // ProxyBillingActivity'sinde null buy-intent ile cokebiliyor; bu bayrak
+  // ikinci akisi engeller. Timer ise stream'den hic sonuc gelmezse kullaniciyi
+  // oturum boyunca kilitli birakmamak icin guvenlik supabidir.
+  bool   _purchaseInProgress = false;
+  Timer? _purchaseGuardTimer;
+
   bool _adsRemoved     = false;
   int  _purchasedHints = 0;
 
@@ -36,7 +44,10 @@ class PurchaseService {
     final purchaseUpdated = InAppPurchase.instance.purchaseStream;
     _subscription = purchaseUpdated.listen(
       (purchases) => _handlePurchases(purchases, prefs),
-      onError: (Object e) => debugPrint('[PurchaseService] Stream hatası: $e'),
+      onError: (Object e) {
+        debugPrint('[PurchaseService] Stream hatası: $e');
+        _endPurchaseFlow();
+      },
     );
   }
 
@@ -51,20 +62,37 @@ class PurchaseService {
   // ── Remove Ads ────────────────────────────────────────────
 
   Future<bool> buyRemoveAds() async {
-    final available = await InAppPurchase.instance.isAvailable();
-    if (!available) return false;
+    // Yaris/cift-dokunusu yakalamak icin guard ilk await'ten ONCE konur.
+    if (!_beginPurchaseFlow()) return false;
+    try {
+      final available = await InAppPurchase.instance.isAvailable();
+      if (!available) {
+        _endPurchaseFlow();
+        return false;
+      }
 
-    final response = await InAppPurchase.instance.queryProductDetails({productId});
-    if (response.productDetails.isEmpty) {
-      debugPrint('[PurchaseService] Ürün bulunamadı: $productId');
+      final response = await InAppPurchase.instance.queryProductDetails({productId});
+      if (response.productDetails.isEmpty) {
+        debugPrint('[PurchaseService] Ürün bulunamadı: $productId');
+        _endPurchaseFlow();
+        return false;
+      }
+
+      final param = PurchaseParam(productDetails: response.productDetails.first);
+      // ProxyBillingActivity gibi native satin alma cokmelerinde hangi
+      // urunun denendigini gorebilmek icin Crashlytics'e isaretliyoruz.
+      await FirebaseCrashlytics.instance.setCustomKey('pending_purchase', productId);
+      final launched =
+          await InAppPurchase.instance.buyNonConsumable(purchaseParam: param);
+      // Akis baslamadiysa guard'i hemen ac; basladiysa sonucu purchaseStream
+      // (_handlePurchases) ya da guvenlik timeout'u temizler.
+      if (!launched) _endPurchaseFlow();
+      return launched;
+    } catch (e) {
+      debugPrint('[PurchaseService] buyRemoveAds hatası: $e');
+      _endPurchaseFlow();
       return false;
     }
-
-    final param = PurchaseParam(productDetails: response.productDetails.first);
-    // ProxyBillingActivity gibi native satin alma cokmelerinde hangi
-    // urunun denendigini gorebilmek icin Crashlytics'e isaretliyoruz.
-    await FirebaseCrashlytics.instance.setCustomKey('pending_purchase', productId);
-    return InAppPurchase.instance.buyNonConsumable(purchaseParam: param);
   }
 
   Future<bool> restorePurchases() async {
@@ -75,18 +103,35 @@ class PurchaseService {
   // ── Hint Packs ────────────────────────────────────────────
 
   Future<bool> buyHints(String hintProductId) async {
-    final available = await InAppPurchase.instance.isAvailable();
-    if (!available) return false;
+    // Yaris/cift-dokunusu yakalamak icin guard ilk await'ten ONCE konur.
+    if (!_beginPurchaseFlow()) return false;
+    try {
+      final available = await InAppPurchase.instance.isAvailable();
+      if (!available) {
+        _endPurchaseFlow();
+        return false;
+      }
 
-    final response = await InAppPurchase.instance.queryProductDetails({hintProductId});
-    if (response.productDetails.isEmpty) {
-      debugPrint('[PurchaseService] Ürün bulunamadı: $hintProductId');
+      final response =
+          await InAppPurchase.instance.queryProductDetails({hintProductId});
+      if (response.productDetails.isEmpty) {
+        debugPrint('[PurchaseService] Ürün bulunamadı: $hintProductId');
+        _endPurchaseFlow();
+        return false;
+      }
+
+      final param = PurchaseParam(productDetails: response.productDetails.first);
+      await FirebaseCrashlytics.instance
+          .setCustomKey('pending_purchase', hintProductId);
+      final launched =
+          await InAppPurchase.instance.buyConsumable(purchaseParam: param);
+      if (!launched) _endPurchaseFlow();
+      return launched;
+    } catch (e) {
+      debugPrint('[PurchaseService] buyHints hatası: $e');
+      _endPurchaseFlow();
       return false;
     }
-
-    final param = PurchaseParam(productDetails: response.productDetails.first);
-    await FirebaseCrashlytics.instance.setCustomKey('pending_purchase', hintProductId);
-    return InAppPurchase.instance.buyConsumable(purchaseParam: param);
   }
 
   Future<List<ProductDetails>> queryHintProducts() async {
@@ -110,6 +155,26 @@ class PurchaseService {
   }
 
   // ── Internal ──────────────────────────────────────────────
+
+  /// Satin alma akisini baslatir. Zaten bir akis suruyorsa `false` doner.
+  /// Senkron oldugu icin iki hizli dokunusun ikisi de ilk await'ten once
+  /// buraya ugrar; ikincisi `false` alip erken doner.
+  bool _beginPurchaseFlow() {
+    if (_purchaseInProgress) return false;
+    _purchaseInProgress = true;
+    _purchaseGuardTimer?.cancel();
+    _purchaseGuardTimer =
+        Timer(const Duration(seconds: 30), _endPurchaseFlow);
+    return true;
+  }
+
+  /// Guard'i serbest birakir. Tum erken-cikis/hata yollarinda, stream
+  /// sonucunda ve timeout'ta cagrilir; tekrar cagrilmasi zararsizdir.
+  void _endPurchaseFlow() {
+    _purchaseInProgress = false;
+    _purchaseGuardTimer?.cancel();
+    _purchaseGuardTimer = null;
+  }
 
   Future<void> _handlePurchases(
     List<PurchaseDetails> purchases,
@@ -138,6 +203,7 @@ class PurchaseService {
       }
 
       if (purchase.status != PurchaseStatus.pending) {
+        _endPurchaseFlow();
         await FirebaseCrashlytics.instance.setCustomKey('pending_purchase', '');
       }
     }
@@ -145,5 +211,6 @@ class PurchaseService {
 
   void dispose() {
     _subscription?.cancel();
+    _purchaseGuardTimer?.cancel();
   }
 }
