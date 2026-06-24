@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,6 +61,9 @@ class PurchaseService {
     }
 
     final param = PurchaseParam(productDetails: response.productDetails.first);
+    // ProxyBillingActivity gibi native satin alma cokmelerinde hangi
+    // urunun denendigini gorebilmek icin Crashlytics'e isaretliyoruz.
+    await FirebaseCrashlytics.instance.setCustomKey('pending_purchase', productId);
     return InAppPurchase.instance.buyNonConsumable(purchaseParam: param);
   }
 
@@ -81,6 +85,7 @@ class PurchaseService {
     }
 
     final param = PurchaseParam(productDetails: response.productDetails.first);
+    await FirebaseCrashlytics.instance.setCustomKey('pending_purchase', hintProductId);
     return InAppPurchase.instance.buyConsumable(purchaseParam: param);
   }
 
@@ -130,6 +135,10 @@ class PurchaseService {
 
       if (purchase.pendingCompletePurchase) {
         await InAppPurchase.instance.completePurchase(purchase);
+      }
+
+      if (purchase.status != PurchaseStatus.pending) {
+        await FirebaseCrashlytics.instance.setCustomKey('pending_purchase', '');
       }
     }
   }
