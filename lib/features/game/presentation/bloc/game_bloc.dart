@@ -349,7 +349,14 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   void _startTimer() {
     _timer = Timer.periodic(
       const Duration(seconds: 1),
-      (_) => add(const TimerTicked()),
+      // close() öncesi kuyruğa giren bir event (örn. GameResumed) close()
+      // SONRASINDA işlenip burada yeni bir Timer doğurabiliyor; bu durumda
+      // close() çalıştığında bu timer henüz yok, asla cancel edilmiyor ve
+      // 1 saniye sonra kapalı bloc'a add() çağırıp çöküyordu (Bad state:
+      // Cannot add new events after calling close).
+      (_) {
+        if (!isClosed) add(const TimerTicked());
+      },
     );
   }
 
