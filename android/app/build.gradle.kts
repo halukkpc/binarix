@@ -72,4 +72,10 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+    // google_sign_in_android'in cektigi eski play-services-auth surumunde
+    // SignInHubActivity.onCreate icinde NPE ile cokme bugu var (Google'in
+    // kendi kapali kaynak kodu, Dart taraftan yakalanamiyor). Daha yeni bir
+    // surume sabitleyerek bu native cokmeyi onluyoruz.
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
 }
