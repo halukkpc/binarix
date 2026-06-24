@@ -1,11 +1,18 @@
 # Miscellaneous
 *.class
-*.lock
 *.log
 *.pyc
 *.swp
 .buildlog/
 .history
+
+# Node (sharp — tek seferlik görsel/ikon aracı; build hattının parçası değil)
+node_modules/
+
+# Claude Code
+.claude/worktrees/
+.claude/settings.local.json
+.claude/*.lock
 
 
 

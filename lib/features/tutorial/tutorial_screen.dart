@@ -972,7 +972,7 @@ class _TutorialCellState extends State<_TutorialCell> {
                     curve: Curves.easeOutCubic,
                   ),
             if (_showLock)
-              Icon(
+              const Icon(
                 Icons.lock_rounded,
                 size:  _TutorialCell._size * 0.45,
                 color: Colors.black,

@@ -1,7 +1,0 @@
-# Copy this file to key.properties and fill with actual secrets.
-# Do not commit key.properties to version control.
-
-storePassword=<your-store-password>
-keyPassword=<your-key-password>
-keyAlias=<your-key-alias>
-storeFile=../keystore/binarix.jks

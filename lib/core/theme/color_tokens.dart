@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 abstract final class ColorTokens {
   // ─── HAM RENK SKALASI (private) ───
   static const Color _blue100 = Color(0xFFDFE8F1);
-  static const Color _blue600 = Color(0xFF5783B0); // primary
+  static const Color _blue600 = Color(0xFF5079A2); // primary (WCAG AA: beyaz üstüne 4.57)
   static const Color _blue700 = Color(0xFF406B96);
   static const Color _blue800 = Color(0xFF315477);
   static const Color _blue900 = Color(0xFF223D58);
@@ -32,6 +32,7 @@ abstract final class ColorTokens {
   static const Color _ink300 = Color(0xFFC4C8DC);
   static const Color _ink400 = Color(0xFF9A9EBA);
   static const Color _ink500 = Color(0xFF71759A);
+  static const Color _ink550 = Color(0xFF686C8E); // text-muted (light) — WCAG AA: bg üstüne 4.64
   static const Color _ink600 = Color(0xFF565A7E);
   static const Color _ink700 = Color(0xFF3D4163);
   static const Color _ink800 = Color(0xFF2C2F4D);
@@ -74,7 +75,7 @@ abstract final class ColorTokens {
   static const Color surfaceSunken = _ink100;
 
   static const Color onSurface = _ink900; // text-strong
-  static const Color onSurfaceVariant = _ink500; // text-muted
+  static const Color onSurfaceVariant = _ink550; // text-muted
   static const Color onSurfaceFaint = _ink400; // text-faint
 
   static const Color outline = _ink300; // border-default

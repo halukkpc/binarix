@@ -494,7 +494,7 @@ class _DifficultyGrid extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Dismiss',
-      barrierColor: Colors.black.withOpacity(0.35),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (ctx, anim1, anim2) {
         return Stack(
@@ -531,7 +531,7 @@ class _DifficultyGrid extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                         clipBehavior: Clip.antiAlias,
                         elevation: 4,
-                        shadowColor: Colors.black.withOpacity(0.18),
+                        shadowColor: Colors.black.withValues(alpha: 0.18),
                         child: InkWell(
                           onTap: () => Navigator.of(ctx).pop(diff),
                           child: Container(
@@ -568,13 +568,6 @@ class _DifficultyGrid extends StatelessWidget {
       if (selectedDifficulty != null) onStartGame(gridSize, selectedDifficulty);
     });
   }
-
-  static IconData _iconForDifficulty(TakuzuDifficulty d) => switch (d) {
-    TakuzuDifficulty.easy   => Icons.sentiment_satisfied_rounded,
-    TakuzuDifficulty.medium => Icons.trending_up_rounded,
-    TakuzuDifficulty.hard   => Icons.local_fire_department_rounded,
-    TakuzuDifficulty.expert => Icons.bolt_rounded,
-  };
 
   @override
   Widget build(BuildContext context) {

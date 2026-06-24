@@ -108,7 +108,8 @@ class GameSession extends Equatable {
   @override
   List<Object?> get props => [
         board, solution, difficulty, gridSize,
-        elapsed, hintsUsed, moveCount, isCompleted,
-        lastHintMessage, violations, puzzleId,
+        elapsed, hintsUsed, errorCount, undoCount, moveCount, isCompleted,
+        lastHintMessage, violations, undoStack,
+        gameMode, constraints, puzzleId, isDaily, isFromId,
       ];
 }
