@@ -20,7 +20,11 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  // recordFlutterFatalError DEĞİL: layout overflow gibi widget-katmanı
+  // hataları uygulamayı çökertmez, sadece kırmızı/sarı şerit gösterir.
+  // Bunları "fatal" işaretlemek Crashlytics'te gerçek olmayan çökme
+  // raporları üretiyordu (örn. "RenderFlex overflowed by 28 pixels").
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
   PlatformDispatcher.instance.onError = (error, stack) {
     FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     return true;
