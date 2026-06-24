@@ -224,11 +224,18 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      // Uygulama arka plana geçti — mevcut oturumu kaydet
-      if (mounted) _bloc.add(const GamePaused());
-    } else if (state == AppLifecycleState.resumed) {
-      if (mounted) _bloc.add(const GameResumed());
+    // `mounted` bu State'in kendi durumunu yansıtır; _bloc ondan ayrı bir
+    // nesne olduğundan, sayfa kapanırken (örn. oyun bitip otomatik pop
+    // olurken) lifecycle callback'i bloc zaten close() edildikten SONRA
+    // tetiklenebilir. isClosed kontrolü olmadan add() çağrısı
+    // "Bad state: Cannot add new events after calling close" ile çöküyordu.
+    if (mounted && !_bloc.isClosed) {
+      if (state == AppLifecycleState.paused) {
+        // Uygulama arka plana geçti — mevcut oturumu kaydet
+        _bloc.add(const GamePaused());
+      } else if (state == AppLifecycleState.resumed) {
+        _bloc.add(const GameResumed());
+      }
     }
   }
 
