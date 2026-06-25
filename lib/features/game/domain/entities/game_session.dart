@@ -19,7 +19,14 @@ class GameSession extends Equatable {
   final int              undoCount;
   final int              moveCount;
   final bool             isCompleted;
-  final String?          lastHintMessage;
+
+  /// Son ipucuyla yerleştirilen hücre — `row * 100 + col`. Sadece geçici
+  /// bir parlama efekti tetiklemek için kullanılır, mesaj taşımaz.
+  final int?             lastHintCell;
+
+  /// Her ipucunda artar — aynı hücreye art arda ipucu gelse bile UI'ın
+  /// parlama efektini yeniden tetiklemesini sağlar.
+  final int              hintNonce;
   final List<LineViolation> violations;
   final List<Board>      undoStack;
   final GameMode         gameMode;
@@ -39,7 +46,8 @@ class GameSession extends Equatable {
     this.undoCount   = 0,
     this.moveCount   = 0,
     this.isCompleted = false,
-    this.lastHintMessage,
+    this.lastHintCell,
+    this.hintNonce   = 0,
     this.violations  = const [],
     this.undoStack          = const [],
     this.gameMode           = GameMode.classic,
@@ -60,8 +68,8 @@ class GameSession extends Equatable {
     int?              undoCount,
     int?              moveCount,
     bool?             isCompleted,
-    String?           lastHintMessage,
-    bool              clearHintMessage = false,
+    int?              lastHintCell,
+    int?              hintNonce,
     List<LineViolation>? violations,
     List<Board>?      undoStack,
     GameMode?         gameMode,
@@ -81,7 +89,8 @@ class GameSession extends Equatable {
         undoCount:   undoCount   ?? this.undoCount,
         moveCount:   moveCount   ?? this.moveCount,
         isCompleted:     isCompleted     ?? this.isCompleted,
-        lastHintMessage: clearHintMessage ? null : (lastHintMessage ?? this.lastHintMessage),
+        lastHintCell:    lastHintCell    ?? this.lastHintCell,
+        hintNonce:       hintNonce       ?? this.hintNonce,
         violations:      violations      ?? this.violations,
         undoStack:       undoStack       ?? this.undoStack,
         gameMode:    gameMode    ?? this.gameMode,
@@ -109,7 +118,7 @@ class GameSession extends Equatable {
   List<Object?> get props => [
         board, solution, difficulty, gridSize,
         elapsed, hintsUsed, errorCount, undoCount, moveCount, isCompleted,
-        lastHintMessage, violations, undoStack,
+        lastHintCell, hintNonce, violations, undoStack,
         gameMode, constraints, puzzleId, isDaily, isFromId,
       ];
 }

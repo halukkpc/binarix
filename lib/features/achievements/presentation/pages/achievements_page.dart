@@ -119,8 +119,8 @@ class _AchievementTile extends StatelessWidget {
       child: Row(
         children: [
           _LeadingIcon(
-            isUnlocked:    !locked,
-            category:      achievement.category,
+            isUnlocked:     !locked,
+            achievementId:  achievement.id,
             colorBlindMode: colorBlindMode,
             isDark:         isDark,
           ),
@@ -168,24 +168,27 @@ class _AchievementTile extends StatelessWidget {
 
 class _LeadingIcon extends StatelessWidget {
   final bool isUnlocked;
-  final AchievementCategory category;
+  final int  achievementId;
   final bool colorBlindMode;
   final bool isDark;
 
   const _LeadingIcon({
     required this.isUnlocked,
-    required this.category,
+    required this.achievementId,
     required this.colorBlindMode,
     required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    final primary   = isDark ? ColorTokens.primaryDk  : ColorTokens.primary;
     final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
     final badgeBg   = isDark ? ColorTokens.surfaceDk   : ColorTokens.surface;
 
-    final icon = achievementCategoryIcon(category);
+    final icon = achievementIcon(achievementId);
+
+    // Açılmış her başarım, id'sine göre sabit ama birbirinden ayrışan
+    // pastel bir renk alır — kilitli olanlar mevcut nötr/dim stilde kalır.
+    final unlockedColor = achievementColor(achievementId, isDark: isDark);
 
     final size = colorBlindMode ? 48.0 : 40.0;
 
@@ -193,12 +196,12 @@ class _LeadingIcon extends StatelessWidget {
       width: size, height: size,
       decoration: BoxDecoration(
         color: isUnlocked
-            ? primary.withValues(alpha: colorBlindMode ? 0.22 : 0.15)
+            ? unlockedColor
             : badgeBg.withValues(alpha: colorBlindMode ? 0.8 : 0.6),
         shape: BoxShape.circle,
         border: colorBlindMode ? Border.all(
           color: isUnlocked
-              ? primary.withValues(alpha: 0.5)
+              ? unlockedColor.withValues(alpha: 0.8)
               : onSurface.withValues(alpha: 0.2),
           width: 1.5,
         ) : null,
@@ -207,7 +210,7 @@ class _LeadingIcon extends StatelessWidget {
         icon,
         size:  colorBlindMode ? 24 : 20,
         color: isUnlocked
-            ? primary
+            ? (isDark ? Colors.white.withValues(alpha: 0.92) : onSurface.withValues(alpha: 0.85))
             : onSurface.withValues(alpha: colorBlindMode ? 0.4 : 0.25),
       ),
     );

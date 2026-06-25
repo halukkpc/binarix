@@ -12,8 +12,9 @@ String achievementTitle(AppLocalizations l10n, Achievement achievement) =>
 String achievementDesc(AppLocalizations l10n, Achievement achievement) =>
     _resolveKey(l10n, achievement.descKey);
 
-/// Kategoriye göre sembol — başarım listesinde ve kazanım toast'ında
-/// aynı ikon kullanılır.
+/// Kategoriye göre sembol — yalnızca [achievementIcon] bir id için tanım
+/// bulamazsa (örn. henüz tanımlanmamış yeni bir başarım) yedek olarak
+/// kullanılır.
 IconData achievementCategoryIcon(AchievementCategory category) => switch (category) {
       AchievementCategory.basic      => Icons.grid_on,
       AchievementCategory.perfection => Icons.star_rounded,
@@ -22,6 +23,91 @@ IconData achievementCategoryIcon(AchievementCategory category) => switch (catego
       AchievementCategory.binaryPlus => Icons.add_circle_outline,
       AchievementCategory.secret     => Icons.help_outline_rounded,
     };
+
+/// Her başarıma özgü ikon — id bazlı, kategori bazlı tekrarın önüne geçer.
+IconData achievementIcon(int id) => switch (id) {
+      // ── Temel ─────────────────────────────────────────────
+      1  => Icons.flag_rounded,             // İlk Bit
+      2  => Icons.grid_view_rounded,        // Sıfır ve Bir (4×4)
+      3  => Icons.grid_on_rounded,          // Izgara Ustası (6×6)
+      4  => Icons.apps_rounded,             // Sekizli Simetri (8×8)
+      5  => Icons.dashboard_rounded,        // On Kere On (10×10)
+      8  => Icons.all_inclusive_rounded,    // Tüm Boyutlar
+      9  => Icons.local_fire_department_rounded, // Zorluk Avcısı
+      10 => Icons.alt_route_rounded,        // Binary Yolculuğu
+      // ── Mükemmellik ───────────────────────────────────────
+      11 => Icons.auto_awesome_rounded,     // Tertemiz
+      12 => Icons.psychology_alt_rounded,   // İpuçsuz
+      13 => Icons.lightbulb_rounded,        // Saf Mantık
+      14 => Icons.whatshot_rounded,         // Mükemmel Seri
+      15 => Icons.block_rounded,            // Geri Almadan
+      16 => Icons.shield_rounded,           // Çelik Zihin
+      17 => Icons.diamond_rounded,          // Kristal Kafes
+      18 => Icons.wb_sunny_rounded,         // Gölgesiz
+      19 => Icons.loop_rounded,             // Sonsuz Saf
+      20 => Icons.military_tech_rounded,    // Efsane
+      // ── Hız ───────────────────────────────────────────────
+      21 => Icons.bolt_rounded,             // Şimşek Parmaklı
+      22 => Icons.air_rounded,              // Fırtına Gibi
+      23 => Icons.speed_rounded,            // Rüzgar Hızı
+      24 => Icons.hourglass_bottom_rounded, // Kronos
+      25 => Icons.timer_rounded,            // Zaman Hırsızı
+      26 => Icons.directions_run_rounded,   // Dur Durak Bilmez
+      27 => Icons.emoji_events_rounded,     // Günün Rekoru
+      28 => Icons.av_timer_rounded,         // Saniye Avcısı
+      29 => Icons.rocket_launch_rounded,    // Turbo Bit
+      30 => Icons.flash_on_rounded,         // Işık Hızı
+      // ── Miktar ────────────────────────────────────────────
+      31 => Icons.repeat_rounded,           // İlk Onluk
+      32 => Icons.repeat_one_rounded,       // Elli Kez
+      33 => Icons.percent_rounded,          // Yüzlük
+      34 => Icons.workspace_premium_rounded,// Beş Yüz Bit
+      35 => Icons.stars_rounded,            // Binarix Efendisi
+      36 => Icons.collections_bookmark_rounded, // Zorluk Koleksiyoncusu
+      37 => Icons.calendar_view_week_rounded,   // Haftanın Oyuncusu
+      38 => Icons.calendar_month_rounded,   // Ay Boyunca
+      39 => Icons.eco_rounded,              // Mevsimlik
+      40 => Icons.event_repeat_rounded,     // Günlük Ritim
+      // ── Binary+ ───────────────────────────────────────────
+      41 => Icons.add_circle_rounded,       // Artı Keşfi
+      42 => Icons.compare_arrows_rounded,   // Eşit mi Farklı mı
+      43 => Icons.tag_rounded,              // Sembol Ustası
+      44 => Icons.link_rounded,             // Zincir Çözen
+      45 => Icons.rule_rounded,             // Kısıtlar Üstü
+      46 => Icons.functions_rounded,        // × ve =
+      47 => Icons.psychology_rounded,       // Sembolik Düşünür
+      48 => Icons.add_box_rounded,          // Artı Şampiyonu
+      49 => Icons.gpp_maybe_rounded,        // Kural Tanımaz
+      50 => Icons.inventory_2_rounded,      // Tam Paket
+      // ── Gizli ─────────────────────────────────────────────
+      51 => Icons.nightlight_round,         // Gece Kuşu
+      52 => Icons.wb_twilight_rounded,      // Sabahçı
+      53 => Icons.brightness_high_rounded,  // Işıklarım Sönmedi
+      54 => Icons.favorite_rounded,         // Vazgeçmedim
+      55 => Icons.celebration_rounded,      // Yılbaşı Bulmacası
+      56 => Icons.cake_rounded,             // Doğum Günü Biti
+      57 => Icons.fast_forward_rounded,     // Hızlı Terk
+      58 => Icons.event_available_rounded,  // Mükemmel Hafta
+      59 => Icons.sync_rounded,             // Sonsuz Döngü
+      60 => Icons.auto_awesome_motion_rounded, // Logiko Ruhu
+      _  => Icons.emoji_events_rounded,
+    };
+
+/// "Altın açı" (~137.5°) ile ardışık id'ler arasında her zaman belirgin
+/// ton farkı garanti eden pastel renk — cırtlak/canlı renklerden kaçınmak
+/// için doygunluk ve parlaklık aralığı sıkı tutulur (bkz. seviye çubuğu
+/// renklendirmesinde kullanılan aynı teknik, [DailyPuzzleCard.levelColor]).
+const double _goldenAngle = 137.50776;
+
+Color achievementColor(int id, {required bool isDark}) {
+  final hue = (id * _goldenAngle) % 360.0;
+  return HSLColor.fromAHSL(
+    1.0,
+    hue,
+    0.45,
+    isDark ? 0.32 : 0.82,
+  ).toColor();
+}
 
 String _resolveKey(AppLocalizations l10n, String key) {
   // Generated l10n sınıfından reflection olmadan key → değer eşleme.

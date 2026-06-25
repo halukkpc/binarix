@@ -27,7 +27,6 @@ void main() {
       difficulty: 'medium',
       duration: const Duration(seconds: 100),
       score: 1000,
-      stars: 3,
       createdAt: DateTime.now(),
     ),
   ];

@@ -126,6 +126,7 @@ class DailyPuzzleCard extends StatelessWidget {
   final bool         todayCompleted;
   final bool         inProgress;
   final bool         idCardResume;
+  final int          level;
   final String       levelLabel;
   final double       levelProgress;
   final VoidCallback onPlay;
@@ -138,12 +139,46 @@ class DailyPuzzleCard extends StatelessWidget {
     required this.todayCompleted,
     this.inProgress   = false,
     this.idCardResume = false,
+    required this.level,
     required this.levelLabel,
     required this.levelProgress,
     required this.onPlay,
     required this.onOpenWithId,
     this.onResumeId,
   });
+
+  /// Ardışık seviyeler arasında HER ZAMAN büyük bir ton (hue) farkı garanti
+  /// eden sabit adım — "altın açı" (botanikte yaprak dizilişinde kullanılan
+  /// teknik, ~137.5°). math.Random(level) ile aksine, komşu seviyelerin şans
+  /// eseri benzer renge denk gelmesini engeller; her atlama göze çarpar.
+  static const double _goldenAngle = 137.50776;
+
+  /// Seviye numarasından, o seviyeye sabitlenmiş bir renk üretir. Aynı seviye
+  /// her zaman aynı rengi verir (titremez); kullanıcı seviye atladıkça hep
+  /// belirgin şekilde farklı bir renk görür. Doygunluk/parlaklık sabit tutulur.
+  static Color levelColor(int level, {required bool isDark}) {
+    final hue = (level * _goldenAngle) % 360.0;
+    return HSLColor.fromAHSL(
+      1.0,
+      hue,
+      isDark ? 0.55 : 0.68,
+      isDark ? 0.62 : 0.52,
+    ).toColor();
+  }
+
+  /// [levelColor]'ın açık tonu — ilerleme çubuğunun gradyanının başlangıcı.
+  /// Aynı tondan (hue) gelir, sadece parlaklığı yükseltilir; böylece çubuk
+  /// soldan sağa açıktan koyuya akar. Diğer ekranlardaki seviye çubukları da
+  /// (örn. kazanma ekranı) aynı renk mantığını paylaşmak için bunu kullanır.
+  static Color levelColorLight(int level, {required bool isDark}) {
+    final hue = (level * _goldenAngle) % 360.0;
+    return HSLColor.fromAHSL(
+      1.0,
+      hue,
+      isDark ? 0.45 : 0.55,
+      isDark ? 0.82 : 0.86,
+    ).toColor();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +198,9 @@ class DailyPuzzleCard extends StatelessWidget {
 
     final surfaceColor = isDark ? ColorTokens.primaryLightDk : ColorTokens.primaryLight;
     final accentColor  = isDark ? ColorTokens.accentDk : ColorTokens.accent;
+    // Seviye çubuğunun dolgu rengi seviyeye göre değişir (rastgele dağılır).
+    final levelBarColor      = levelColor(level, isDark: isDark);
+    final levelBarColorLight = levelColorLight(level, isDark: isDark);
 
     // Ortak dış kabuk değerleri — her iki kartın şekli bu sabitlerle eşitlenir.
     // Yükseklik: günlük kart içeriğe göre esner (sabit height yok); ID kartı
@@ -308,11 +346,41 @@ class DailyPuzzleCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: Spacing.brPill,
-                child: LinearProgressIndicator(
-                  value:           levelProgress.clamp(0.0, 1.0),
-                  minHeight:       6,
-                  backgroundColor: isDark ? ColorTokens.outlineDk : ColorTokens.outline,
-                  valueColor:      AlwaysStoppedAnimation<Color>(accentColor),
+                child: Container(
+                  height: 6,
+                  width:  double.infinity,
+                  color:  isDark ? ColorTokens.outlineDk : ColorTokens.outline,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final progress  = levelProgress.clamp(0.0, 1.0);
+                      final fullWidth = constraints.maxWidth;
+                      // Gradyan tüm çizgi genişliğine sabit; ilerleme yalnızca
+                      // ne kadarının görüneceğini kırpar (OverflowBox + SizedBox).
+                      // Böylece az ilerlemede saf açık renk, seviye tamamlanmaya
+                      // yaklaşırken gerçek koyu renk görünür — kademeli kararma
+                      // hissi doğru verilir; çubuğun kendi genişliği değişmez.
+                      return ClipRect(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SizedBox(
+                            width: fullWidth * progress,
+                            child: OverflowBox(
+                              alignment: Alignment.centerLeft,
+                              minWidth: fullWidth,
+                              maxWidth: fullWidth,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [levelBarColorLight, levelBarColor],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
               const SizedBox(height: 4),

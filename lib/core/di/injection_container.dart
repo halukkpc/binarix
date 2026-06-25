@@ -141,7 +141,7 @@ Future<Database> _openDatabase() async {
   final dbPath = await getDatabasesPath();
   return openDatabase(
     path.join(dbPath, 'binarix.db'),
-    version: 2,
+    version: 3,
     onCreate: (db, version) async {
       await db.execute('''
         CREATE TABLE scores (
@@ -150,7 +150,6 @@ Future<Database> _openDatabase() async {
           difficulty TEXT    NOT NULL,
           duration   INTEGER NOT NULL,
           score      INTEGER NOT NULL,
-          stars      INTEGER NOT NULL,
           created_at INTEGER NOT NULL
         )
       ''');
@@ -158,6 +157,27 @@ Future<Database> _openDatabase() async {
     onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 2) {
         await db.execute('ALTER TABLE scores ADD COLUMN stars INTEGER NOT NULL DEFAULT 0');
+      }
+      if (oldVersion < 3) {
+        // 'stars' hiç kullanılmıyordu; bazı cihazlarda DEFAULT'suz NOT NULL
+        // olarak oluşmuştu ve her skor kaydında crash'e yol açıyordu.
+        // Tabloyu sütunsuz yeniden oluştur (SQLite ALTER COLUMN desteklemiyor).
+        await db.execute('ALTER TABLE scores RENAME TO scores_old');
+        await db.execute('''
+          CREATE TABLE scores (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            grid_size  INTEGER NOT NULL,
+            difficulty TEXT    NOT NULL,
+            duration   INTEGER NOT NULL,
+            score      INTEGER NOT NULL,
+            created_at INTEGER NOT NULL
+          )
+        ''');
+        await db.execute('''
+          INSERT INTO scores (id, grid_size, difficulty, duration, score, created_at)
+          SELECT id, grid_size, difficulty, duration, score, created_at FROM scores_old
+        ''');
+        await db.execute('DROP TABLE scores_old');
       }
     },
   );

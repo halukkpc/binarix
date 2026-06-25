@@ -6,7 +6,6 @@ class ScoreRecord extends Equatable {
   final String   difficulty;
   final Duration duration;
   final int      score;
-  final int      stars;
   final DateTime createdAt;
 
   const ScoreRecord({
@@ -14,7 +13,6 @@ class ScoreRecord extends Equatable {
     required this.difficulty,
     required this.duration,
     required this.score,
-    required this.stars,
     required this.createdAt,
   });
 
@@ -24,7 +22,6 @@ class ScoreRecord extends Equatable {
         difficulty,
         duration,
         score,
-        stars,
         createdAt,
       ];
 }

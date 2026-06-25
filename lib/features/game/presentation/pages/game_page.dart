@@ -14,9 +14,9 @@ import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/ads/ad_service.dart';
 import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/achievements/presentation/widgets/achievement_toast.dart';
 import 'package:binarix/features/achievements/presentation/widgets/level_up_toast.dart';
@@ -28,7 +28,6 @@ import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
-import 'package:binarix/features/game/domain/entities/line_violation.dart';
 import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/game/domain/repositories/game_repository.dart';
 import 'package:binarix/features/game/domain/services/board_violation_scanner.dart';
@@ -189,6 +188,19 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   /// "Tekrar Oyna" sonraki oyunları günlük olarak saymaz.
   bool _dailyPending = true;
 
+  /// Zen modu — sayaç, tuşlar, sesler ve görsel efektler kapanır; sakin
+  /// bir çözüm ortamı oluşur. Yalnızca bu ekrana özel, kalıcı değildir.
+  bool _zenMode = false;
+
+  /// "Hataları Göster" sonucu — tahtanın altında "n hata bulundu" mesajı
+  /// birkaç saniyeliğine gösterilir, sonra otomatik kaybolur.
+  int?   _errorFoundCount;
+  Timer? _errorMsgTimer;
+
+  /// Her "Hataları Göster" basışında artar; tahta aynı kalsa bile sallanma
+  /// vurgusunun yeniden oynamasını sağlar (kullanıcı sınırsız tekrar basabilir).
+  int _showErrorsNonce = 0;
+
   // dispose() sırasında context.read güvensiz olduğundan bloc referansını
   // initState/didChangeDependencies'te saklıyoruz.
   late GameBloc _bloc;
@@ -218,8 +230,20 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     if (widget.isDaily && _dailyPending) {
       unawaited(di.sl<DailyPuzzleService>().clearActiveDailySession());
     }
+    // Zen modunda çıkılsa bile ses susturmasını geri al — başka ekranlarda
+    // ses kullanıcının tercihine göre çalışmaya devam etsin.
+    AudioService.instance.setZenMuted(false);
+    _errorMsgTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _toggleZenMode() {
+    setState(() => _zenMode = !_zenMode);
+    AudioService.instance.setZenMuted(_zenMode);
+    // Zen moduna girerken/çıkarken tek bir hafif dokunsal geri bildirim;
+    // moda girildiyse sessizlik için haptik vermeyiz.
+    if (!_zenMode) HapticService.instance.selectionClick();
   }
 
   @override
@@ -294,13 +318,30 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           actions: [
             if (state is GameInProgress) ...[
               IconButton(
-                icon:    const Icon(Icons.info_outline_rounded),
-                tooltip: l10n.infoTooltip,
-                onPressed: () {
-                  HapticService.instance.selectionClick();
-                  _showInfoDialog(context, state.session);
-                },
+                icon: Icon(_zenMode
+                    ? Icons.self_improvement_rounded
+                    : Icons.self_improvement_outlined),
+                tooltip: l10n.zenModeTooltip,
+                color: _zenMode
+                    ? (Theme.of(context).brightness == Brightness.dark
+                        ? ColorTokens.primaryDk
+                        : ColorTokens.primary)
+                    : null,
+                onPressed: _toggleZenMode,
               ),
+              // Zen modunda info tuşu gizlenir; yerine aynı genişlikte
+              // görünmez bir yer tutucu konur ki zen tuşunun konumu kaymasın.
+              if (!_zenMode)
+                IconButton(
+                  icon:    const Icon(Icons.info_outline_rounded),
+                  tooltip: l10n.infoTooltip,
+                  onPressed: () {
+                    HapticService.instance.selectionClick();
+                    _showInfoDialog(context, state.session);
+                  },
+                )
+              else
+                const SizedBox(width: kMinInteractiveDimension),
             ],
           ],
           body: _buildBody(context, state),
@@ -355,7 +396,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           children: [
             // 1. SAYAÇ (Timer): En üstte ve tam ortalanmış
             const SizedBox(height: Spacing.md),
-            if (settings.showTimer)
+            if (settings.showTimer && !_zenMode)
               Center(child: TimerWidget(elapsed: session.elapsed)),
 
             // 2. OYUN TAHTASI: Ortada, esnek alan kaplar (overflow'u önler)
@@ -368,22 +409,26 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     interactive:    state is GameInProgress,
                     constraints:    session.constraints,
                     colorBlindMode: settings.colorBlindMode,
-                    violatingRows:  session.violatingRows,
-                    violatingCols:  session.violatingCols,
-                    hapticEnabled:  settings.hapticEnabled,
+                    // Zen modunda hata vurgusu gösterilmez.
+                    violatingRows:  _zenMode ? const {} : session.violatingRows,
+                    violatingCols:  _zenMode ? const {} : session.violatingCols,
+                    violationNonce: _showErrorsNonce,
+                    hapticEnabled:  settings.hapticEnabled && !_zenMode,
+                    zenMode:        _zenMode,
+                    hintCell:       session.lastHintCell,
+                    hintNonce:      session.hintNonce,
                   ),
                 ),
               ),
             ),
 
             // 3. MESAJ PANELİ: İpucu ya da hata taraması sonucu (Butonların üzerinde)
-            if (state is GameInProgress && session.violations.isNotEmpty)
-              _ViolationMessagePanel(violations: session.violations)
-            else if (state is GameInProgress && session.lastHintMessage != null)
-              _HintMessagePanel(message: session.lastHintMessage!),
+            // Zen modunda gösterilmez.
+            if (!_zenMode && state is GameInProgress && _errorFoundCount != null)
+              _ErrorCountPanel(count: _errorFoundCount!),
 
-            // 4. BUTONLAR: Alt kısımda yatay sıra
-            if (state is GameInProgress)
+            // 4. BUTONLAR: Alt kısımda yatay sıra — zen modunda gizlenir.
+            if (!_zenMode && state is GameInProgress)
               Padding(
                 padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.lg),
                 child: Row(
@@ -583,8 +628,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     if (!context.mounted || (unlocked.isEmpty && leveledUpTo == null)) {
       return;
     }
-    // Kısa bir gecikme — tamamlama dialogu açılsın, sonra toast göster
-    await Future<void>.delayed(const Duration(milliseconds: 800));
+    // Kazanma ekranı açılıp giriş animasyonu (başlık + buton fade-in)
+    // yerleşsin diye yeterince bekle — aksi halde başarım banner'ı kartın
+    // üstüyle aynı anda belirip çakışıyordu.
+    await Future<void>.delayed(const Duration(milliseconds: 1800));
     if (!context.mounted) return;
     // Seviye atlama, genel ilerlemeyi gösterdiği için önce gösterilir.
     if (leveledUpTo != null) {
@@ -599,8 +646,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   }
 
   void _onShowErrorsTapped(BuildContext context, GameSession session) {
-    if (scanBoardViolations(session.board).isEmpty) {
+    final count = scanBoardViolations(session.board).length;
+    if (count == 0) {
       final l10n = AppLocalizations.of(context)!;
+      setState(() => _errorFoundCount = null);
+      _errorMsgTimer?.cancel();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:  Text(l10n.showErrorsNoneFound),
@@ -610,14 +660,21 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       );
       return;
     }
+    // Sallanma vurgusunu (gerekirse aynı tahtada bile) yeniden tetikle ve
+    // "n hata bulundu" mesajını birkaç saniyeliğine göster.
+    setState(() {
+      _showErrorsNonce++;
+      _errorFoundCount = count;
+    });
+    _errorMsgTimer?.cancel();
+    _errorMsgTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _errorFoundCount = null);
+    });
     context.read<GameBloc>().add(const ErrorsCheckRequested());
   }
 
   void _onHintTapped(BuildContext context, int hintsUsed) {
-    if (hintsUsed < 3) {
-      context.read<GameBloc>().add(const HintRequested());
-    } else if (PurchaseService.instance.purchasedHints > 0) {
-      PurchaseService.instance.useHint();
+    if (PurchaseService.instance.adsRemoved || hintsUsed < 3) {
       context.read<GameBloc>().add(const HintRequested());
     } else {
       _showRewardedDialog(context);
@@ -627,121 +684,38 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   Future<void> _showRewardedDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
 
-    List<ProductDetails>? products; // null = yükleniyor, [] = kullanılamıyor
-    bool productsFetched = false;
-
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          if (!productsFetched) {
-            productsFetched = true;
-            PurchaseService.instance.queryHintProducts().then((p) {
-              if (ctx.mounted) setDialogState(() => products = p);
-            }).catchError((_) {
-              if (ctx.mounted) setDialogState(() => products = []);
-            });
-          }
-
-          final cs        = Theme.of(ctx).colorScheme;
-          final adsRemoved = PurchaseService.instance.adsRemoved;
-
-          return AlertDialog(
-            title: Text(l10n.rewardedAdDialogTitle),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(adsRemoved
-                    ? l10n.rewardedAdDialogBodyAdsRemoved
-                    : l10n.rewardedAdDialogBody),
-                const SizedBox(height: 16),
-                if (!adsRemoved) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: AdService.instance.isRewardedReady
-                          ? () {
-                              HapticService.instance.selectionClick();
-                              Navigator.of(ctx).pop(true);
-                            }
-                          : null,
-                      icon: AdService.instance.isRewardedReady
-                          ? const Icon(Icons.play_circle_outline, size: 18)
-                          : const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                      label: Text(AdService.instance.isRewardedReady
-                          ? l10n.rewardedAdDialogWatch
-                          : l10n.rewardedAdLoading),
-                    ),
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.rewardedAdDialogTitle),
+        content: Text(l10n.rewardedAdDialogBody),
+        actions: [
+          TextButton(
+            onPressed: () {
+              HapticService.instance.selectionClick();
+              Navigator.of(ctx).pop(false);
+            },
+            child: Text(l10n.rewardedAdDialogCancel),
+          ),
+          FilledButton.icon(
+            onPressed: AdService.instance.isRewardedReady
+                ? () {
+                    HapticService.instance.selectionClick();
+                    Navigator.of(ctx).pop(true);
+                  }
+                : null,
+            icon: AdService.instance.isRewardedReady
+                ? const Icon(Icons.play_circle_outline, size: 18)
+                : const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Row(
-                      children: [
-                        const Expanded(child: Divider()),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text(
-                            l10n.hintPackageOr,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: cs.onSurface.withValues(alpha: 0.45),
-                            ),
-                          ),
-                        ),
-                        const Expanded(child: Divider()),
-                      ],
-                    ),
-                  ),
-                ],
-                if (products == null)
-                  const SizedBox(
-                    height: 40,
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else
-                  ...products!.map((p) {
-                    final count = p.id == PurchaseService.hintsProduct5 ? 5 : 15;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            HapticService.instance.selectionClick();
-                            Navigator.of(ctx).pop(false);
-                            _buyHints(context, p.id, count);
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('$count ${l10n.hint}'),
-                              Text(
-                                p.price,
-                                style: const TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  HapticService.instance.selectionClick();
-                  Navigator.of(ctx).pop(false);
-                },
-                child: Text(l10n.rewardedAdDialogCancel),
-              ),
-            ],
-          );
-        },
+            label: Text(AdService.instance.isRewardedReady
+                ? l10n.rewardedAdDialogWatch
+                : l10n.rewardedAdLoading),
+          ),
+        ],
       ),
     );
 
@@ -765,36 +739,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         }
       },
     );
-  }
-
-  Future<void> _buyHints(
-    BuildContext context,
-    String productId,
-    int count,
-  ) async {
-    final l10n      = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-
-    PurchaseService.instance.onHintsPurchased((purchasedCount) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.hintPackageAdded(purchasedCount)),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-        ),
-      );
-    });
-
-    final success = await PurchaseService.instance.buyHints(productId);
-    if (!success && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.hintPackageFailed),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    }
   }
 
   void _showCompletionDialog(BuildContext context, GameCompleted state) {
@@ -918,22 +862,9 @@ class _InfoRowCopyable extends StatelessWidget {
   }
 }
 
-class _ViolationMessagePanel extends StatelessWidget {
-  const _ViolationMessagePanel({required this.violations});
-  final List<LineViolation> violations;
-
-  String _format(AppLocalizations l10n, LineViolation v) {
-    final lineType = v.isRow ? l10n.lineTypeRow : l10n.lineTypeCol;
-    final index     = v.index + 1;
-    return switch (v.kind) {
-      ViolationKind.consecutive =>
-        l10n.violationConsecutiveAt(lineType, index, v.value ?? 0),
-      ViolationKind.imbalance =>
-        l10n.violationImbalanceAt(lineType, index),
-      ViolationKind.duplicate =>
-        l10n.violationDuplicateAt(lineType, index, (v.otherIndex ?? 0) + 1),
-    };
-  }
+class _ErrorCountPanel extends StatelessWidget {
+  const _ErrorCountPanel({required this.count});
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -944,10 +875,7 @@ class _ViolationMessagePanel extends StatelessWidget {
     final iconColor = isDark ? ColorTokens.errorDk : ColorTokens.error;
     final textColor = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
 
-    var message = _format(l10n, violations.first);
-    if (violations.length > 1) {
-      message = '$message ${l10n.violationMoreCount(violations.length - 1)}';
-    }
+    final message = l10n.errorsFoundCount(count);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.sm),
@@ -981,46 +909,3 @@ class _ViolationMessagePanel extends StatelessWidget {
   }
 }
 
-class _HintMessagePanel extends StatelessWidget {
-  const _HintMessagePanel({required this.message});
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final bgColor   = isDark ? ColorTokens.accentLightDk : ColorTokens.accentLight;
-    final iconColor = isDark ? ColorTokens.accentDk : ColorTokens.accent;
-    final textColor = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.sm),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: Spacing.brLg,
-          boxShadow: Spacing.cardShadow,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.lightbulb_rounded, size: 18, color: iconColor),
-            const SizedBox(width: Spacing.sm),
-            Expanded(
-              child: Text(
-                message,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color:      textColor,
-                  fontWeight: FontWeight.w600,
-                  height:     1.4,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

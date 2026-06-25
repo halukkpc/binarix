@@ -84,6 +84,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get time => 'Time';
 
   @override
+  String get averageTime => 'Average Time';
+
+  @override
   String get moves => 'Moves';
 
   @override
@@ -108,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToMenu => 'Back to Menu';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => 'New Game';
 
   @override
   String get colorBlindMode => 'Color Blind Mode';
@@ -783,6 +786,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showErrorsNoneFound => 'No rule violations found.';
 
   @override
+  String errorsFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors found',
+      one: '1 error found',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timerSemanticLabel(String minutes, String seconds) {
     return 'Duration: $minutes minutes $seconds seconds';
   }
@@ -838,6 +852,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get infoTooltip => 'Info';
 
   @override
+  String get zenModeTooltip => 'Zen mode';
+
+  @override
   String get cellEmpty => 'Empty cell';
 
   @override
@@ -861,7 +878,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAdsHintNote =>
-      'Hint packs aren\'t included in this purchase — buy a hint pack from the Store for unlimited hints.';
+      'Hints are unlimited and free too ✓ — you no longer need to watch ads for a hint.';
 
   @override
   String get removeAdsPrice => '\$1.99';
@@ -877,6 +894,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please check your internet connection and try again.';
 
   @override
+  String get removeAdsConfirmTitle => 'Remove Ads';
+
+  @override
+  String get removeAdsConfirmBody =>
+      'This purchase removes all ads in the app. It also makes hints unlimited and free. Do you want to continue?';
+
+  @override
+  String get removeAdsConfirmCta => 'Buy';
+
+  @override
   String get settingsSectionPremium => 'PREMIUM';
 
   @override
@@ -885,10 +912,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rewardedAdDialogBody =>
       'Watch a short ad to reveal the value of this cell.';
-
-  @override
-  String get rewardedAdDialogBodyAdsRemoved =>
-      'Since you removed ads, there\'s no ad option here — buy a hint pack to reveal this cell\'s value.';
 
   @override
   String get rewardedAdDialogWatch => 'Watch & Get';
@@ -901,20 +924,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allRightsReserved => 'All rights reserved.';
-
-  @override
-  String get hintPackageOr => 'or';
-
-  @override
-  String get hintPackageFailed => 'Purchase failed. Please try again.';
-
-  @override
-  String get hintPackageUnavailable => 'Store is currently unavailable.';
-
-  @override
-  String hintPackageAdded(int count) {
-    return '$count hints added!';
-  }
 
   @override
   String get dailyPuzzle => 'Daily Puzzle';

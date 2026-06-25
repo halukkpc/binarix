@@ -27,13 +27,15 @@ class MainWrapper extends StatefulWidget {
 class _MainWrapperState extends State<MainWrapper> {
   int _selectedIndex = 2; // Başlangıç: Ana ekran (ortadaki sekme)
   late final List<Widget> _pages;
+  late final StatisticsCubit _statisticsCubit;
 
   @override
   void initState() {
     super.initState();
+    _statisticsCubit = di.sl<StatisticsCubit>()..loadScores();
     _pages = [
-      BlocProvider(
-        create: (_) => di.sl<StatisticsCubit>()..loadScores(),
+      BlocProvider.value(
+        value: _statisticsCubit,
         child: const StatisticsPage(),
       ),
       const AchievementsPage(),
@@ -52,7 +54,14 @@ class _MainWrapperState extends State<MainWrapper> {
       backgroundColor: isDark ? ColorTokens.backgroundDk : Colors.transparent,
       bottomNavigationBar: _BottomNav(
         selectedIndex: _selectedIndex,
-        onTap: (i) => setState(() => _selectedIndex = i),
+        onTap: (i) {
+          // İstatistikler sekmesi [IndexedStack] benzeri yapıda asla
+          // dispose edilmediğinden, ilk açılıştan sonra tamamlanan
+          // bulmacalar eski (önbellekteki) veriyle gösterilmeye devam
+          // ederdi — sekmeye her dönüşte skorları tazele.
+          if (i == 0) _statisticsCubit.loadScores();
+          setState(() => _selectedIndex = i);
+        },
         l10n: l10n,
       ),
       body: Stack(

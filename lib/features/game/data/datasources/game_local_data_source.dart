@@ -99,7 +99,6 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
         'difficulty': record.difficulty,
         'duration':   record.duration.inSeconds,
         'score':      record.score,
-        'stars':      record.stars,
         'created_at': record.createdAt.millisecondsSinceEpoch,
       });
     } catch (e) {
@@ -125,7 +124,6 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
         difficulty: row['difficulty'] as String,
         duration:   Duration(seconds: row['duration'] as int),
         score:      row['score']      as int,
-        stars:      (row['stars']     as int?) ?? 0,
         createdAt:  DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
       )).toList();
     } catch (e) {
@@ -142,7 +140,6 @@ class GameLocalDataSourceImpl implements GameLocalDataSource {
         difficulty: row['difficulty'] as String,
         duration:   Duration(seconds: row['duration'] as int),
         score:      row['score']      as int,
-        stars:      (row['stars']     as int?) ?? 0,
         createdAt:  DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
       )).toList();
     } catch (e) {

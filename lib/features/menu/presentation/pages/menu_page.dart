@@ -314,8 +314,8 @@ class _MenuPageState extends State<MenuPage> {
               const SizedBox(height: Spacing.sm),
               _DifficultyGrid(
                 selected:        _difficulty,
-                savedDifficulty: (_hasSavedSession && _savedSession?.gameMode == _gameMode)
-                    ? _savedSession?.difficulty
+                savedGridSize: (_hasSavedSession && _savedSession?.gameMode == _gameMode)
+                    ? _savedSession?.gridSize
                     : null,
                 l10n:            l10n,
                 onStartGame:     _startGameWithGridAndDifficulty,
@@ -338,6 +338,7 @@ class _MenuPageState extends State<MenuPage> {
                     todayCompleted: _isDailyCompleted,
                     inProgress:     _isDailyInProgress,
                     idCardResume:   _savedSessionIsFromId,
+                    level:          levelInfo.level,
                     levelLabel:     '${l.profileLevel} ${levelInfo.level} · ${levelInfo.name}',
                     levelProgress:  levelInfo.progressFor(totalSolved),
                     onPlay:         _onDailyTap,
@@ -466,18 +467,18 @@ class _GameModeTab extends StatelessWidget {
 /// Izgara boyutu seçimi — 2×2 düzende 4×4 / 6×6 / 8×8 / 10×10 butonları.
 ///
 /// Her butona basıldığında zorluk seçimi için bir dropdown menü açılır.
-/// [savedDifficulty] verildiğinde o boyutun butonu "Devam Et" olarak
+/// [savedGridSize] verildiğinde o boyutun butonu "Devam Et" olarak
 /// gösterilir ve [onContinue]'yu tetikler.
 class _DifficultyGrid extends StatelessWidget {
   final TakuzuDifficulty selected;
-  final TakuzuDifficulty? savedDifficulty;
+  final int? savedGridSize;
   final AppLocalizations l10n;
   final void Function(int gridSize, TakuzuDifficulty difficulty) onStartGame;
   final VoidCallback onContinue;
 
   const _DifficultyGrid({
     required this.selected,
-    required this.savedDifficulty,
+    required this.savedGridSize,
     required this.l10n,
     required this.onStartGame,
     required this.onContinue,
@@ -572,8 +573,8 @@ class _DifficultyGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget card(TakuzuDifficulty d) {
-      final isResume = d == savedDifficulty;
       final gridSize = _MenuPageState._gridSizeFor(d);
+      final isResume = gridSize == savedGridSize;
       return Expanded(
         child: Padding(
           padding: const EdgeInsets.all(4),

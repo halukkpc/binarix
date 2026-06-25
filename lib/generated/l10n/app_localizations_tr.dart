@@ -84,6 +84,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get time => 'Süre';
 
   @override
+  String get averageTime => 'Ortalama Süre';
+
+  @override
   String get moves => 'Hamle';
 
   @override
@@ -771,6 +774,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get showErrorsNoneFound => 'Kural ihlali bulunamadı.';
 
   @override
+  String errorsFoundCount(int count) {
+    return '$count hata bulundu';
+  }
+
+  @override
   String timerSemanticLabel(String minutes, String seconds) {
     return 'Süre: $minutes dakika $seconds saniye';
   }
@@ -826,6 +834,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get infoTooltip => 'Bilgi';
 
   @override
+  String get zenModeTooltip => 'Zen modu';
+
+  @override
   String get cellEmpty => 'Boş hücre';
 
   @override
@@ -849,7 +860,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get removeAdsHintNote =>
-      'İpucu paketleri bu satın almaya dahil değildir — sınırsız ipucu için Mağaza\'dan ipucu paketi satın alabilirsin.';
+      'İpuçların da sınırsız ve ücretsiz ✓ — ipucu için artık reklam izlemene gerek yok.';
 
   @override
   String get removeAdsPrice => '\$1.99';
@@ -865,6 +876,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
+  String get removeAdsConfirmTitle => 'Reklamları Kaldır';
+
+  @override
+  String get removeAdsConfirmBody =>
+      'Bu satın alma uygulamadaki tüm reklamları kaldırır. Ayrıca ipuçların sınırsız ve ücretsiz olur. Devam etmek istiyor musun?';
+
+  @override
+  String get removeAdsConfirmCta => 'Satın Al';
+
+  @override
   String get settingsSectionPremium => 'PREMİUM';
 
   @override
@@ -873,10 +894,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rewardedAdDialogBody =>
       'Kısa bir reklam izleyerek bu hücrenin değerini öğrenebilirsin.';
-
-  @override
-  String get rewardedAdDialogBodyAdsRemoved =>
-      'Reklamları kaldırdığın için reklam izleme seçeneği yok — bir ipucu paketi satın alarak bu hücrenin değerini öğrenebilirsin.';
 
   @override
   String get rewardedAdDialogWatch => 'İzle ve Al';
@@ -889,21 +906,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get allRightsReserved => 'Tüm hakları saklıdır.';
-
-  @override
-  String get hintPackageOr => 'veya';
-
-  @override
-  String get hintPackageFailed =>
-      'Satın alma başarısız. Lütfen tekrar deneyin.';
-
-  @override
-  String get hintPackageUnavailable => 'Mağaza şu an kullanılamıyor.';
-
-  @override
-  String hintPackageAdded(int count) {
-    return '$count ipucu eklendi!';
-  }
 
   @override
   String get dailyPuzzle => 'Günlük Bulmaca';

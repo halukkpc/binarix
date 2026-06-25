@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/core/extensions/difficulty_extensions.dart';
@@ -119,7 +118,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
                   _SectionCard(
                     title: l10n.achievementCategorySpeed,
-                    child: _SolvingSpeedChart(scores: scores),
+                    child: _SpeedStatsCard(scores: scores),
                   ),
 
                   const SizedBox(height: Spacing.sm),
@@ -162,11 +161,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     );
   }
 
-  String _formatDuration(Duration d) {
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
+  String _formatDuration(Duration d) => _formatDurationMmSs(d);
 
   /// Bugünden geriye ardışık oynanan gün sayısı.
   int _calcStreak(List<ScoreRecord> scores) {
@@ -386,18 +381,30 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-// ── Çözme Hızı Grafiği ────────────────────────────────────────────────────────
+// ── Hız Kartı (zorluk + boy bazlı en iyi / ortalama süre) ─────────────────────
 
-class _SolvingSpeedChart extends StatefulWidget {
-  final List<ScoreRecord> scores;
-  const _SolvingSpeedChart({required this.scores});
-
-  @override
-  State<_SolvingSpeedChart> createState() => _SolvingSpeedChartState();
+String _formatDurationMmSs(Duration d) {
+  final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return '$m:$s';
 }
 
-class _SolvingSpeedChartState extends State<_SolvingSpeedChart> {
+class _SpeedStatsCard extends StatefulWidget {
+  final List<ScoreRecord> scores;
+  const _SpeedStatsCard({required this.scores});
+
+  @override
+  State<_SpeedStatsCard> createState() => _SpeedStatsCardState();
+}
+
+class _SpeedStatsCardState extends State<_SpeedStatsCard> {
   TakuzuDifficulty _selected = TakuzuDifficulty.medium;
+
+  /// Seçili grid boyutu — null ise "o zorluk için en son oynanan boyut"
+  /// otomatik seçilir. Farklı boyutların süreleri doğası gereği çok
+  /// farklı olduğundan (4×4 ile 10×10 aynı kartta anlamsız bir ortalama
+  /// üretir), istatistik zorluk VE boyuta göre filtreleniyor.
+  int? _selectedSize;
 
   static const _diffColors = {
     TakuzuDifficulty.easy:   Color(0xFF4CAF50),
@@ -406,23 +413,74 @@ class _SolvingSpeedChartState extends State<_SolvingSpeedChart> {
     TakuzuDifficulty.expert: Color(0xFFE91E63),
   };
 
+  /// Tüm boyut seçenekleri her zaman görünür — kullanıcı çözdükçe
+  /// otomatik "açılan" bir liste yerine sabit, tam liste gösterilir.
+  static const _kStandardSizes = [4, 6, 8, 10];
+
   @override
   Widget build(BuildContext context) {
-    final l10n   = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color  = _diffColors[_selected]!;
+    final l10n  = AppLocalizations.of(context)!;
+    final color = _diffColors[_selected]!;
+
+    // Tüm ızgara boyutu seçenekleri her zaman görünür — kullanıcı henüz o
+    // boyutta/zorlukta bulmaca çözmemiş olsa da seçenek kilitli/gizli
+    // değil, sadece altındaki süre kartları "-" gösterir.
+    _selectedSize ??= _kStandardSizes.first;
 
     final filtered = widget.scores
-        .where((s) => s.difficulty == _selected.name)
-        .take(10)
-        .toList()
-        .reversed
+        .where((s) => s.difficulty == _selected.name && s.gridSize == _selectedSize)
         .toList();
+
+    Duration? best;
+    Duration totalDuration = Duration.zero;
+    for (final s in filtered) {
+      totalDuration += s.duration;
+      if (best == null || s.duration < best) best = s.duration;
+    }
+    final avg = filtered.isNotEmpty
+        ? Duration(seconds: totalDuration.inSeconds ~/ filtered.length)
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Zorluk seçici
+        // Izgara boyutu seçici — tüm boyutlar her zaman açık.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _kStandardSizes.map((size) {
+              final isActive = size == _selectedSize;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: GestureDetector(
+                  onTap: () => setState(() => _selectedSize = size),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isActive ? color.withValues(alpha: 0.18) : Colors.transparent,
+                      borderRadius: Spacing.brPill,
+                      border: Border.all(
+                        color: isActive ? color : color.withValues(alpha: 0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Text(
+                      '$size×$size',
+                      style: AppTextStyles.labelSmall.copyWith(
+                        fontSize:   11,
+                        fontWeight: FontWeight.w700,
+                        color:      isActive ? color : color.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: Spacing.xs),
+        // Zorluk seçici — tüm zorluklar her zaman açık.
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -455,88 +513,64 @@ class _SolvingSpeedChartState extends State<_SolvingSpeedChart> {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        SizedBox(
-          height: 110,
-          child: filtered.isEmpty
-              ? Center(
-                  child: Text(
-                    l10n.infoPanelGuideDefault,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: (isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant)
-                          .withValues(alpha: 0.5),
-                    ),
-                  ),
-                )
-              : LineChart(
-                  LineChartData(
-                    gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      horizontalInterval: 1,
-                      getDrawingHorizontalLine: (_) => FlLine(
-                        color: (isDark ? ColorTokens.outlineDk : ColorTokens.outline)
-                            .withValues(alpha: 0.4),
-                        strokeWidth: 1,
-                      ),
-                    ),
-                    titlesData: FlTitlesData(
-                      show: true,
-                      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 20,
-                          getTitlesWidget: (value, _) {
-                            final idx = value.toInt();
-                            if (idx < 0 || idx >= filtered.length) return const SizedBox.shrink();
-                            return Text(
-                              '${idx + 1}',
-                              style: AppTextStyles.labelSmall.copyWith(
-                                fontSize: 10,
-                                color: isDark
-                                    ? ColorTokens.onSurfaceVariantDk
-                                    : ColorTokens.onSurfaceVariant,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    borderData: FlBorderData(show: false),
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: filtered
-                            .asMap()
-                            .entries
-                            .map((e) => FlSpot(
-                                  e.key.toDouble(),
-                                  e.value.duration.inSeconds / 60.0,
-                                ))
-                            .toList(),
-                        isCurved:          true,
-                        color:             color,
-                        barWidth:          3,
-                        isStrokeCapRound:  true,
-                        dotData:           const FlDotData(show: false),
-                        belowBarData: BarAreaData(
-                          show: true,
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end:   Alignment.bottomCenter,
-                            colors: [
-                              color.withValues(alpha: 0.25),
-                              color.withValues(alpha: 0.0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+        Row(
+          children: [
+            Expanded(
+              child: _SpeedStatTile(
+                label: l10n.bestScore,
+                value: best != null ? _formatDurationMmSs(best) : '-',
+                color: color,
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            Expanded(
+              child: _SpeedStatTile(
+                label: l10n.averageTime,
+                value: avg != null ? _formatDurationMmSs(avg) : '-',
+                color: color,
+              ),
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _SpeedStatTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color  color;
+  const _SpeedStatTile({required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final onSurfaceVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.sm, horizontal: Spacing.md),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.16 : 0.1),
+        borderRadius: Spacing.brLg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: AppTextStyles.titleMedium.copyWith(
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: AppTextStyles.labelSmall.copyWith(color: onSurfaceVariant),
+          ),
+        ],
+      ),
     );
   }
 }

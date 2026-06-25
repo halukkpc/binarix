@@ -5,9 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/errors/binarix_exception.dart';
 import 'package:binarix/core/services/audio_service.dart';
-import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/domain/entities/cell.dart';
-import 'package:binarix/features/game/domain/entities/game_session.dart';
 import 'package:binarix/features/game/domain/services/board_violation_scanner.dart';
 import 'package:binarix/features/game/domain/usecases/calculate_score.dart';
 import 'package:binarix/features/game/domain/usecases/check_completion.dart';
@@ -174,18 +172,21 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     final completed = await _checkCompletion(newBoard);
     if (completed) {
       _cancelTimer();
-      // §11: Bulmaca tamamlama sesi
-      AudioService.instance.playPuzzleComplete();
-      
+      // Önce son hamleyi yansıt: BoardWidget bu emit'te satır/sütun tamamlama
+      // sesini + pop efektini çalar. Başarı sesiyle üst üste binmesin diye
+      // başarım ekranı 1 sn sonra açılır; başarı sesi de o ekran belirince
+      // (GameWinPage.initState) çalınır.
+      emit(current.copyWith(session: newSession));
+      await Future<void>.delayed(const Duration(seconds: 1));
+      if (isClosed) return;
+
       final score = await _calculateScore(newSession.copyWith(isCompleted: true));
       emit(GameCompleted(session: newSession.copyWith(isCompleted: true), score: score));
       return;
     }
 
-    // §11: İhlalsiz hamle sonrası satır/sütun kontrolü — tamamlananlar varsa ses çal
-    if (nextValue != null && !newBoard.cellAt(event.row, event.col).hasViolation) {
-      _checkAndPlayRowComplete(newBoard, event.row, event.col, session);
-    }
+    // §11: Satır/sütun DOĞRU tamamlama sesi, görsel pop efektiyle birlikte
+    // BoardWidget içinde (efektin tetiklendiği yerde) çalınır.
 
     emit(current.copyWith(session: newSession));
   }
@@ -212,15 +213,6 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     final hint = await _getHint(session);
     if (hint == null) return;
 
-    // Hata ipucu: değer yerleştirme, sadece mesaj göster
-    if (hint.isError || hint.value == null) {
-      emit(current.copyWith(
-        session: session.copyWith(lastHintMessage: hint.message),
-      ));
-      return;
-    }
-
-    // Normal ipucu: değeri hemen yerleştir, mesajı kaydet
     final newBoard = session.board.setCell(
       hint.row,
       hint.col,
@@ -228,10 +220,11 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     );
 
     final newSession = session.copyWith(
-      board:           newBoard,
-      hintsUsed:       session.hintsUsed + 1,
-      lastHintMessage: hint.message,
-      violations:      const [],
+      board:        newBoard,
+      hintsUsed:    session.hintsUsed + 1,
+      lastHintCell: hint.row * 100 + hint.col,
+      hintNonce:    session.hintNonce + 1,
+      violations:   const [],
     );
 
     final completed = await _checkCompletion(newBoard);
@@ -300,36 +293,6 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     emit(current.copyWith(
       session: current.session.copyWith(violations: violations),
     ));
-  }
-
-  // ── Ses yardımcısı ─────────────────────────────────────
-
-  /// §11.1: Hamle sonrasında etkilenen satır/sütun yeni tamamlandıysa ses çalar.
-  ///
-  /// 'Yeni tamamlandı' = önceki tahtada o satır/sütun eksikti, yeni tahtada doldu.
-  void _checkAndPlayRowComplete(
-    Board newBoard,
-    int   row,
-    int   col,
-    GameSession prevSession,
-  ) {
-    final prevBoard = prevSession.board;
-    final rowNowFull = newBoard.cells[row].every((c) => !c.isEmpty);
-    final rowWasFull = prevBoard.cells[row].every((c) => !c.isEmpty);
-
-    // Sütun kontrolü
-    final colNowFull = List.generate(
-      newBoard.size,
-      (r) => newBoard.cellAt(r, col),
-    ).every((c) => !c.isEmpty);
-    final colWasFull = List.generate(
-      prevBoard.size,
-      (r) => prevBoard.cellAt(r, col),
-    ).every((c) => !c.isEmpty);
-
-    if ((rowNowFull && !rowWasFull) || (colNowFull && !colWasFull)) {
-      AudioService.instance.playRowComplete();
-    }
   }
 
   Future<void> _onGamePaused(GamePaused event, Emitter<GameState> emit) async {

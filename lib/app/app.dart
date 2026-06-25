@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
@@ -20,8 +21,33 @@ import 'package:binarix/app/routes.dart';
 /// Tüm rotaların üstünde tutorial overlay'ini push/pop edebilmek için.
 final GlobalKey<NavigatorState> tutorialNavigatorKey = GlobalKey<NavigatorState>();
 
-class BinarixApp extends StatelessWidget {
+class BinarixApp extends StatefulWidget {
   const BinarixApp({super.key});
+
+  @override
+  State<BinarixApp> createState() => _BinarixAppState();
+}
+
+class _BinarixAppState extends State<BinarixApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Uygulama sonlandırılırken ses player'larını serbest bırak.
+    if (state == AppLifecycleState.detached) {
+      AudioService.instance.dispose();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

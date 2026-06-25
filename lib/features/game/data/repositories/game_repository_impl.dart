@@ -163,18 +163,13 @@ class GameRepositoryImpl implements GameRepository {
       solution: _boardToFlat(session.solution),
     );
 
-    final result = await compute(_runHintEngineIsolate, params);
+    final result = await compute(_runSimpleHintIsolate, params);
     if (result == null) return null;
 
     return HintData(
-      row:            result.row,
-      col:            result.col,
-      value:          result.value,
-      message:        result.message,
-      level:          _mapHintLevel(result.level),
-      highlightRows:  result.hlRows,
-      highlightCols:  result.hlCols,
-      highlightCells: result.hlCells,
+      row:   result.row,
+      col:   result.col,
+      value: result.value,
     );
   }
 
@@ -182,9 +177,6 @@ class GameRepositoryImpl implements GameRepository {
   @override
   Future<int> calculateAndSaveScore(GameSession session) async {
     final score = _scoreFormula(session);
-    final stars = session.hintsUsed == 0 
-        ? 3 
-        : (session.hintsUsed == 1 ? 2 : 1);
 
     await _localDataSource.insertScore(
       ScoreRecord(
@@ -192,7 +184,6 @@ class GameRepositoryImpl implements GameRepository {
         difficulty: session.difficulty.name,
         duration:   session.elapsed,
         score:      score,
-        stars:      stars,
         createdAt:  DateTime.now(),
       ),
     );
@@ -307,18 +298,6 @@ class GameRepositoryImpl implements GameRepository {
     }
     return flat;
   }
-
-  /// HintEngineLevel → domain HintLevel dönüşümü.
-  HintLevel _mapHintLevel(HintEngineLevel l) => switch (l) {
-        HintEngineLevel.error       => HintLevel.error,
-        HintEngineLevel.consecutive => HintLevel.consecutive,
-        HintEngineLevel.gap         => HintLevel.gap,
-        HintEngineLevel.quota       => HintLevel.quota,
-        HintEngineLevel.uniqueness  => HintLevel.uniqueness,
-        HintEngineLevel.constant      => HintLevel.constant,
-        HintEngineLevel.chainReaction => HintLevel.chainReaction,
-        HintEngineLevel.fallback      => HintLevel.fallback,
-      };
 
   int _scoreFormula(GameSession session) {
     final base         = session.gridSize * session.gridSize * 10;
@@ -449,8 +428,8 @@ class _HintParams {
   });
 }
 
-HintEngineResult? _runHintEngineIsolate(_HintParams p) =>
-    runHintEngine(HintEngineParams(
+SimpleHintResult? _runSimpleHintIsolate(_HintParams p) =>
+    findSimpleHint(HintEngineParams(
       size:     p.size,
       current:  p.current,
       solution: p.solution,

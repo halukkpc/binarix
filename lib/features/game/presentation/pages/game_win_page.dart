@@ -28,6 +28,7 @@ import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/bloc/game_state.dart';
 import 'package:binarix/features/game/presentation/widgets/board_widget.dart';
+import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_card.dart';
 
 /// Oyun kazanma ekranı — tamamlanan oturumun istatistiklerini ve
 /// performansa göre dinamik başlık gösterir.
@@ -59,9 +60,16 @@ class _GameWinPageState extends State<GameWinPage>
   final ScreenshotController _screenshotController = ScreenshotController();
   bool _isSharing = false;
 
+  /// Filigran yalnızca paylaşılan PNG'ye eklenir — canlı ekranda gösterilmez.
+  /// Aksi halde skor panelinin arkasından sızıp render hatası gibi görünüyordu.
+  bool _showWatermark = false;
+
   @override
   void initState() {
     super.initState();
+    // Başarı sesi, başarım ekranı belirir belirmez çalar (satır/sütun
+    // tamamlama sesinin ardından, üst üste binmeden).
+    AudioService.instance.playPuzzleComplete();
     _titleCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -170,9 +178,16 @@ class _GameWinPageState extends State<GameWinPage>
       final mode    = s.gameMode == GameMode.plus ? 'Binary+' : 'Standard';
       final title   = _resolveTitle(l10n);
 
+      // Filigranı yalnızca yakalama anında göster; bir sonraki frame'i
+      // bekleyip canlı ekrana hiç yansımadan PNG'ye eklenmesini sağla.
+      setState(() => _showWatermark = true);
+      await WidgetsBinding.instance.endOfFrame;
+
       final image = await _screenshotController.capture(
         pixelRatio: mounted ? MediaQuery.of(context).devicePixelRatio : 1.5,
       );
+
+      if (mounted) setState(() => _showWatermark = false);
 
       if (image == null) throw Exception('Capture failed');
 
@@ -208,7 +223,12 @@ class _GameWinPageState extends State<GameWinPage>
         );
       }
     } finally {
-      if (mounted) setState(() => _isSharing = false);
+      if (mounted) {
+        setState(() {
+          _isSharing     = false;
+          _showWatermark = false;
+        });
+      }
     }
   }
 
@@ -233,40 +253,26 @@ class _GameWinPageState extends State<GameWinPage>
             horizontal: AppConstants.spacingL,
             vertical: AppConstants.spacingM,
           ),
-          child: Column(
+          child: Stack(
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 140,
-                        child: Lottie.asset(
-                          'assets/animations/confetti.json',
-                          repeat: false,
-                          errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.star, size: 60, color: Colors.amber),
-                        ),
-                      ),
-                      const SizedBox(height: AppConstants.spacingM),
-
-                      // ── Başarı Kartı ──────────────────────────────────────────
-                      Screenshot(
-                        controller: _screenshotController,
-                        child: _buildShareCard(context, l10n, title, mm, ss),
-                      ),
-                    ],
+              Column(
+                children: [
+                  // ── Başarı Kartı — kalan alanı doldurur, kaydırma yok ──────
+                  Expanded(
+                    child: Screenshot(
+                      controller: _screenshotController,
+                      child: _buildShareCard(context, l10n, title, mm, ss),
+                    ),
                   ),
-                ),
-              ),
 
-              const SizedBox(height: AppConstants.spacingM),
+                  const SizedBox(height: AppConstants.spacingM),
 
               // ── Yeni Oyun Butonu — içinde seviye ilerleme çizgisi ──────
               _NewGameButton(
                 label:         l10n.playAgain,
                 levelLabel:    levelLabel,
                 levelProgress: levelProgress,
+                level:         levelInfo.level,
                 onTap: () {
                   final bloc = context.read<GameBloc>();
                   Navigator.pop(context);
@@ -305,6 +311,26 @@ class _GameWinPageState extends State<GameWinPage>
                   ),
                 ],
               ).animate().fadeIn(delay: 2000.ms),
+                ],
+              ),
+
+              // ── Confetti — layout yüksekliği almaz, kartın üstüne yağar ──
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: SizedBox(
+                    height: 160,
+                    child: Lottie.asset(
+                      'assets/animations/confetti.json',
+                      repeat: false,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.star, size: 60, color: Colors.amber),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -320,6 +346,15 @@ class _GameWinPageState extends State<GameWinPage>
     String ss,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Açık temada kart, krem zemin üzerinde net ayrışsın diye beyaz yüzey
+    // kullanır (mavi değil). Koyu temada koyu gradyan korunur.
+    final cardColor = isDark ? const Color(0xFF1A1A1A) : ColorTokens.surface;
+
+    // İçerik renkleri: koyu temada beyaz, açık temada koyu metin.
+    final onCard       = isDark ? Colors.white : ColorTokens.onSurface;
+    final onCardMuted  = isDark
+        ? Colors.white.withValues(alpha: 0.7)
+        : ColorTokens.onSurfaceVariant;
 
     return Container(
       width: double.infinity,
@@ -328,23 +363,24 @@ class _GameWinPageState extends State<GameWinPage>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end:   Alignment.bottomRight,
-          colors: [
-            isDark ? const Color(0xFF1A1A1A) : ColorTokens.primary.withValues(alpha: 0.9),
-            isDark ? const Color(0xFF0D0D0D) : ColorTokens.primary.withValues(alpha: 0.7),
-          ],
+          colors: isDark
+              ? const [Color(0xFF1A1A1A), Color(0xFF0D0D0D)]
+              : [cardColor, cardColor],
         ),
         boxShadow: [
           BoxShadow(
-            color: ColorTokens.primary.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Watermark
+          // Watermark — sadece paylaşım PNG'sinde görünür, canlı ekranda
+          // skor panelinin arkasından sızıp render hatası gibi görünmesin.
+          if (_showWatermark)
           Positioned(
             right: -15,
             bottom: -10,
@@ -354,9 +390,9 @@ class _GameWinPageState extends State<GameWinPage>
                 children: [
                   Image.asset('assets/icon.png', width: 50, height: 50),
                   const SizedBox(width: 4),
-                  const Text('Binarix',
+                  Text('Binarix',
                       style: TextStyle(
-                          color: Colors.white,
+                          color: onCard,
                           fontSize: 28,
                           fontWeight: FontWeight.w900)),
                 ],
@@ -367,7 +403,6 @@ class _GameWinPageState extends State<GameWinPage>
           Padding(
             padding: const EdgeInsets.all(AppConstants.spacingL),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 ScaleTransition(
                   scale: _titleScale,
@@ -377,40 +412,51 @@ class _GameWinPageState extends State<GameWinPage>
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      color: onCard,
+                      shadows: isDark
+                          ? [
+                              Shadow(
+                                color: Colors.black.withValues(alpha: 0.5),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : null,
                     ),
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingL),
-                AspectRatio(
-                  aspectRatio: 1.0,
-                  child: BoardWidget(
-                    board:          widget.board,
-                    constraints:    widget.constraints,
-                    colorBlindMode: widget.colorBlindMode,
-                    interactive:    false,
+                // Tahta kalan boşluğu doldurur ve kare olarak ortalanır —
+                // her grid boyutunda (4×4…10×10) karta sığar, kaydırma gerekmez.
+                Expanded(
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: 1.0,
+                      child: BoardWidget(
+                        board:          widget.board,
+                        constraints:    widget.constraints,
+                        colorBlindMode: widget.colorBlindMode,
+                        interactive:    false,
+                        shrinkToFit:    true,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingL),
                 Container(
                   padding: const EdgeInsets.all(AppConstants.spacingM),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : Colors.black.withValues(alpha: 0.04),
                     borderRadius: Spacing.brLg,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _StatItem(l10n.time,  '$mm:$ss'),
-                      _StatItem(l10n.score, '${widget.state.score}'),
-                      _StatItem(l10n.hint,  '${widget.state.session.hintsUsed}'),
+                      _StatItem(l10n.time,  '$mm:$ss', onCard, onCardMuted, isDark),
+                      _StatItem(l10n.score, '${widget.state.score}', onCard, onCardMuted, isDark),
+                      _StatItem(l10n.hint,  '${widget.state.session.hintsUsed}', onCard, onCardMuted, isDark),
                     ],
                   ),
                 ),
@@ -430,12 +476,14 @@ class _NewGameButton extends StatefulWidget {
   final String       label;
   final String       levelLabel;
   final double       levelProgress;
+  final int          level;
   final VoidCallback onTap;
 
   const _NewGameButton({
     required this.label,
     required this.levelLabel,
     required this.levelProgress,
+    required this.level,
     required this.onTap,
   });
 
@@ -444,7 +492,7 @@ class _NewGameButton extends StatefulWidget {
 }
 
 class _NewGameButtonState extends State<_NewGameButton> {
-  static const double _edgeDepth = 4;
+  static const double _edgeDepth = 3;
 
   bool _pressed = false;
 
@@ -456,7 +504,12 @@ class _NewGameButtonState extends State<_NewGameButton> {
     final surface   = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
     final edge      = isDark ? ColorTokens.primaryDarkDk : ColorTokens.primaryDark;
     final onSurface = isDark ? ColorTokens.onPrimaryDk : ColorTokens.onPrimary;
-    final accent    = isDark ? ColorTokens.accentDk : ColorTokens.accent;
+
+    // Ana ekrandaki "İD ile aç" kartının seviye çubuğuyla aynı renk
+    // mantığı — her seviye için sabit, ardışık seviyeler arasında belirgin
+    // farklılık garantili bir ton; çubuk dolarken açıktan koyuya akar.
+    final levelBarColor      = DailyPuzzleCard.levelColor(widget.level, isDark: isDark);
+    final levelBarColorLight = DailyPuzzleCard.levelColorLight(widget.level, isDark: isDark);
 
     return GestureDetector(
       onTapDown: (_) => _setPressed(true),
@@ -468,29 +521,54 @@ class _NewGameButtonState extends State<_NewGameButton> {
         widget.onTap();
       },
       child: Container(
-        decoration: BoxDecoration(color: edge, borderRadius: Spacing.brPill),
+        decoration: BoxDecoration(color: edge, borderRadius: Spacing.brXl),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 80),
           curve: Curves.easeOut,
           margin: EdgeInsets.only(bottom: _pressed ? 0 : _edgeDepth),
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: 18),
-          decoration: BoxDecoration(color: surface, borderRadius: Spacing.brPill),
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 14),
+          decoration: BoxDecoration(color: surface, borderRadius: Spacing.brXl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 widget.label,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.buttonLabel.copyWith(color: onSurface, fontSize: 26),
+                style: AppTextStyles.buttonLabel.copyWith(color: onSurface, fontSize: 22),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: Spacing.brPill,
-                child: LinearProgressIndicator(
-                  value:           widget.levelProgress.clamp(0.0, 1.0),
-                  minHeight:       5,
-                  backgroundColor: onSurface.withValues(alpha: 0.30),
-                  valueColor:      AlwaysStoppedAnimation<Color>(accent),
+                child: Container(
+                  height: 5,
+                  width:  double.infinity,
+                  color:  onSurface.withValues(alpha: 0.30),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final progress  = widget.levelProgress.clamp(0.0, 1.0);
+                      final fullWidth = constraints.maxWidth;
+                      return ClipRect(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SizedBox(
+                            width: fullWidth * progress,
+                            child: OverflowBox(
+                              alignment: Alignment.centerLeft,
+                              minWidth: fullWidth,
+                              maxWidth: fullWidth,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [levelBarColorLight, levelBarColor],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
               const SizedBox(height: 4),
@@ -509,7 +587,16 @@ class _NewGameButtonState extends State<_NewGameButton> {
 class _StatItem extends StatelessWidget {
   final String label;
   final String value;
-  const _StatItem(this.label, this.value);
+  final Color  valueColor;
+  final Color  labelColor;
+  final bool   withShadow;
+  const _StatItem(
+    this.label,
+    this.value,
+    this.valueColor,
+    this.labelColor,
+    this.withShadow,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -517,25 +604,29 @@ class _StatItem extends StatelessWidget {
       children: [
         Text(label,
             style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.7),
+                color: labelColor,
                 fontSize: 11,
-                shadows: [
-                  Shadow(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    blurRadius: 4,
-                  ),
-                ])),
+                shadows: withShadow
+                    ? [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          blurRadius: 4,
+                        ),
+                      ]
+                    : null)),
         Text(value,
             style: TextStyle(
-                color: Colors.white,
+                color: valueColor,
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                shadows: [
-                  Shadow(
-                    color: Colors.black.withValues(alpha: 0.4),
-                    blurRadius: 6,
-                  ),
-                ])),
+                shadows: withShadow
+                    ? [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          blurRadius: 6,
+                        ),
+                      ]
+                    : null)),
       ],
     );
   }

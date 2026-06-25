@@ -25,6 +25,7 @@
   "points": "puan",
   "bestScore": "En İyi Skor",
   "time": "Süre",
+  "averageTime": "Ortalama Süre",
   "moves": "Hamle",
   "undo": "Geri Al",
   "hint": "İpucu",
@@ -286,6 +287,13 @@
   },
   "showErrorsNoneFound": "Kural ihlali bulunamadı.",
 
+  "errorsFoundCount": "{count} hata bulundu",
+  "@errorsFoundCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
   "timerSemanticLabel": "Süre: {minutes} dakika {seconds} saniye",
   "@timerSemanticLabel": {
     "placeholders": {
@@ -322,6 +330,7 @@
   "shareError": "Hata: Paylaşım yapılamadı.",
   "strategyHint": "Strateji önerisi...",
   "infoTooltip": "Bilgi",
+  "zenModeTooltip": "Zen modu",
 
   "cellEmpty": "Boş hücre",
   "cellFixedLabel": "Sabit hücre: {v}",
@@ -339,29 +348,21 @@
   "rewardedAdFailed": "Reklam yüklenemedi. Lütfen tekrar deneyin.",
   "removeAdsTitle": "Reklamları Kaldır",
   "removeAdsPurchased": "Reklamlar Kaldırıldı ✓",
-  "removeAdsHintNote": "İpucu paketleri bu satın almaya dahil değildir — sınırsız ipucu için Mağaza'dan ipucu paketi satın alabilirsin.",
+  "removeAdsHintNote": "İpuçların da sınırsız ve ücretsiz ✓ — ipucu için artık reklam izlemene gerek yok.",
   "removeAdsPrice": "$1.99",
   "removeAdsRestore": "Satın Almayı Geri Yükle",
   "removeAdsFailedTitle": "Satın alma başarısız",
   "removeAdsFailedBody": "Lütfen internet bağlantınızı kontrol edip tekrar deneyin.",
+  "removeAdsConfirmTitle": "Reklamları Kaldır",
+  "removeAdsConfirmBody": "Bu satın alma uygulamadaki tüm reklamları kaldırır. Ayrıca ipuçların sınırsız ve ücretsiz olur. Devam etmek istiyor musun?",
+  "removeAdsConfirmCta": "Satın Al",
   "settingsSectionPremium": "PREMİUM",
   "rewardedAdDialogTitle": "İpucu Al",
   "rewardedAdDialogBody": "Kısa bir reklam izleyerek bu hücrenin değerini öğrenebilirsin.",
-  "rewardedAdDialogBodyAdsRemoved": "Reklamları kaldırdığın için reklam izleme seçeneği yok — bir ipucu paketi satın alarak bu hücrenin değerini öğrenebilirsin.",
   "rewardedAdDialogWatch": "İzle ve Al",
   "rewardedAdLoading": "Reklam yükleniyor...",
   "rewardedAdDialogCancel": "Vazgeç",
   "allRightsReserved": "Tüm hakları saklıdır.",
-
-  "hintPackageOr": "veya",
-  "hintPackageFailed": "Satın alma başarısız. Lütfen tekrar deneyin.",
-  "hintPackageUnavailable": "Mağaza şu an kullanılamıyor.",
-  "hintPackageAdded": "{count} ipucu eklendi!",
-  "@hintPackageAdded": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
 
   "dailyPuzzle": "Günlük Bulmaca",
   "dailyPuzzlesTitle": "Günlük Bulmacalar",

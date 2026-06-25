@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:binarix/core/constants/app_constants.dart';
+import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
@@ -18,8 +20,10 @@ import 'package:binarix/features/game/presentation/widgets/cell_widget.dart';
 /// Hata Bildirimi (Yalnızca İstek Üzerine):
 /// - Otomatik hata gösterimi yok — yalnızca [violatingRows]/[violatingCols]
 ///   dolu geldiğinde (yani kullanıcı "Hataları Göster" butonuna bastığında)
-///   ilgili tüm satır/sütunlar kırmızı renkte sallanır.
-/// - HapticFeedback.heavyImpact() bu tetiklemede bir kez çalışır.
+///   hatalı hatlar kırmızı renkte sallanır.
+/// - Birden çok hata varsa hepsi aynı anda değil, teker teker (önce satırlar,
+///   sonra sütunlar) sırayla vurgulanır; kullanıcı her hatayı ayrı görebilsin.
+/// - HapticFeedback.heavyImpact() her hat vurgulandığında bir kez çalışır.
 class BoardWidget extends StatefulWidget {
   final Board            board;
   final bool             interactive;
@@ -27,7 +31,29 @@ class BoardWidget extends StatefulWidget {
   final bool             colorBlindMode;
   final Set<int>         violatingRows;
   final Set<int>         violatingCols;
+
+  /// Her "Hataları Göster" basışında değişen sayaç. Hatalı hatlar aynı kalsa
+  /// bile bu değişince sıralı vurgu yeniden oynar (sınırsız tekrar).
+  final int              violationNonce;
   final bool             hapticEnabled;
+
+  /// Zen modu — açıkken tamamlama pop dalgası ve tamamlanan satır parlaması
+  /// gibi görsel efektler devre dışı kalır (sakin ortam).
+  final bool             zenMode;
+
+  /// true → hücreler dokunma-hedefi minimumunu (Spacing.minCellSize) yok
+  /// sayıp verilen alana sığacak kadar küçülebilir. Yalnızca gösterim amaçlı
+  /// (etkileşimsiz) yerlerde — örn. kazanma ekranı — kullanılır; büyük
+  /// gridlerin (10×10) küçük kutulara sığması için.
+  final bool             shrinkToFit;
+
+  /// İpucuyla yerleştirilen hücre — `row * 100 + col`. Sadece kısa bir
+  /// parlama (pulse) efekti tetiklemek için kullanılır.
+  final int?             hintCell;
+
+  /// Her ipucunda artar — aynı hücre art arda hedeflense bile efektin
+  /// yeniden oynamasını sağlar.
+  final int              hintNonce;
 
   const BoardWidget({
     super.key,
@@ -37,7 +63,12 @@ class BoardWidget extends StatefulWidget {
     this.colorBlindMode  = false,
     this.violatingRows   = const {},
     this.violatingCols   = const {},
+    this.violationNonce  = 0,
     this.hapticEnabled   = true,
+    this.zenMode         = false,
+    this.shrinkToFit     = false,
+    this.hintCell,
+    this.hintNonce       = 0,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -64,6 +95,14 @@ class _BoardWidgetState extends State<BoardWidget>
 
   final Set<int> _shakingRows = {};
   final Set<int> _shakingCols = {};
+
+  // "Hataları Göster" — hatalı hatlar tek tek, sırayla vurgulanır. Her yeni
+  // tetikleme bu sayacı artırır; devam eden oynatım kimliği eskiyince durur.
+  int _violationRunId = 0;
+
+  // İpucu parlaması — kısa süreliğine gösterilir, sonra otomatik söner.
+  int? _glowCell;
+  Timer? _glowTimer;
 
   // Başarı bildirimi — tamamlanan satır/sütun takibi
   final Set<int> _completedRows = {};
@@ -125,31 +164,32 @@ class _BoardWidgetState extends State<BoardWidget>
   void didUpdateWidget(BoardWidget old) {
     super.didUpdateWidget(old);
 
+    // ── İpucu parlaması ─────────────────────────────────────
+    if (widget.hintNonce != old.hintNonce && widget.hintCell != null) {
+      _glowTimer?.cancel();
+      setState(() => _glowCell = widget.hintCell);
+      _glowTimer = Timer(const Duration(milliseconds: 700), () {
+        if (mounted) setState(() => _glowCell = null);
+      });
+    }
+
     // ── "Hataları Göster" vurgusu ──────────────────────────
     // Yalnızca yeni bir tarama sonucu geldiğinde (set değişip boş değilken) tetiklenir.
+    // Hatalı hat kümesi değişince YA DA kullanıcı butona tekrar basınca (nonce)
+    // vurguyu yeniden oynat — böylece aynı tahtada sınırsız tekrar mümkün.
     final violationsChanged = !setEquals(widget.violatingRows, old.violatingRows) ||
-        !setEquals(widget.violatingCols, old.violatingCols);
-    if (violationsChanged &&
-        (widget.violatingRows.isNotEmpty || widget.violatingCols.isNotEmpty)) {
-      if (widget.hapticEnabled) HapticFeedback.heavyImpact();
-
-      setState(() {
-        _shakingRows
-          ..clear()
-          ..addAll(widget.violatingRows);
-        _shakingCols
-          ..clear()
-          ..addAll(widget.violatingCols);
-      });
-
-      _rowShakeCtrl.forward(from: 0.0);
-      _colShakeCtrl.forward(from: 0.0);
-      _rowFlashCtrl.forward(from: 0.0).then((_) {
-        if (mounted) _rowFlashCtrl.reverse();
-      });
-      _colFlashCtrl.forward(from: 0.0).then((_) {
-        if (mounted) _colFlashCtrl.reverse();
-      });
+        !setEquals(widget.violatingCols, old.violatingCols) ||
+        widget.violationNonce != old.violationNonce;
+    if (violationsChanged) {
+      // Her değişiklik devam eden oynatımı iptal eder (yeni tarama ya da temizlik).
+      _violationRunId++;
+      if (widget.violatingRows.isNotEmpty || widget.violatingCols.isNotEmpty) {
+        _playViolationsSequentially(
+          List<int>.of(widget.violatingRows)..sort(),
+          List<int>.of(widget.violatingCols)..sort(),
+          _violationRunId,
+        );
+      }
     }
 
     // ── Değişen hücreyi tespit et (başarı/tamamlanma takibi için) ──
@@ -169,6 +209,50 @@ class _BoardWidgetState extends State<BoardWidget>
 
     if (changedRow != null) {
       _updateCompletedLines(widget.board, changedRow: changedRow, changedCol: changedCol);
+    }
+  }
+
+  // ── Hata Vurgusu (sıralı) ─────────────────────────────────────────────────
+
+  /// Hatalı satır/sütunları teker teker vurgular: önce satırlar (yukarıdan
+  /// aşağı), sonra sütunlar (soldan sağa). Her hat sallanıp kızarır, söner ve
+  /// kısa bir aradan sonra sıradakine geçilir; böylece kullanıcı her hatayı
+  /// ayrı ayrı görebilir. [runId] güncelliğini yitirirse oynatım durur.
+  Future<void> _playViolationsSequentially(
+    List<int> rows,
+    List<int> cols,
+    int runId,
+  ) async {
+    final queue = <({bool isRow, int index})>[
+      for (final r in rows) (isRow: true, index: r),
+      for (final c in cols) (isRow: false, index: c),
+    ];
+
+    for (final item in queue) {
+      if (!mounted || runId != _violationRunId) return;
+
+      if (widget.hapticEnabled) HapticFeedback.heavyImpact();
+      setState(() {
+        _shakingRows.clear();
+        _shakingCols.clear();
+        if (item.isRow) {
+          _shakingRows.add(item.index);
+        } else {
+          _shakingCols.add(item.index);
+        }
+      });
+
+      final shakeCtrl = item.isRow ? _rowShakeCtrl : _colShakeCtrl;
+      final flashCtrl = item.isRow ? _rowFlashCtrl : _colFlashCtrl;
+
+      shakeCtrl.forward(from: 0.0);
+      await flashCtrl.forward(from: 0.0);
+      if (!mounted || runId != _violationRunId) return;
+      await flashCtrl.reverse();
+      if (!mounted || runId != _violationRunId) return;
+
+      // Hatlar arası kısa nefes payı — vurgular birbirine karışmasın.
+      await Future<void>.delayed(const Duration(milliseconds: 220));
     }
   }
 
@@ -196,8 +280,10 @@ class _BoardWidgetState extends State<BoardWidget>
                                stillValidCols.contains(changedCol) && 
                                !_completedCols.contains(changedCol));
 
-    if (newlyCompletedRow || newlyCompletedCol) {
+    // Zen modunda ses/haptik/pop dalgası gibi kutlama efektleri çalınmaz.
+    if (!widget.zenMode && (newlyCompletedRow || newlyCompletedCol)) {
       if (widget.hapticEnabled) HapticFeedback.lightImpact();
+      AudioService.instance.playLineComplete();
 
       setState(() {
         if (newlyCompletedRow) _flashingRows.add(changedRow);
@@ -286,6 +372,7 @@ class _BoardWidgetState extends State<BoardWidget>
 
   @override
   void dispose() {
+    _glowTimer?.cancel();
     _rowShakeCtrl.dispose();
     _colShakeCtrl.dispose();
     _rowFlashCtrl.dispose();
@@ -315,8 +402,12 @@ class _BoardWidgetState extends State<BoardWidget>
 
         final rawW = (maxW - gap * (n - 1)) / n;
         final rawH = (maxH - gap * (n - 1)) / n;
+        // Gösterim modunda (shrinkToFit) hücreler verilen alana sığacak kadar
+        // küçülebilsin diye alt sınırı kaldırırız; oyunda ise dokunma-hedefi
+        // minimumu korunur.
+        final minCell = widget.shrinkToFit ? 1.0 : Spacing.minCellSize(n);
         final cellSize = math.min(rawW, rawH).clamp(
-          Spacing.minCellSize(n),
+          minCell,
           AppConstants.cellSizeMax.toDouble(),
         );
 
@@ -414,15 +505,18 @@ class _BoardWidgetState extends State<BoardWidget>
     double       cellSize,
   ) {
     final cell        = widget.board.cellAt(r, c);
-    final isCompleted = _completedRows.contains(r) || _completedCols.contains(c);
+    // Zen modunda tamamlanan satır/sütun parlaması gösterilmez.
+    final isCompleted = !widget.zenMode &&
+        (_completedRows.contains(r) || _completedCols.contains(c));
     final isRowPopping = _flashingRows.contains(r);
     final isColPopping = _flashingCols.contains(c);
+    final isHintTarget = _glowCell == r * 100 + c;
 
     final cellWidget = CellWidget(
       cell:           cell,
       size:           cellSize,
       isHintGlow:     false,
-      isHintTarget:   false,
+      isHintTarget:   isHintTarget,
       isCompleted:    isCompleted,
       colorBlindMode: widget.colorBlindMode,
       hapticEnabled:  widget.hapticEnabled,

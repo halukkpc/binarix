@@ -111,7 +111,6 @@ class SyncService {
           'difficulty': row['difficulty'],
           'duration': row['duration'],
           'score': row['score'],
-          'stars': row['stars'],
           'createdAt': row['created_at'],
         },
         SetOptions(merge: true),
@@ -241,7 +240,6 @@ class SyncService {
           'difficulty': data['difficulty'],
           'duration': data['duration'],
           'score': data['score'],
-          'stars': data['stars'] ?? 0,
           'created_at': createdAt,
         });
       }

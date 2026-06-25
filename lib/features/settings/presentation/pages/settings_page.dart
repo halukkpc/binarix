@@ -357,6 +357,25 @@ class _SettingsPageState extends State<SettingsPage> {
     SettingsCubit cubit,
     AppLocalizations l10n,
   ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(l10n.removeAdsConfirmTitle),
+        content: Text(l10n.removeAdsConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.removeAdsConfirmCta),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
     final success = await cubit.purchaseRemoveAds();
     if (!success && context.mounted) {
       showDialog<void>(
@@ -374,6 +393,7 @@ class _SettingsPageState extends State<SettingsPage> {
       );
     }
   }
+
 
   // ── Dil seçici ──────────────────────────────────────────────────────────────
   void _showLanguagePicker(

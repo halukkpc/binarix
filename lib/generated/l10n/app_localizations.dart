@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get time;
 
+  /// No description provided for @averageTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Average Time'**
+  String get averageTime;
+
   /// No description provided for @moves.
   ///
   /// In en, this message translates to:
@@ -299,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @playAgain.
   ///
   /// In en, this message translates to:
-  /// **'Play Again'**
+  /// **'New Game'**
   String get playAgain;
 
   /// No description provided for @colorBlindMode.
@@ -1549,6 +1555,12 @@ abstract class AppLocalizations {
   /// **'No rule violations found.'**
   String get showErrorsNoneFound;
 
+  /// No description provided for @errorsFoundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 error found} other{{count} errors found}}'**
+  String errorsFoundCount(int count);
+
   /// No description provided for @timerSemanticLabel.
   ///
   /// In en, this message translates to:
@@ -1645,6 +1657,12 @@ abstract class AppLocalizations {
   /// **'Info'**
   String get infoTooltip;
 
+  /// No description provided for @zenModeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Zen mode'**
+  String get zenModeTooltip;
+
   /// No description provided for @cellEmpty.
   ///
   /// In en, this message translates to:
@@ -1684,7 +1702,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeAdsHintNote.
   ///
   /// In en, this message translates to:
-  /// **'Hint packs aren\'t included in this purchase — buy a hint pack from the Store for unlimited hints.'**
+  /// **'Hints are unlimited and free too ✓ — you no longer need to watch ads for a hint.'**
   String get removeAdsHintNote;
 
   /// No description provided for @removeAdsPrice.
@@ -1711,6 +1729,24 @@ abstract class AppLocalizations {
   /// **'Please check your internet connection and try again.'**
   String get removeAdsFailedBody;
 
+  /// No description provided for @removeAdsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ads'**
+  String get removeAdsConfirmTitle;
+
+  /// No description provided for @removeAdsConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase removes all ads in the app. It also makes hints unlimited and free. Do you want to continue?'**
+  String get removeAdsConfirmBody;
+
+  /// No description provided for @removeAdsConfirmCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get removeAdsConfirmCta;
+
   /// No description provided for @settingsSectionPremium.
   ///
   /// In en, this message translates to:
@@ -1728,12 +1764,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch a short ad to reveal the value of this cell.'**
   String get rewardedAdDialogBody;
-
-  /// No description provided for @rewardedAdDialogBodyAdsRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Since you removed ads, there\'s no ad option here — buy a hint pack to reveal this cell\'s value.'**
-  String get rewardedAdDialogBodyAdsRemoved;
 
   /// No description provided for @rewardedAdDialogWatch.
   ///
@@ -1758,30 +1788,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All rights reserved.'**
   String get allRightsReserved;
-
-  /// No description provided for @hintPackageOr.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get hintPackageOr;
-
-  /// No description provided for @hintPackageFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase failed. Please try again.'**
-  String get hintPackageFailed;
-
-  /// No description provided for @hintPackageUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Store is currently unavailable.'**
-  String get hintPackageUnavailable;
-
-  /// No description provided for @hintPackageAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} hints added!'**
-  String hintPackageAdded(int count);
 
   /// No description provided for @dailyPuzzle.
   ///

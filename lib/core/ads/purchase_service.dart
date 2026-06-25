@@ -10,14 +10,10 @@ class PurchaseService {
   static final PurchaseService instance = PurchaseService._();
 
   static const String productId          = 'remove_ads';
-  static const String hintsProduct5      = 'binarix_hints_5';
-  static const String hintsProduct15     = 'binarix_hints_15';
 
   static const String _prefKey           = 'ads_removed';
-  static const String _purchasedHintsKey = 'purchased_hints';
 
   StreamSubscription<List<PurchaseDetails>>? _subscription;
-  SharedPreferences? _prefs;
 
   // Ayni anda birden fazla satin alma akisinin baslamasini onleyen guard.
   // Cift-dokunus/yaris durumunda ikinci launchBillingFlow cagrisi Google'in
@@ -27,19 +23,17 @@ class PurchaseService {
   bool   _purchaseInProgress = false;
   Timer? _purchaseGuardTimer;
 
-  bool _adsRemoved     = false;
-  int  _purchasedHints = 0;
+  bool _adsRemoved = false;
 
-  bool get adsRemoved     => _adsRemoved;
-  int  get purchasedHints => _purchasedHints;
+  /// Reklamları Kaldır satın alındıysa `true`. Bu tek satın alma tüm
+  /// reklamları (geçiş + ipucu reklamları) kaldırır ve ipuçlarını
+  /// sınırsız/ücretsiz yapar.
+  bool get adsRemoved => _adsRemoved;
 
-  VoidCallback?       _onAdsRemoved;
-  void Function(int)? _onHintsPurchased;
+  VoidCallback? _onAdsRemoved;
 
   Future<void> initialize(SharedPreferences prefs) async {
-    _prefs          = prefs;
-    _adsRemoved     = prefs.getBool(_prefKey) ?? false;
-    _purchasedHints = prefs.getInt(_purchasedHintsKey) ?? 0;
+    _adsRemoved = prefs.getBool(_prefKey) ?? false;
 
     final purchaseUpdated = InAppPurchase.instance.purchaseStream;
     _subscription = purchaseUpdated.listen(
@@ -53,10 +47,6 @@ class PurchaseService {
 
   void onAdsRemoved(VoidCallback callback) {
     _onAdsRemoved = callback;
-  }
-
-  void onHintsPurchased(void Function(int count) callback) {
-    _onHintsPurchased = callback;
   }
 
   // ── Remove Ads ────────────────────────────────────────────
@@ -100,60 +90,6 @@ class PurchaseService {
     return _adsRemoved;
   }
 
-  // ── Hint Packs ────────────────────────────────────────────
-
-  Future<bool> buyHints(String hintProductId) async {
-    // Yaris/cift-dokunusu yakalamak icin guard ilk await'ten ONCE konur.
-    if (!_beginPurchaseFlow()) return false;
-    try {
-      final available = await InAppPurchase.instance.isAvailable();
-      if (!available) {
-        _endPurchaseFlow();
-        return false;
-      }
-
-      final response =
-          await InAppPurchase.instance.queryProductDetails({hintProductId});
-      if (response.productDetails.isEmpty) {
-        debugPrint('[PurchaseService] Ürün bulunamadı: $hintProductId');
-        _endPurchaseFlow();
-        return false;
-      }
-
-      final param = PurchaseParam(productDetails: response.productDetails.first);
-      await FirebaseCrashlytics.instance
-          .setCustomKey('pending_purchase', hintProductId);
-      final launched =
-          await InAppPurchase.instance.buyConsumable(purchaseParam: param);
-      if (!launched) _endPurchaseFlow();
-      return launched;
-    } catch (e) {
-      debugPrint('[PurchaseService] buyHints hatası: $e');
-      _endPurchaseFlow();
-      return false;
-    }
-  }
-
-  Future<List<ProductDetails>> queryHintProducts() async {
-    final available = await InAppPurchase.instance.isAvailable();
-    if (!available) return [];
-
-    final response = await InAppPurchase.instance.queryProductDetails({
-      hintsProduct5,
-      hintsProduct15,
-    });
-    return response.productDetails
-      ..sort((a, b) => a.id == hintsProduct5 ? -1 : 1);
-  }
-
-  /// Havuzdan 1 ipucu kullanır. Havuz doluysa `true`, boşsa `false` döner.
-  bool useHint() {
-    if (_purchasedHints <= 0) return false;
-    _purchasedHints--;
-    _prefs?.setInt(_purchasedHintsKey, _purchasedHints);
-    return true;
-  }
-
   // ── Internal ──────────────────────────────────────────────
 
   /// Satin alma akisini baslatir. Zaten bir akis suruyorsa `false` doner.
@@ -187,14 +123,6 @@ class PurchaseService {
           await prefs.setBool(_prefKey, true);
           _adsRemoved = true;
           _onAdsRemoved?.call();
-        }
-      } else if (purchase.productID == hintsProduct5 ||
-                 purchase.productID == hintsProduct15) {
-        if (purchase.status == PurchaseStatus.purchased) {
-          final count = purchase.productID == hintsProduct5 ? 5 : 15;
-          _purchasedHints += count;
-          await prefs.setInt(_purchasedHintsKey, _purchasedHints);
-          _onHintsPurchased?.call(count);
         }
       }
 

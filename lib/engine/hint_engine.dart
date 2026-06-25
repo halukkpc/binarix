@@ -13,6 +13,8 @@
 /// Isolate-safe: değiştirilebilir state yok, tüm fonksiyonlar top-level.
 library;
 
+import 'dart:math';
+
 /// Strateji seviyesi.
 enum HintEngineLevel {
   error,
@@ -1184,3 +1186,80 @@ bool _listsEqual(List<int> a, List<int> b) {
 /// Kolaylık sarmalayıcı: yalnızca çözülebilirliği kontrol eder.
 bool isLogicSolvable(List<int> puzzle, List<int> solution, int size) =>
     analyzeLogicDepth(puzzle, solution, size).solvable;
+
+// ── BASİT İPUCU — Oyun içi "İpucu" butonu için ──────────────────────────────
+//
+// Yukarıdaki kural hiyerarşisi (runHintEngine) sadece bulmaca üretimindeki
+// mantıksal çözülebilirlik kontrolü (analyzeLogicDepth) için kullanılır.
+// Oyuncuya gösterilen ipucu artık kural mesajı içermiyor; bunun yerine
+// rastgele olmayan ama basit bir kriter ("yan yana iki aynı rakam → boş
+// uca zıt değer") ile bir hücre seçer; bu desen tahtada yoksa rastgele bir
+// boş hücreye çözümden doğru değer yazılır.
+
+final Random _simpleHintRng = Random();
+
+/// Basit ipucu sonucu — yalnızca hangi hücreye hangi değerin yazılacağını taşır.
+class SimpleHintResult {
+  final int row;
+  final int col;
+  final int value;
+  const SimpleHintResult(this.row, this.col, this.value);
+}
+
+/// `compute(findSimpleHint, params)` ile Isolate'te çalıştırılır.
+SimpleHintResult? findSimpleHint(HintEngineParams p) {
+  final n   = p.size;
+  final cur = p.current;
+  final sol = p.solution;
+
+  int curAt(int r, int c) => cur[r * n + c];
+
+  // "XX_" / "_XX" deseni — yan yana iki aynı rakam, boş uca zıt değer zorunlu.
+  final candidates = <SimpleHintResult>[];
+
+  for (int r = 0; r < n; r++) {
+    for (int c = 0; c < n - 2; c++) {
+      final a = curAt(r, c);
+      final b = curAt(r, c + 1);
+      final d = curAt(r, c + 2);
+      if (a != -1 && a == b && d == -1) {
+        candidates.add(SimpleHintResult(r, c + 2, 1 - a));
+      }
+      if (a == -1 && b != -1 && b == d) {
+        candidates.add(SimpleHintResult(r, c, 1 - b));
+      }
+    }
+  }
+
+  for (int c = 0; c < n; c++) {
+    for (int r = 0; r < n - 2; r++) {
+      final a = curAt(r, c);
+      final b = curAt(r + 1, c);
+      final d = curAt(r + 2, c);
+      if (a != -1 && a == b && d == -1) {
+        candidates.add(SimpleHintResult(r + 2, c, 1 - a));
+      }
+      if (a == -1 && b != -1 && b == d) {
+        candidates.add(SimpleHintResult(r, c, 1 - b));
+      }
+    }
+  }
+
+  if (candidates.isNotEmpty) {
+    return candidates[_simpleHintRng.nextInt(candidates.length)];
+  }
+
+  // Desen yoksa: rastgele bir boş hücreye çözümden doğru değer yazılır.
+  final empties = <int>[];
+  for (int r = 0; r < n; r++) {
+    for (int c = 0; c < n; c++) {
+      if (curAt(r, c) == -1) empties.add(r * n + c);
+    }
+  }
+  if (empties.isEmpty) return null;
+
+  final pos = empties[_simpleHintRng.nextInt(empties.length)];
+  final row = pos ~/ n;
+  final col = pos % n;
+  return SimpleHintResult(row, col, sol[pos]);
+}

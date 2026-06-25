@@ -25,6 +25,7 @@
   "points": "points",
   "bestScore": "Best Score",
   "time": "Time",
+  "averageTime": "Average Time",
   "moves": "Moves",
   "undo": "Undo",
   "hint": "Hint",
@@ -33,7 +34,7 @@
   "puzzleSolved": "Puzzle solved!",
   "newRecord": "New Record!",
   "backToMenu": "Back to Menu",
-  "playAgain": "Play Again",
+  "playAgain": "New Game",
   "colorBlindMode": "Color Blind Mode",
   "colorBlindModeDescription": "Use blue/orange high-contrast palette",
   "achievements": "Achievements",
@@ -286,6 +287,13 @@
   },
   "showErrorsNoneFound": "No rule violations found.",
 
+  "errorsFoundCount": "{count, plural, =1{1 error found} other{{count} errors found}}",
+  "@errorsFoundCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
   "timerSemanticLabel": "Duration: {minutes} minutes {seconds} seconds",
   "@timerSemanticLabel": {
     "placeholders": {
@@ -322,6 +330,7 @@
   "shareError": "Error: Sharing failed.",
   "strategyHint": "Strategy hint...",
   "infoTooltip": "Info",
+  "zenModeTooltip": "Zen mode",
 
   "cellEmpty": "Empty cell",
   "cellFixedLabel": "Fixed cell: {v}",
@@ -339,29 +348,21 @@
   "rewardedAdFailed": "Ad could not be loaded. Please try again.",
   "removeAdsTitle": "Remove Ads",
   "removeAdsPurchased": "Ads Removed ✓",
-  "removeAdsHintNote": "Hint packs aren't included in this purchase — buy a hint pack from the Store for unlimited hints.",
+  "removeAdsHintNote": "Hints are unlimited and free too ✓ — you no longer need to watch ads for a hint.",
   "removeAdsPrice": "$1.99",
   "removeAdsRestore": "Restore Purchase",
   "removeAdsFailedTitle": "Purchase failed",
   "removeAdsFailedBody": "Please check your internet connection and try again.",
+  "removeAdsConfirmTitle": "Remove Ads",
+  "removeAdsConfirmBody": "This purchase removes all ads in the app. It also makes hints unlimited and free. Do you want to continue?",
+  "removeAdsConfirmCta": "Buy",
   "settingsSectionPremium": "PREMIUM",
   "rewardedAdDialogTitle": "Get a Hint",
   "rewardedAdDialogBody": "Watch a short ad to reveal the value of this cell.",
-  "rewardedAdDialogBodyAdsRemoved": "Since you removed ads, there's no ad option here — buy a hint pack to reveal this cell's value.",
   "rewardedAdDialogWatch": "Watch & Get",
   "rewardedAdLoading": "Loading ad...",
   "rewardedAdDialogCancel": "Cancel",
   "allRightsReserved": "All rights reserved.",
-
-  "hintPackageOr": "or",
-  "hintPackageFailed": "Purchase failed. Please try again.",
-  "hintPackageUnavailable": "Store is currently unavailable.",
-  "hintPackageAdded": "{count} hints added!",
-  "@hintPackageAdded": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
 
   "dailyPuzzle": "Daily Puzzle",
   "dailyPuzzlesTitle": "Daily Puzzles",

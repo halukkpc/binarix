@@ -1,7 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
-import 'package:binarix/core/constants/enums.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -13,6 +14,22 @@ import 'package:binarix/features/achievements/presentation/achievement_presentat
 /// [MaterialBanner] kullanır — Scaffold'un üst kısmına, AppBar'ın altına
 /// dokar (standart [SnackBar]'ın aksine alttan değil üstten çıkar).
 abstract final class AchievementToast {
+  static final Random _rng = Random();
+
+  /// Her banner'a rastgele ama pastel (düşük doygunluk, yüksek parlaklık)
+  /// bir ton atar — cırtlak/canlı renklerden kaçınmak için doygunluk ve
+  /// parlaklık aralığı sıkı tutulur. Koyu temada metin okunabilirliği için
+  /// aynı ton daha düşük parlaklıkla, hâlâ pastel/mat bir görünümle üretilir.
+  static Color _randomPastel({required bool isDark}) {
+    final hue = _rng.nextDouble() * 360.0;
+    return HSLColor.fromAHSL(
+      1.0,
+      hue,
+      0.45,
+      isDark ? 0.28 : 0.88,
+    ).toColor();
+  }
+
   static void show(BuildContext context, Achievement achievement) {
     final l10n      = AppLocalizations.of(context)!;
     final isDark    = Theme.of(context).brightness == Brightness.dark;
@@ -20,16 +37,16 @@ abstract final class AchievementToast {
 
     final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
     final primary   = isDark ? ColorTokens.primaryDk   : ColorTokens.primary;
-    final surface   = isDark ? ColorTokens.surfaceDk    : ColorTokens.surface;
+    final bannerBg  = _randomPastel(isDark: isDark);
 
     messenger.clearMaterialBanners();
     messenger.showMaterialBanner(
       MaterialBanner(
-        backgroundColor: surface,
+        backgroundColor: bannerBg,
         elevation: 6,
         padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
         leadingPadding: const EdgeInsets.only(right: Spacing.sm),
-        leading: _ToastIcon(category: achievement.category, isDark: isDark),
+        leading: _ToastIcon(achievementId: achievement.id, isDark: isDark),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -64,10 +81,10 @@ abstract final class AchievementToast {
 }
 
 class _ToastIcon extends StatelessWidget {
-  final AchievementCategory category;
+  final int  achievementId;
   final bool isDark;
 
-  const _ToastIcon({required this.category, required this.isDark});
+  const _ToastIcon({required this.achievementId, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +96,7 @@ class _ToastIcon extends StatelessWidget {
         color: primary.withValues(alpha: 0.15),
         shape: BoxShape.circle,
       ),
-      child: Icon(achievementCategoryIcon(category), size: 20, color: primary),
+      child: Icon(achievementIcon(achievementId), size: 20, color: primary),
     );
   }
 }
