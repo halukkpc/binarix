@@ -34,16 +34,29 @@ class CellWidget extends StatefulWidget {
   final bool            hapticEnabled;
   final VoidCallback?   onTap;
 
+  /// Kazanma ekranındaki gökkuşağı dalga kutlaması — açıkken hücre kenarlığı
+  /// [celebrateHue] rengine boyanır ve [celebrateScale] ile hafifçe büyür/küçülür.
+  final bool            celebrate;
+
+  /// 0-360 arası, bu hücre için (komşu hücrelerle fazı kaydırılmış) anlık ton.
+  final double          celebrateHue;
+
+  /// Nefes alma efekti için anlık ölçek (1.0 etrafında küçük salınım).
+  final double          celebrateScale;
+
   const CellWidget({
     super.key,
     required this.cell,
     required this.size,
-    this.isHintGlow     = false,
-    this.isHintTarget   = false,
-    this.isCompleted    = false,
-    this.colorBlindMode = false,
-    this.hapticEnabled  = true,
+    this.isHintGlow      = false,
+    this.isHintTarget    = false,
+    this.isCompleted     = false,
+    this.colorBlindMode  = false,
+    this.hapticEnabled   = true,
     this.onTap,
+    this.celebrate       = false,
+    this.celebrateHue    = 0.0,
+    this.celebrateScale  = 1.0,
   });
 
   @override
@@ -120,8 +133,16 @@ class _CellWidgetState extends State<CellWidget> {
     }
 
     // ── Kenar — Başarı durumu, ipucu hedefi, bağlam vurgusu veya renk körü modu ──
+    final Color? celebrateColor = widget.celebrate
+        ? HSVColor.fromAHSV(1.0, widget.celebrateHue, 0.75, 1.0).toColor()
+        : null;
+
     final Border border;
-    if (isHintTarget) {
+    if (celebrateColor != null) {
+      // Kutlama: gökkuşağı dalgası en yüksek öncelikli görsel — diğer
+      // vurguların (ipucu, başarı hattı vb.) üzerine geçer.
+      border = Border.all(color: celebrateColor, width: (size * 0.08).clamp(2.0, 5.0));
+    } else if (isHintTarget) {
       // Hedef hücre: kalın amber kenarlık, daha belirgin
       border = Border.all(color: const Color(0xFFFFB300), width: (size * 0.08).clamp(1.5, 4.0));
     } else if (isHintGlow) {
@@ -157,7 +178,9 @@ class _CellWidgetState extends State<CellWidget> {
                 if (widget.hapticEnabled) HapticFeedback.lightImpact();
                 widget.onTap?.call();
               },
-child: AnimatedContainer(
+child: Transform.scale(
+          scale: widget.celebrate ? widget.celebrateScale : 1.0,
+          child: AnimatedContainer(
           duration: const Duration(milliseconds: 250), // Yavaş, akıcı geçiş
           width:  size,
             height: size,
@@ -165,7 +188,13 @@ child: AnimatedContainer(
               color:        bgColor,
               border:       border,
               borderRadius: BorderRadius.circular(radius),
-              boxShadow: isCompleted ? [
+              boxShadow: celebrateColor != null ? [
+                BoxShadow(
+                  color: celebrateColor.withValues(alpha: 0.45),
+                  blurRadius: 6,
+                  spreadRadius: 1,
+                ),
+              ] : isCompleted ? [
                 BoxShadow(
                   color: ColorTokens.successColor.withValues(alpha: 0.15),
                   blurRadius: 4,
@@ -224,6 +253,7 @@ child: AnimatedContainer(
               ? const Color(0xFFFFB300).withValues(alpha: 0.18)
               : ColorTokens.primary.withValues(alpha: 0.1),
           duration: 300.ms,
+        ),
         ),
       ),
     );

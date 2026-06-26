@@ -114,12 +114,12 @@ class _MenuPageState extends State<MenuPage> {
     }
   }
 
-  // 12×12 ve 14×14 motor tarafında destekleniyor ama şimdilik menüde sunulmuyor.
+  // 14×14 motor tarafında destekleniyor ama şimdilik menüde sunulmuyor.
   static int _gridSizeFor(TakuzuDifficulty d) => switch (d) {
-        TakuzuDifficulty.easy   => 4,
-        TakuzuDifficulty.medium => 6,
-        TakuzuDifficulty.hard   => 8,
-        TakuzuDifficulty.expert => 10,
+        TakuzuDifficulty.easy   => 6,
+        TakuzuDifficulty.medium => 8,
+        TakuzuDifficulty.hard   => 10,
+        TakuzuDifficulty.expert => 12,
       };
 
   void _startGameWithGridAndDifficulty(int gridSize, TakuzuDifficulty difficulty) {
@@ -464,7 +464,7 @@ class _GameModeTab extends StatelessWidget {
 }
 
 
-/// Izgara boyutu seçimi — 2×2 düzende 4×4 / 6×6 / 8×8 / 10×10 butonları.
+/// Izgara boyutu seçimi — 2×2 düzende 6×6 / 8×8 / 10×10 / 12×12 butonları.
 ///
 /// Her butona basıldığında zorluk seçimi için bir dropdown menü açılır.
 /// [savedGridSize] verildiğinde o boyutun butonu "Devam Et" olarak

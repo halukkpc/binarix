@@ -19,7 +19,7 @@ import 'package:binarix/engine/takuzu_difficulty.dart';
 const kSamplesPerCombo = 5;
 
 void main() {
-  final sizes       = [4, 6, 8, 10, 12, 14];
+  final sizes       = [6, 8, 10, 12, 14];
   const difficulties = TakuzuDifficulty.values; // easy, medium, hard, expert
 
   // Tüm kombinasyonlar için tek bir solver örneği yeterli (stateless değil,
@@ -130,7 +130,7 @@ void main() {
   group('TakuzuGenerator (Plus) — Benzersiz Çözüm Garantisi', () {
     // Plus modu daha yavaş; daha az örnek
     const plusSamples = 3;
-    final plusSizes   = [4, 6, 8];
+    final plusSizes   = [6, 8, 10];
 
     for (final size in plusSizes) {
       for (final difficulty in difficulties) {

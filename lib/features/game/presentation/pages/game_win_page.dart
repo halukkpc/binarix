@@ -67,9 +67,6 @@ class _GameWinPageState extends State<GameWinPage>
   @override
   void initState() {
     super.initState();
-    // Başarı sesi, başarım ekranı belirir belirmez çalar (satır/sütun
-    // tamamlama sesinin ardından, üst üste binmeden).
-    AudioService.instance.playPuzzleComplete();
     _titleCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),

@@ -55,6 +55,11 @@ class BoardWidget extends StatefulWidget {
   /// yeniden oynamasını sağlar.
   final int              hintNonce;
 
+  /// Kazanma ekranı kutlaması — açıkken tüm hücreler köşeden köşeye yayılan
+  /// sürekli bir gökkuşağı dalgasıyla renk değiştirir (yalnızca gösterim
+  /// amaçlı, etkileşimsiz tahtalarda kullanılır).
+  final bool              celebrate;
+
   const BoardWidget({
     super.key,
     required this.board,
@@ -69,6 +74,7 @@ class BoardWidget extends StatefulWidget {
     this.shrinkToFit     = false,
     this.hintCell,
     this.hintNonce       = 0,
+    this.celebrate       = false,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -117,6 +123,12 @@ class _BoardWidgetState extends State<BoardWidget>
   static const double _popStaggerMs  = 40;
   static const double _popDurationMs = 320;
 
+  // Kazanma kutlaması — sürekli dönen gökkuşağı dalgası.
+  late final AnimationController _celebrateCtrl;
+  // Her kutlama başında rastgele seçilir — aynı renk sırası tekrarlanmasın.
+  double _celebrateHueOffset = 0;
+  final math.Random _random = math.Random();
+
   static final _shakeSequence = TweenSequence<double>([
     TweenSequenceItem(tween: Tween(begin: 0.0, end: -4.0), weight: 1),
     TweenSequenceItem(tween: Tween(begin: -4.0, end: 4.0), weight: 2),
@@ -141,6 +153,12 @@ class _BoardWidgetState extends State<BoardWidget>
       vsync: this, duration: const Duration(milliseconds: 600));
     _colPopCtrl = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 600));
+    _celebrateCtrl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1800));
+    if (widget.celebrate) {
+      _celebrateHueOffset = _random.nextDouble() * 360;
+      _celebrateCtrl.repeat();
+    }
 
     _rowShakeAnim = _shakeSequence.animate(_rowShakeCtrl);
     _colShakeAnim = _shakeSequence.animate(_colShakeCtrl);
@@ -163,6 +181,16 @@ class _BoardWidgetState extends State<BoardWidget>
   @override
   void didUpdateWidget(BoardWidget old) {
     super.didUpdateWidget(old);
+
+    // ── Kazanma kutlaması ────────────────────────────────────
+    if (widget.celebrate != old.celebrate) {
+      if (widget.celebrate) {
+        _celebrateHueOffset = _random.nextDouble() * 360;
+        _celebrateCtrl.repeat();
+      } else {
+        _celebrateCtrl.stop();
+      }
+    }
 
     // ── İpucu parlaması ─────────────────────────────────────
     if (widget.hintNonce != old.hintNonce && widget.hintCell != null) {
@@ -379,6 +407,7 @@ class _BoardWidgetState extends State<BoardWidget>
     _colFlashCtrl.dispose();
     _rowPopCtrl.dispose();
     _colPopCtrl.dispose();
+    _celebrateCtrl.dispose();
     super.dispose();
   }
 
@@ -386,6 +415,13 @@ class _BoardWidgetState extends State<BoardWidget>
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _celebrateCtrl,
+      builder: (context, _) => _buildBoard(context),
+    );
+  }
+
+  Widget _buildBoard(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
         final n   = widget.board.size;
@@ -512,6 +548,23 @@ class _BoardWidgetState extends State<BoardWidget>
     final isColPopping = _flashingCols.contains(c);
     final isHintTarget = _glowCell == r * 100 + c;
 
+    // CellWidget'taki köşe yarıçapıyla aynı formül — pop parıltısı hücrenin
+    // gerçek şekline (köşeli/yuvarlak) uysun, boyuttan bağımsız sabit kalmasın.
+    final double popGlowRadius = (widget.colorBlindMode && !cell.isEmpty)
+        ? (cell.isOne ? 10.0 : 3.0)
+        : 12.0;
+
+    // Kutlama dalgası — köşeden köşeye fazı kaydırılmış sürekli renk/ölçek.
+    double celebrateHue   = 0.0;
+    double celebrateScale = 1.0;
+    if (widget.celebrate) {
+      final n     = widget.board.size;
+      final phase = n > 1 ? (r + c) / (2 * (n - 1)) : 0.0;
+      final t     = (_celebrateCtrl.value + phase) % 1.0;
+      celebrateHue   = (t * 360 + _celebrateHueOffset) % 360;
+      celebrateScale = 1.0 + 0.06 * math.sin(t * 2 * math.pi);
+    }
+
     final cellWidget = CellWidget(
       cell:           cell,
       size:           cellSize,
@@ -520,6 +573,9 @@ class _BoardWidgetState extends State<BoardWidget>
       isCompleted:    isCompleted,
       colorBlindMode: widget.colorBlindMode,
       hapticEnabled:  widget.hapticEnabled,
+      celebrate:       widget.celebrate,
+      celebrateHue:    celebrateHue,
+      celebrateScale:  celebrateScale,
       onTap: widget.interactive
           ? () => context.read<GameBloc>().add(CellTapped(row: r, col: c))
           : null,
@@ -575,7 +631,7 @@ class _BoardWidgetState extends State<BoardWidget>
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: Colors.green.withValues(alpha: glow),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(popGlowRadius),
                         ),
                       ),
                     ),

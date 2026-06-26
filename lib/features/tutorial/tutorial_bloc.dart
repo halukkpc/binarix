@@ -35,7 +35,7 @@ class TutorialBloc extends Bloc<TutorialEvent, TutorialState> {
       emit(state.copyWith(
         kind:            event.kind,
         isVisible:       true,
-        currentPage:     0,
+        currentPage:     event.startPage,
         completedSteps:  const {},
         hasSeenTutorial: seen,
       ));

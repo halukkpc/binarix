@@ -16,6 +16,21 @@ import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart
 class AchievementsPage extends StatelessWidget {
   const AchievementsPage({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return BinarixScaffold(
+      title: l10n.achievements,
+      body: const AchievementsBody(),
+    );
+  }
+}
+
+/// Başarım içeriği — kendi `Scaffold`u olmayan, başka bir sayfanın
+/// (örn. [StatsAchievementsPage]) içine doğrudan gömülebilen sürüm.
+class AchievementsBody extends StatelessWidget {
+  const AchievementsBody({super.key});
+
   static const _categories = AchievementCategory.values;
 
   @override
@@ -26,23 +41,26 @@ class AchievementsPage extends StatelessWidget {
         builder: (context, state) {
           final l10n = AppLocalizations.of(context)!;
 
-          return BinarixScaffold(
-            title: l10n.achievements,
-            bottom: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              tabs: _categories
-                  .map((cat) => Tab(text: _categoryLabel(cat, l10n)))
-                  .toList(),
-            ),
-            body: TabBarView(
-              children: _categories.map((cat) {
-                final items = state.achievements
-                    .where((a) => a.category == cat)
-                    .toList();
-                return _AchievementList(items: items);
-              }).toList(),
-            ),
+          return Column(
+            children: [
+              TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: _categories
+                    .map((cat) => Tab(text: _categoryLabel(cat, l10n)))
+                    .toList(),
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: _categories.map((cat) {
+                    final items = state.achievements
+                        .where((a) => a.category == cat)
+                        .toList();
+                    return _AchievementList(items: items);
+                  }).toList(),
+                ),
+              ),
+            ],
           );
         },
       ),

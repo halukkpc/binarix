@@ -13,14 +13,29 @@ import 'package:binarix/features/statistics/domain/entities/score_record.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_state.dart';
 
-class StatisticsPage extends StatefulWidget {
+class StatisticsPage extends StatelessWidget {
   const StatisticsPage({super.key});
 
   @override
-  State<StatisticsPage> createState() => _StatisticsPageState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return BinarixScaffold(
+      title: l10n.statistics,
+      body: const StatisticsBody(),
+    );
+  }
 }
 
-class _StatisticsPageState extends State<StatisticsPage> {
+/// İstatistik içeriği — kendi `Scaffold`u olmayan, başka bir sayfanın
+/// (örn. [StatsAchievementsPage]) içine doğrudan gömülebilen sürüm.
+class StatisticsBody extends StatefulWidget {
+  const StatisticsBody({super.key});
+
+  @override
+  State<StatisticsBody> createState() => _StatisticsBodyState();
+}
+
+class _StatisticsBodyState extends State<StatisticsBody> {
   @override
   void initState() {
     super.initState();
@@ -30,9 +45,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BinarixScaffold(
-      title: l10n.statistics,
-      body: BlocBuilder<StatisticsCubit, StatisticsState>(
+    return BlocBuilder<StatisticsCubit, StatisticsState>(
         builder: (context, state) {
           if (state is StatisticsLoading || state is StatisticsInitial) {
             return const Center(child: CircularProgressIndicator());
@@ -157,8 +170,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
               ),
             );
         },
-      ),
-    );
+      );
   }
 
   String _formatDuration(Duration d) => _formatDurationMmSs(d);
@@ -402,7 +414,7 @@ class _SpeedStatsCardState extends State<_SpeedStatsCard> {
 
   /// Seçili grid boyutu — null ise "o zorluk için en son oynanan boyut"
   /// otomatik seçilir. Farklı boyutların süreleri doğası gereği çok
-  /// farklı olduğundan (4×4 ile 10×10 aynı kartta anlamsız bir ortalama
+  /// farklı olduğundan (6×6 ile 12×12 aynı kartta anlamsız bir ortalama
   /// üretir), istatistik zorluk VE boyuta göre filtreleniyor.
   int? _selectedSize;
 
@@ -415,7 +427,7 @@ class _SpeedStatsCardState extends State<_SpeedStatsCard> {
 
   /// Tüm boyut seçenekleri her zaman görünür — kullanıcı çözdükçe
   /// otomatik "açılan" bir liste yerine sabit, tam liste gösterilir.
-  static const _kStandardSizes = [4, 6, 8, 10];
+  static const _kStandardSizes = [6, 8, 10, 12];
 
   @override
   Widget build(BuildContext context) {
@@ -728,7 +740,7 @@ class _BreakdownTable extends StatelessWidget {
   final List<ScoreRecord> scores;
   const _BreakdownTable({required this.scores});
 
-  static const _sizes = [4, 6, 8, 10, 12, 14];
+  static const _sizes = [6, 8, 10, 12, 14];
 
   String _fmt(int? secs) {
     if (secs == null) return '--:--';

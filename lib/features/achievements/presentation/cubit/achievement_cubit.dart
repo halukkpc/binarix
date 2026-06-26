@@ -175,10 +175,10 @@ class AchievementCubit extends Cubit<AchievementState> {
 
     // Temel (1-10)
     if (total >= 1)   toUnlock.add(1);
-    if (gridSize == 4)  toUnlock.add(2);
-    if (gridSize == 6)  toUnlock.add(3);
-    if (gridSize == 8)  toUnlock.add(4);
-    if (gridSize == 10) toUnlock.add(5);
+    if (gridSize == 6)  toUnlock.add(2);
+    if (gridSize == 8)  toUnlock.add(3);
+    if (gridSize == 10) toUnlock.add(4);
+    if (gridSize == 12) toUnlock.add(5);
     if (_allSizesCompleted()) toUnlock.add(8);
     if (_allDifficultiesTried()) toUnlock.add(9);
     if (total >= 3)   toUnlock.add(10);
@@ -186,7 +186,7 @@ class AchievementCubit extends Cubit<AchievementState> {
     // Mükemmellik (11-20)
     if (errorCount == 0)                                   toUnlock.add(11);
     if (hintsUsed == 0)                                    toUnlock.add(12);
-    if (gridSize == 10 && errorCount == 0 && hintsUsed == 0) toUnlock.add(13);
+    if (gridSize == 12 && errorCount == 0 && hintsUsed == 0) toUnlock.add(13);
     if (perfStreak >= 5)                                   toUnlock.add(14);
     if (undoCount == 0)                                    toUnlock.add(15);
     if (difficulty == TakuzuDifficulty.expert &&
@@ -196,16 +196,16 @@ class AchievementCubit extends Cubit<AchievementState> {
     if (perfStreak >= 10)                                  toUnlock.add(17);
     if (_weekWithoutErrors())                              toUnlock.add(18);
     if (hintlessStreak >= 25)                              toUnlock.add(19);
-    if (gridSize == 10 && difficulty == TakuzuDifficulty.expert &&
+    if (gridSize == 12 && difficulty == TakuzuDifficulty.expert &&
         errorCount == 0 && hintsUsed == 0) {
       toUnlock.add(20);
     }
 
     // Hız (21-30)
-    if (gridSize == 4  && seconds <= 30)                   toUnlock.add(21);
-    if (gridSize == 6  && seconds <= 120)                  toUnlock.add(22);
-    if (gridSize == 8  && seconds <= 300)                  toUnlock.add(23);
-    if (gridSize == 10 && seconds <= 600)                  toUnlock.add(24);
+    if (gridSize == 6  && seconds <= 120)                  toUnlock.add(21);
+    if (gridSize == 8  && seconds <= 300)                  toUnlock.add(22);
+    if (gridSize == 10 && seconds <= 600)                  toUnlock.add(23);
+    if (gridSize == 12 && seconds <= 900)                  toUnlock.add(24);
     if (todayCount >= 10)                                  toUnlock.add(25);
     if (hourCount >= 5)                                    toUnlock.add(26);
     if (seconds <= 300)                                    toUnlock.add(27);
@@ -236,7 +236,7 @@ class AchievementCubit extends Cubit<AchievementState> {
     if (isPlus && _allPlusDifficulties()) toUnlock.add(47);
     if (isPlus && plusTotal >= 50)  toUnlock.add(48);
     if (isPlus && difficulty == TakuzuDifficulty.expert && seconds <= 300) toUnlock.add(49);
-    if (isPlus && gridSize == 10 && errorCount == 0 &&
+    if (isPlus && gridSize == 12 && errorCount == 0 &&
         hintsUsed == 0 && undoCount == 0) {
       toUnlock.add(50);
     }
@@ -328,7 +328,7 @@ class AchievementCubit extends Cubit<AchievementState> {
   }
 
   bool _allSizesCompleted() {
-    for (final size in [4, 6, 8, 10]) {
+    for (final size in [6, 8, 10, 12]) {
       if ((_prefs.getInt(_sizeCountKey(size)) ?? 0) == 0) return false;
     }
     return true;
@@ -356,7 +356,7 @@ class AchievementCubit extends Cubit<AchievementState> {
   }
 
   bool _allSizeRecordsSet() {
-    for (final size in [4, 6, 8, 10]) {
+    for (final size in [6, 8, 10, 12]) {
       if (_prefs.getInt(_bestTimeKey(size)) == null) return false;
     }
     return true;

@@ -68,10 +68,10 @@ void main() {
 
   group('GameBloc', () {
     final session = GameSession(
-      board: Board.empty(4),
-      solution: Board.empty(4),
+      board: Board.empty(6),
+      solution: Board.empty(6),
       difficulty: TakuzuDifficulty.easy,
-      gridSize: 4,
+      gridSize: 6,
     );
 
     blocTest<GameBloc, GameState>(
@@ -85,14 +85,14 @@ void main() {
             )).thenAnswer((_) async => session);
         return buildBloc();
       },
-      act: (bloc) => bloc.add(const StartGame(gridSize: 4, difficulty: TakuzuDifficulty.easy)),
+      act: (bloc) => bloc.add(const StartGame(gridSize: 6, difficulty: TakuzuDifficulty.easy)),
       expect: () => [
         isA<GameLoading>(),
         isA<GameInProgress>().having((s) => s.session, 'session', session),
       ],
       verify: (_) {
         verify(() => mockGeneratePuzzle(
-              gridSize: 4,
+              gridSize: 6,
               difficulty: TakuzuDifficulty.easy,
               seed: any(named: 'seed'),
               gameMode: any(named: 'gameMode'),

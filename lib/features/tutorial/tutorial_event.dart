@@ -13,14 +13,21 @@ sealed class TutorialEvent extends Equatable {
 /// Tutorial başlatılır. [force] true ise ilgili "seen" tercihi yok
 /// sayılır ve ekran her zaman açılır (örn. Yardım butonundan tetiklenince).
 /// [kind] hangi akışın gösterileceğini belirler (klasik/Binarix+).
+/// [startPage] hangi sayfadan başlanacağını belirler — örn. karşılama
+/// sayfasını ("Oyna" / "Zaten Biliyorum") atlayıp doğrudan 1'den başlamak için.
 final class TutorialStarted extends TutorialEvent {
   final bool force;
   final TutorialKind kind;
+  final int startPage;
 
-  const TutorialStarted({this.force = false, this.kind = TutorialKind.classic});
+  const TutorialStarted({
+    this.force     = false,
+    this.kind      = TutorialKind.classic,
+    this.startPage = 0,
+  });
 
   @override
-  List<Object?> get props => [force, kind];
+  List<Object?> get props => [force, kind, startPage];
 }
 
 /// Kullanıcı sayfa değiştirdi (0=karşılama … 5=bitiş).

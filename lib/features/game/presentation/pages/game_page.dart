@@ -201,6 +201,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   /// vurgusunun yeniden oynamasını sağlar (kullanıcı sınırsız tekrar basabilir).
   int _showErrorsNonce = 0;
 
+  /// Bulmaca biter bitmez tahtada birkaç saniyelik gökkuşağı dalga kutlaması
+  /// gösterilir; bu süre dolunca klasik kazanma ekranına geçilir.
+  bool _celebrating = false;
+  static const _celebrationDuration = Duration(milliseconds: 1800);
+
   // dispose() sırasında context.read güvensiz olduğundan bloc referansını
   // initState/didChangeDependencies'te saklıyoruz.
   late GameBloc _bloc;
@@ -273,7 +278,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           current is GameError,
       listener: (context, state) {
         if (state is GameCompleted) {
-          _showCompletionDialog(context, state);
+          setState(() => _celebrating = true);
+          // Başarı sesi, tahtadaki gökkuşağı dalgası başlar başlamaz çalar
+          // (satır/sütun tamamlama sesinin ardından, üst üste binmeden).
+          AudioService.instance.playPuzzleComplete();
           _triggerAchievements(context, state);
           // Günlük bulmacayı tamamlandı olarak işaretle —
           // _dailyPending ile yalnızca ilk tamamlanmada çalışır.
@@ -282,6 +290,13 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             _dailyPending = false;
             unawaited(di.sl<DailyPuzzleService>().markAndClearSession());
           }
+          // Tahtada birkaç saniye gökkuşağı dalgası oynat, sonra klasik
+          // kazanma ekranına geç.
+          Future.delayed(_celebrationDuration, () {
+            if (!mounted) return;
+            setState(() => _celebrating = false);
+            if (context.mounted) _showCompletionDialog(context, state);
+          });
         } else if (state is GameError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
@@ -417,6 +432,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                     zenMode:        _zenMode,
                     hintCell:       session.lastHintCell,
                     hintNonce:      session.hintNonce,
+                    celebrate:      _celebrating,
                   ),
                 ),
               ),

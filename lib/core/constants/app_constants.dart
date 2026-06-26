@@ -1,11 +1,11 @@
 /// Uygulama genelinde kullanılan sabitler.
 abstract final class AppConstants {
   // ── Izgara ──────────────────────────────────────────────
-  static const int minGridSize  = 4;
+  static const int minGridSize  = 6;
   static const int maxGridSize  = 14;
   static const int defaultGridSize = 8;
 
-  static const List<int> availableGridSizes = [4, 6, 8, 10, 12, 14];
+  static const List<int> availableGridSizes = [6, 8, 10, 12, 14];
 
   // ── Spacing (8dp sistemi) ────────────────────────────────
   static const double spacingXS  = 4.0;

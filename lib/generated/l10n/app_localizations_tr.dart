@@ -15,6 +15,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navHome => 'Ana Sayfa';
 
   @override
+  String get navTutorial => 'Eğitmen';
+
+  @override
+  String get navStatsAchievements => 'İstatistikler & Başarımlar';
+
+  @override
+  String get tutorialChooseKind => 'Hangi eğitimi görmek istersin?';
+
+  @override
   String get play => 'Oyna';
 
   @override
@@ -24,7 +33,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statistics => 'İstatistikler';
 
   @override
-  String get statisticsTab => 'İstatistik';
+  String get statisticsTab => 'İstatistikler';
 
   @override
   String get sound => 'Ses';
@@ -174,28 +183,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievement_1_desc => 'İlk bulmacayı çöz';
 
   @override
-  String get achievement_2_title => 'Sıfır ve Bir';
+  String get achievement_2_title => 'Izgara Ustası';
 
   @override
-  String get achievement_2_desc => '4×4 bulmacayı tamamla';
+  String get achievement_2_desc => '6×6 bulmacayı tamamla';
 
   @override
-  String get achievement_3_title => 'Izgara Ustası';
+  String get achievement_3_title => 'Sekizli Simetri';
 
   @override
-  String get achievement_3_desc => '6×6 bulmacayı tamamla';
+  String get achievement_3_desc => '8×8 bulmacayı tamamla';
 
   @override
-  String get achievement_4_title => 'Sekizli Simetri';
+  String get achievement_4_title => 'On Kere On';
 
   @override
-  String get achievement_4_desc => '8×8 bulmacayı tamamla';
+  String get achievement_4_desc => '10×10 bulmacayı tamamla';
 
   @override
-  String get achievement_5_title => 'On Kere On';
+  String get achievement_5_title => 'Düzine Ustası';
 
   @override
-  String get achievement_5_desc => '10×10 bulmacayı tamamla';
+  String get achievement_5_desc => '12×12 bulmacayı tamamla';
 
   @override
   String get achievement_8_title => 'Tüm Boyutlar';
@@ -231,7 +240,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievement_13_title => 'Saf Mantık';
 
   @override
-  String get achievement_13_desc => 'Hata ve ipucu kullanmadan 10×10 çöz';
+  String get achievement_13_desc => 'Hata ve ipucu kullanmadan 12×12 çöz';
 
   @override
   String get achievement_14_title => 'Mükemmel Seri';
@@ -275,31 +284,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get achievement_20_desc =>
-      '10×10\'u Uzman seviyede hatasız ve ipuçsuz çöz';
+      '12×12\'yi Uzman seviyede hatasız ve ipuçsuz çöz';
 
   @override
-  String get achievement_21_title => 'Şimşek Parmaklı';
+  String get achievement_21_title => 'Fırtına Gibi';
 
   @override
-  String get achievement_21_desc => '4×4\'ü 30 saniyede çöz';
+  String get achievement_21_desc => '6×6\'yı 2 dakikada çöz';
 
   @override
-  String get achievement_22_title => 'Fırtına Gibi';
+  String get achievement_22_title => 'Rüzgar Hızı';
 
   @override
-  String get achievement_22_desc => '6×6\'yı 2 dakikada çöz';
+  String get achievement_22_desc => '8×8\'i 5 dakikada çöz';
 
   @override
-  String get achievement_23_title => 'Rüzgar Hızı';
+  String get achievement_23_title => 'Kronos';
 
   @override
-  String get achievement_23_desc => '8×8\'i 5 dakikada çöz';
+  String get achievement_23_desc => '10×10\'u 10 dakikada çöz';
 
   @override
-  String get achievement_24_title => 'Kronos';
+  String get achievement_24_title => 'Şimşek Parmaklı';
 
   @override
-  String get achievement_24_desc => '10×10\'u 10 dakikada çöz';
+  String get achievement_24_desc => '12×12\'yi 15 dakikada çöz';
 
   @override
   String get achievement_25_title => 'Zaman Hırsızı';
@@ -456,7 +465,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get achievement_50_desc =>
-      'Binary+\'da hata, ipucu ve geri alma olmadan 10×10 çöz';
+      'Binary+\'da hata, ipucu ve geri alma olmadan 12×12 çöz';
 
   @override
   String get achievement_51_title => 'Gece Kuşu';

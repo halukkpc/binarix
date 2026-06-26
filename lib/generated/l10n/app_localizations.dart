@@ -110,6 +110,24 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get navHome;
 
+  /// No description provided for @navTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutor'**
+  String get navTutorial;
+
+  /// No description provided for @navStatsAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats & Achievements'**
+  String get navStatsAchievements;
+
+  /// No description provided for @tutorialChooseKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Which tutorial would you like to see?'**
+  String get tutorialChooseKind;
+
   /// No description provided for @play.
   ///
   /// In en, this message translates to:
@@ -431,49 +449,49 @@ abstract class AppLocalizations {
   /// No description provided for @achievement_2_title.
   ///
   /// In en, this message translates to:
-  /// **'Zero and One'**
+  /// **'Grid Master'**
   String get achievement_2_title;
 
   /// No description provided for @achievement_2_desc.
   ///
   /// In en, this message translates to:
-  /// **'Complete a 4×4 puzzle'**
+  /// **'Complete a 6×6 puzzle'**
   String get achievement_2_desc;
 
   /// No description provided for @achievement_3_title.
   ///
   /// In en, this message translates to:
-  /// **'Grid Master'**
+  /// **'Eightfold Symmetry'**
   String get achievement_3_title;
 
   /// No description provided for @achievement_3_desc.
   ///
   /// In en, this message translates to:
-  /// **'Complete a 6×6 puzzle'**
+  /// **'Complete an 8×8 puzzle'**
   String get achievement_3_desc;
 
   /// No description provided for @achievement_4_title.
   ///
   /// In en, this message translates to:
-  /// **'Eightfold Symmetry'**
+  /// **'Ten by Ten'**
   String get achievement_4_title;
 
   /// No description provided for @achievement_4_desc.
   ///
   /// In en, this message translates to:
-  /// **'Complete an 8×8 puzzle'**
+  /// **'Complete a 10×10 puzzle'**
   String get achievement_4_desc;
 
   /// No description provided for @achievement_5_title.
   ///
   /// In en, this message translates to:
-  /// **'Ten by Ten'**
+  /// **'Dozen Master'**
   String get achievement_5_title;
 
   /// No description provided for @achievement_5_desc.
   ///
   /// In en, this message translates to:
-  /// **'Complete a 10×10 puzzle'**
+  /// **'Complete a 12×12 puzzle'**
   String get achievement_5_desc;
 
   /// No description provided for @achievement_8_title.
@@ -545,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @achievement_13_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve a 10×10 without mistakes or hints'**
+  /// **'Solve a 12×12 without mistakes or hints'**
   String get achievement_13_desc;
 
   /// No description provided for @achievement_14_title.
@@ -629,55 +647,55 @@ abstract class AppLocalizations {
   /// No description provided for @achievement_20_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve a 10×10 Expert puzzle without mistakes or hints'**
+  /// **'Solve a 12×12 Expert puzzle without mistakes or hints'**
   String get achievement_20_desc;
 
   /// No description provided for @achievement_21_title.
   ///
   /// In en, this message translates to:
-  /// **'Lightning Fingers'**
+  /// **'Storm Speed'**
   String get achievement_21_title;
 
   /// No description provided for @achievement_21_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve a 4×4 in under 30 seconds'**
+  /// **'Solve a 6×6 in under 2 minutes'**
   String get achievement_21_desc;
 
   /// No description provided for @achievement_22_title.
   ///
   /// In en, this message translates to:
-  /// **'Storm Speed'**
+  /// **'Wind Rush'**
   String get achievement_22_title;
 
   /// No description provided for @achievement_22_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve a 6×6 in under 2 minutes'**
+  /// **'Solve an 8×8 in under 5 minutes'**
   String get achievement_22_desc;
 
   /// No description provided for @achievement_23_title.
   ///
   /// In en, this message translates to:
-  /// **'Wind Rush'**
+  /// **'Kronos'**
   String get achievement_23_title;
 
   /// No description provided for @achievement_23_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve an 8×8 in under 5 minutes'**
+  /// **'Solve a 10×10 in under 10 minutes'**
   String get achievement_23_desc;
 
   /// No description provided for @achievement_24_title.
   ///
   /// In en, this message translates to:
-  /// **'Kronos'**
+  /// **'Lightning Fingers'**
   String get achievement_24_title;
 
   /// No description provided for @achievement_24_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve a 10×10 in under 10 minutes'**
+  /// **'Solve a 12×12 in under 15 minutes'**
   String get achievement_24_desc;
 
   /// No description provided for @achievement_25_title.
@@ -989,7 +1007,7 @@ abstract class AppLocalizations {
   /// No description provided for @achievement_50_desc.
   ///
   /// In en, this message translates to:
-  /// **'Solve a 10×10 Binary+ puzzle with no mistakes, hints, or undos'**
+  /// **'Solve a 12×12 Binary+ puzzle with no mistakes, hints, or undos'**
   String get achievement_50_desc;
 
   /// No description provided for @achievement_51_title.

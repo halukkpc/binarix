@@ -29,13 +29,17 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   late final PageController _controller;
   late final TutorialKind _kind;
-  int _page = 0;
+  late final int _startPage;
+  late       int _page;
 
   @override
   void initState() {
     super.initState();
-    _controller = PageController();
-    _kind = context.read<TutorialBloc>().state.kind;
+    final tutorialState = context.read<TutorialBloc>().state;
+    _kind      = tutorialState.kind;
+    _startPage = tutorialState.currentPage;
+    _page      = _startPage;
+    _controller = PageController(initialPage: _startPage);
   }
 
   @override
@@ -57,7 +61,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
   void _next() => _goToPage((_page + 1).clamp(0, _lastPage));
 
   void _back() {
-    if (_page == 0) {
+    if (_page <= _startPage) {
       context.read<TutorialBloc>().add(const TutorialDismissed());
       Navigator.of(context).pop();
       return;
@@ -104,7 +108,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                     IconButton(
                       onPressed: _back,
                       icon: Icon(
-                        _page == 0 ? Icons.close_rounded : Icons.arrow_back_rounded,
+                        _page <= _startPage ? Icons.close_rounded : Icons.arrow_back_rounded,
                         color: isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface,
                       ),
                     ),

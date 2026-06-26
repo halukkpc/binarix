@@ -21,7 +21,7 @@ class PuzzleIdParams {
 /// Örnek:  BX-6-H-C-2CRPQ7KS
 class PuzzleIdService {
   static const _prefix = 'BX';
-  static const _validSizes = {4, 6, 8, 10, 12, 14};
+  static const _validSizes = {6, 8, 10, 12, 14};
 
   static const _diffToChar = {
     TakuzuDifficulty.easy:   'E',

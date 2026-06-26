@@ -45,7 +45,7 @@ class SyncService {
 
   Map<String, dynamic> _buildAchievementsMap() {
     final difficulties = ['easy', 'medium', 'hard', 'expert'];
-    final sizes = [4, 6, 8, 10, 12, 14];
+    final sizes = [6, 8, 10, 12, 14];
 
     // Kilit açık başarımların ID listesi
     final allKeys = _prefs.getKeys();
@@ -140,7 +140,7 @@ class SyncService {
 
   Future<void> _mergeAchievements(Map<String, dynamic> cloud) async {
     final difficulties = ['easy', 'medium', 'hard', 'expert'];
-    final sizes = [4, 6, 8, 10, 12, 14];
+    final sizes = [6, 8, 10, 12, 14];
 
     // Unlocked başarımlar — union
     final cloudUnlocked = ((cloud['unlocked'] as List?) ?? []).cast<int>();

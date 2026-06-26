@@ -15,6 +15,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHome => 'Home';
 
   @override
+  String get navTutorial => 'Tutor';
+
+  @override
+  String get navStatsAchievements => 'Stats & Achievements';
+
+  @override
+  String get tutorialChooseKind => 'Which tutorial would you like to see?';
+
+  @override
   String get play => 'Play';
 
   @override
@@ -175,28 +184,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievement_1_desc => 'Solve your first puzzle';
 
   @override
-  String get achievement_2_title => 'Zero and One';
+  String get achievement_2_title => 'Grid Master';
 
   @override
-  String get achievement_2_desc => 'Complete a 4×4 puzzle';
+  String get achievement_2_desc => 'Complete a 6×6 puzzle';
 
   @override
-  String get achievement_3_title => 'Grid Master';
+  String get achievement_3_title => 'Eightfold Symmetry';
 
   @override
-  String get achievement_3_desc => 'Complete a 6×6 puzzle';
+  String get achievement_3_desc => 'Complete an 8×8 puzzle';
 
   @override
-  String get achievement_4_title => 'Eightfold Symmetry';
+  String get achievement_4_title => 'Ten by Ten';
 
   @override
-  String get achievement_4_desc => 'Complete an 8×8 puzzle';
+  String get achievement_4_desc => 'Complete a 10×10 puzzle';
 
   @override
-  String get achievement_5_title => 'Ten by Ten';
+  String get achievement_5_title => 'Dozen Master';
 
   @override
-  String get achievement_5_desc => 'Complete a 10×10 puzzle';
+  String get achievement_5_desc => 'Complete a 12×12 puzzle';
 
   @override
   String get achievement_8_title => 'All Sizes';
@@ -234,7 +243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievement_13_title => 'Pure Logic';
 
   @override
-  String get achievement_13_desc => 'Solve a 10×10 without mistakes or hints';
+  String get achievement_13_desc => 'Solve a 12×12 without mistakes or hints';
 
   @override
   String get achievement_14_title => 'Perfect Streak';
@@ -283,31 +292,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get achievement_20_desc =>
-      'Solve a 10×10 Expert puzzle without mistakes or hints';
+      'Solve a 12×12 Expert puzzle without mistakes or hints';
 
   @override
-  String get achievement_21_title => 'Lightning Fingers';
+  String get achievement_21_title => 'Storm Speed';
 
   @override
-  String get achievement_21_desc => 'Solve a 4×4 in under 30 seconds';
+  String get achievement_21_desc => 'Solve a 6×6 in under 2 minutes';
 
   @override
-  String get achievement_22_title => 'Storm Speed';
+  String get achievement_22_title => 'Wind Rush';
 
   @override
-  String get achievement_22_desc => 'Solve a 6×6 in under 2 minutes';
+  String get achievement_22_desc => 'Solve an 8×8 in under 5 minutes';
 
   @override
-  String get achievement_23_title => 'Wind Rush';
+  String get achievement_23_title => 'Kronos';
 
   @override
-  String get achievement_23_desc => 'Solve an 8×8 in under 5 minutes';
+  String get achievement_23_desc => 'Solve a 10×10 in under 10 minutes';
 
   @override
-  String get achievement_24_title => 'Kronos';
+  String get achievement_24_title => 'Lightning Fingers';
 
   @override
-  String get achievement_24_desc => 'Solve a 10×10 in under 10 minutes';
+  String get achievement_24_desc => 'Solve a 12×12 in under 15 minutes';
 
   @override
   String get achievement_25_title => 'Time Thief';
@@ -468,7 +477,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get achievement_50_desc =>
-      'Solve a 10×10 Binary+ puzzle with no mistakes, hints, or undos';
+      'Solve a 12×12 Binary+ puzzle with no mistakes, hints, or undos';
 
   @override
   String get achievement_51_title => 'Night Owl';

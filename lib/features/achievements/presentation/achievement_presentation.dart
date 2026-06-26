@@ -28,10 +28,10 @@ IconData achievementCategoryIcon(AchievementCategory category) => switch (catego
 IconData achievementIcon(int id) => switch (id) {
       // ── Temel ─────────────────────────────────────────────
       1  => Icons.flag_rounded,             // İlk Bit
-      2  => Icons.grid_view_rounded,        // Sıfır ve Bir (4×4)
-      3  => Icons.grid_on_rounded,          // Izgara Ustası (6×6)
-      4  => Icons.apps_rounded,             // Sekizli Simetri (8×8)
-      5  => Icons.dashboard_rounded,        // On Kere On (10×10)
+      2  => Icons.grid_view_rounded,        // Sıfır ve Bir (6×6)
+      3  => Icons.grid_on_rounded,          // Izgara Ustası (8×8)
+      4  => Icons.apps_rounded,             // Sekizli Simetri (10×10)
+      5  => Icons.dashboard_rounded,        // On Kere On (12×12)
       8  => Icons.all_inclusive_rounded,    // Tüm Boyutlar
       9  => Icons.local_fire_department_rounded, // Zorluk Avcısı
       10 => Icons.alt_route_rounded,        // Binary Yolculuğu
