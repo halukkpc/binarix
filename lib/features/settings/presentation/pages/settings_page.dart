@@ -16,8 +16,6 @@ import 'package:binarix/core/widgets/molecules/settings_row.dart';
 import 'package:binarix/core/widgets/soft_bubble_background.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
-import 'package:binarix/features/tutorial/tutorial_bloc.dart';
-import 'package:binarix/features/tutorial/tutorial_event.dart';
 
 // ── URL sabitleri ─────────────────────────────────────────────────────────────
 const _kRateUrl    = 'https://play.google.com/store/apps/details?id=com.logiko.binarix';
@@ -175,14 +173,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     onTap: () => _showLanguagePicker(
                       context, state, cubit, l10n,
                     ),
-                  ),
-                  const _RowDivider(),
-                  _NavRow(
-                    icon: Icons.help_outline_rounded,
-                    label: l10n.howToPlay,
-                    onTap: () => context
-                        .read<TutorialBloc>()
-                        .add(const TutorialStarted(force: true)),
                   ),
                   const _RowDivider(),
                   _NavRow(
