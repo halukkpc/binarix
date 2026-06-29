@@ -10,7 +10,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:path/path.dart' as path;
 
 import 'package:binarix/core/services/daily_puzzle_service.dart';
+import 'package:binarix/core/services/hint_wallet_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
+import 'package:binarix/core/services/social_comparison_service.dart';
 import 'package:binarix/core/sync/sync_service.dart';
 import 'package:binarix/engine/takuzu_generator.dart';
 import 'package:binarix/engine/takuzu_solver.dart';
@@ -122,6 +124,8 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton(() => DailyPuzzleService(sl<SharedPreferences>()));
+  sl.registerLazySingleton(() => HintWalletService(sl<SharedPreferences>()));
+  sl.registerLazySingleton(() => SocialComparisonService(sl<FirebaseFirestore>()));
   sl.registerLazySingleton(() => AchievementCubit(sl<SharedPreferences>()));
   sl.registerFactory(() => StatisticsCubit(sl<GetAllScores>()));
 

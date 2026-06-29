@@ -13,6 +13,8 @@ class DailyPuzzleService {
   static const _keyEarnedMedals   = 'daily_earned_medals';    // Set<String> "YYYY-MM"
   static const _keyActiveSession  = 'daily_active_session';
   static const _keyActiveSeed     = 'daily_active_seed';
+  static const _keyStreakCount    = 'streak_count';            // int
+  static const _keyLastPlayedDate = 'last_played_date';        // String ISO 8601
 
   final SharedPreferences _prefs;
 
@@ -65,11 +67,29 @@ class DailyPuzzleService {
   bool isCompletedOn(DateTime date) =>
       _completedDates.contains(_dateString(date));
 
-  /// Bugüne kadar (dahil veya hariç) ardışık tamamlanan gün sayısı.
-  ///
-  /// Bugün tamamlanmadıysa dünden geriye sayar — seri henüz "kırılmış"
-  /// sayılmaz, kullanıcı bugün oynayarak onu sürdürebilir.
-  int get currentStreak {
+  /// Güncel streak sayısı — `streak_count`'tan okunur. Bu anahtar henüz
+  /// yoksa (eski sürümden güncellenen kullanıcı), `daily_completed_dates`
+  /// setinden bir kerelik geriye dönük hesaplanır; ilk [recordStreak]
+  /// çağrısında kalıcı hale gelir.
+  int get currentStreak => _prefs.getInt(_keyStreakCount) ?? _legacyComputedStreak;
+
+  /// Saklanan streak hâlâ pozitifken kullanıcı dünden önce (2+ gün) hiç
+  /// oynamadıysa true — fiilen kırılmış ama henüz sıfırlanmamış demektir.
+  /// Asıl sıfırlama yalnızca bir sonraki [recordStreak] çağrısında olur;
+  /// bu getter o ana kadar bildirim metnini doğru göstermek için kullanılır.
+  bool get isStreakBroken {
+    final stored = _prefs.getInt(_keyStreakCount) ?? 0;
+    if (stored == 0) return false;
+    final lastStr = _prefs.getString(_keyLastPlayedDate);
+    if (lastStr == null) return false;
+    final today = _dateOnly(DateTime.now());
+    final lastDay = _dateOnly(DateTime.parse(lastStr));
+    return lastDay.isBefore(today.subtract(const Duration(days: 1)));
+  }
+
+  /// Eski sürümlerde streak, tamamlanan tarihler setinden taranarak
+  /// hesaplanıyordu. Yalnızca migration için kullanılır.
+  int get _legacyComputedStreak {
     final dates = _completedDates;
     if (dates.isEmpty) return 0;
 
@@ -87,13 +107,39 @@ class DailyPuzzleService {
     return streak;
   }
 
-  /// Günlük bulmacayı tamamlandı olarak işaretle, ardından
-  /// aktif oturum bayrağını temizler.
+  /// Streak'i güncelle: son oynama tarihi bugünse değişmez, dünse +1,
+  /// daha eskiyse (veya ilk kezse) 1'e sıfırlanır (bugün sayılır).
+  /// Önceki ve yeni streak değerini döndürür — milestone tespiti için.
+  Future<({int previous, int current})> recordStreak() async {
+    final previous = currentStreak;
+    final now      = DateTime.now();
+    final today    = DateTime(now.year, now.month, now.day);
+    final lastStr  = _prefs.getString(_keyLastPlayedDate);
+    final lastDay  = lastStr != null ? _dateOnly(DateTime.parse(lastStr)) : null;
+
+    int current;
+    if (lastDay == today) {
+      current = previous;
+    } else if (lastDay == today.subtract(const Duration(days: 1))) {
+      current = previous + 1;
+    } else {
+      current = 1;
+    }
+
+    await _prefs.setInt(_keyStreakCount, current);
+    await _prefs.setString(_keyLastPlayedDate, today.toIso8601String());
+    return (previous: previous, current: current);
+  }
+
+  DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// Günlük bulmacayı tamamlandı olarak işaretle, streak'i güncelle,
+  /// ardından aktif oturum bayrağını temizler.
   ///
   /// Gece yarısı fix: bulmaca başlarken kaydedilen seed'den tarihi türetir.
   /// Bu, arşivden oynanan geçmiş günler için de doğru tarihi işaretler.
   /// Sıra garantisi: clear, mark tamamlandıktan sonra çalışır.
-  Future<void> markAndClearSession() async {
+  Future<({int previous, int current})> markAndClearSession() async {
     final storedSeed = _prefs.getInt(_keyActiveSeed);
     final dateStr    = storedSeed != null
         ? _dateStringFromSeed(storedSeed)
@@ -107,7 +153,9 @@ class DailyPuzzleService {
     final parts = dateStr.split('-');
     await _checkAndAwardMedal(int.parse(parts[0]), int.parse(parts[1]));
 
+    final streakResult = await recordStreak();
     await clearActiveDailySession();
+    return streakResult;
   }
 
   // ── Takvim & İlerleme ─────────────────────────────────

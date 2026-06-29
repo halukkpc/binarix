@@ -1,0 +1,32 @@
+[2026-06-29T15:49:48.290Z] Object "" in "firebase.json" has unknown property: {"additionalProperty":"flutter"}
+[2026-06-29T15:49:48.294Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[2026-06-29T15:49:48.294Z] > authorizing via signed-in user (haluk.kpc@gmail.com)
+[2026-06-29T15:49:48.294Z] [iam] checking project binarix-6fdf4 for permissions ["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]
+[2026-06-29T15:49:48.297Z] Checked if tokens are valid: true, expires at: 1782751123433
+[2026-06-29T15:49:48.297Z] Checked if tokens are valid: true, expires at: 1782751123433
+[2026-06-29T15:49:48.298Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/binarix-6fdf4:testIamPermissions [none]
+[2026-06-29T15:49:48.298Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/binarix-6fdf4:testIamPermissions  x-goog-user-project=binarix-6fdf4
+[2026-06-29T15:49:48.299Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/binarix-6fdf4:testIamPermissions {"permissions":["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]}
+[2026-06-29T15:49:48.623Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/binarix-6fdf4:testIamPermissions 200
+[2026-06-29T15:49:48.623Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/binarix-6fdf4:testIamPermissions {"permissions":["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]}
+
+=== Deploying to 'binarix-6fdf4'...
+
+i  deploying firestore 
+i  firestore: ensuring required API firestore.googleapis.com is enabled... 
+[2026-06-29T15:49:48.625Z] Checked if tokens are valid: true, expires at: 1782751123433
+[2026-06-29T15:49:48.625Z] Checked if tokens are valid: true, expires at: 1782751123433
+[2026-06-29T15:49:48.625Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/binarix-6fdf4/services/firestore.googleapis.com [none]
+[2026-06-29T15:49:48.625Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/binarix-6fdf4/services/firestore.googleapis.com  x-goog-user-project=binarix-6fdf4
+[2026-06-29T15:50:00.669Z] *** [apiv2] error from fetch(https://serviceusage.googleapis.com/v1/projects/binarix-6fdf4/services/firestore.googleapis.com, {"headers":{},"method":"GET"}): FetchError: request to https://serviceusage.googleapis.com/v1/projects/binarix-6fdf4/services/firestore.googleapis.com failed, reason: getaddrinfo ENOTFOUND serviceusage.googleapis.com
+[2026-06-29T15:50:00.880Z] FetchError: request to https://serviceusage.googleapis.com/v1/projects/binarix-6fdf4/services/firestore.googleapis.com failed, reason: getaddrinfo ENOTFOUND serviceusage.googleapis.com
+    at ClientRequest.<anonymous> (C:\Users\hayalperest44\AppData\Roaming\npm\node_modules\firebase-tools\node_modules\node-fetch\lib\index.js:1501:11)
+    at ClientRequest.emit (node:events:509:28)
+    at emitErrorEvent (node:_http_client:109:11)
+    at TLSSocket.socketErrorListener (node:_http_client:593:5)
+    at TLSSocket.emit (node:events:509:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Error: Failed to make request to https://serviceusage.googleapis.com/v1/projects/binarix-6fdf4/services/firestore.googleapis.com

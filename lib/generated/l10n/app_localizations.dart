@@ -1130,6 +1130,18 @@ abstract class AppLocalizations {
   /// **'Unlock all other achievements'**
   String get achievement_60_desc;
 
+  /// No description provided for @achievement_61_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated Solver'**
+  String get achievement_61_title;
+
+  /// No description provided for @achievement_61_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve the daily puzzle 30 days in a row'**
+  String get achievement_61_desc;
+
   /// No description provided for @infoPanelTitle.
   ///
   /// In en, this message translates to:
@@ -1912,8 +1924,50 @@ abstract class AppLocalizations {
   /// No description provided for @dailyReminderNotificationBody.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s puzzle is ready 🧩'**
+  /// **'Did you solve today\'s puzzle yet? 🔥 Don\'t lose your streak!'**
   String get dailyReminderNotificationBody;
+
+  /// No description provided for @dailyReminderNotificationBodyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a {days}-day streak — play today or you\'ll lose it! 🔥'**
+  String dailyReminderNotificationBodyStreak(int days);
+
+  /// No description provided for @dailyReminderNotificationBodyBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak broke, but don\'t worry! Jump in now and start a new one today. 🔥'**
+  String get dailyReminderNotificationBodyBroken;
+
+  /// No description provided for @streakMilestoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! 🎉'**
+  String get streakMilestoneTitle;
+
+  /// No description provided for @streakMilestone7Body.
+  ///
+  /// In en, this message translates to:
+  /// **'You solved the daily puzzle {days} days in a row! Reward: +3 hints.'**
+  String streakMilestone7Body(int days);
+
+  /// No description provided for @streakMilestone30Body.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days! You earned the \"Dedicated Solver\" badge.'**
+  String streakMilestone30Body(int days);
+
+  /// No description provided for @streakMilestoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Awesome!'**
+  String get streakMilestoneButton;
+
+  /// No description provided for @socialComparisonFasterThan.
+  ///
+  /// In en, this message translates to:
+  /// **'You were faster than {percent}% of today\'s players!'**
+  String socialComparisonFasterThan(int percent);
 
   /// No description provided for @weeklyGoal.
   ///

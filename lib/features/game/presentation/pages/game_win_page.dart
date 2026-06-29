@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
@@ -19,6 +20,7 @@ import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/notification_service.dart';
+import 'package:binarix/core/services/social_comparison_service.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/widgets/atoms/chunky_button.dart';
 import 'package:binarix/engine/game_mode.dart';
@@ -38,6 +40,8 @@ class GameWinPage extends StatefulWidget {
   final PlusConstraints? constraints;
   final bool             colorBlindMode;
   final bool             isDaily;
+  /// Bu tamamlanmada bir streak milestone'una ulaşıldıysa 7 veya 30; yoksa null.
+  final int?             streakMilestoneDays;
 
   const GameWinPage({
     super.key,
@@ -46,6 +50,7 @@ class GameWinPage extends StatefulWidget {
     this.constraints,
     required this.colorBlindMode,
     this.isDaily = false,
+    this.streakMilestoneDays,
   });
 
   @override
@@ -64,6 +69,11 @@ class _GameWinPageState extends State<GameWinPage>
   /// Aksi halde skor panelinin arkasından sızıp render hatası gibi görünüyordu.
   bool _showWatermark = false;
 
+  /// Bugün günlük bulmacayı çözen oyuncuların yüzde kaçından daha hızlı
+  /// olunduğu (0-100). Firestore'a erişilemediyse veya örnek sayısı
+  /// yetersizse null kalır — bu durumda mesaj hiç gösterilmez.
+  int? _fasterThanPercent;
+
   @override
   void initState() {
     super.initState();
@@ -79,13 +89,59 @@ class _GameWinPageState extends State<GameWinPage>
       if (mounted) _titleCtrl.forward();
     });
 
-    // Günlük bulmaca tamamlandıktan sonra — kutlama animasyonları
-    // bittiğinde — bağlamlı bildirim izni diyaloğunu göster.
-    if (widget.isDaily && di.sl<NotificationService>().shouldShowSoftPrompt) {
-      Future.delayed(const Duration(milliseconds: 2500), () {
-        if (mounted) _showReminderPrompt();
-      });
+    unawaited(_runPostCelebrationPrompts());
+
+    if (widget.isDaily) {
+      unawaited(_loadSocialComparison());
     }
+  }
+
+  Future<void> _loadSocialComparison() async {
+    final percent = await di
+        .sl<SocialComparisonService>()
+        .fasterThanPercentage(widget.state.session.elapsed.inSeconds);
+    if (mounted && percent != null) {
+      setState(() => _fasterThanPercent = percent);
+    }
+  }
+
+  /// Kutlama animasyonları bittiğinde sırayla: (1) streak milestone modalı
+  /// (varsa), (2) günlük hatırlatma izni diyaloğu (gerekiyorsa). İkisi aynı
+  /// anda gösterilmesin diye art arda awaitlenir.
+  Future<void> _runPostCelebrationPrompts() async {
+    if (widget.streakMilestoneDays != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      if (mounted) await _showStreakMilestoneDialog(widget.streakMilestoneDays!);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+    }
+    if (mounted &&
+        widget.isDaily &&
+        di.sl<NotificationService>().shouldShowSoftPrompt) {
+      await _showReminderPrompt();
+    }
+  }
+
+  Future<void> _showStreakMilestoneDialog(int days) async {
+    final l10n = AppLocalizations.of(context)!;
+    final body = days >= 30
+        ? l10n.streakMilestone30Body(days)
+        : l10n.streakMilestone7Body(days);
+
+    await showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title:   Text(l10n.streakMilestoneTitle),
+        content: Text(body),
+        actions: [
+          AppButton(
+            label: l10n.streakMilestoneButton,
+            onTap: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _showReminderPrompt() async {
@@ -457,6 +513,18 @@ class _GameWinPageState extends State<GameWinPage>
                     ],
                   ),
                 ),
+                if (widget.isDaily && _fasterThanPercent != null) ...[
+                  const SizedBox(height: AppConstants.spacingM),
+                  Text(
+                    l10n.socialComparisonFasterThan(_fasterThanPercent!),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color:      onCardMuted,
+                      fontSize:   13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

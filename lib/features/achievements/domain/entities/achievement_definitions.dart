@@ -69,5 +69,7 @@ abstract final class AchievementDefinitions {
     Achievement(id: 58, titleKey: 'achievement_58_title', descKey: 'achievement_58_desc', category: AchievementCategory.secret),
     Achievement(id: 59, titleKey: 'achievement_59_title', descKey: 'achievement_59_desc', category: AchievementCategory.secret),
     Achievement(id: 60, titleKey: 'achievement_60_title', descKey: 'achievement_60_desc', category: AchievementCategory.secret),
+    // ── Günlük Bulmaca Streak Milestone'ı ──────────────────
+    Achievement(id: 61, titleKey: 'achievement_61_title', descKey: 'achievement_61_desc', category: AchievementCategory.quantity),
   ];
 }

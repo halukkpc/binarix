@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,6 +18,9 @@ import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
+import 'package:binarix/core/services/hint_wallet_service.dart';
+import 'package:binarix/core/services/notification_service.dart';
+import 'package:binarix/core/services/social_comparison_service.dart';
 import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/achievements/presentation/widgets/achievement_toast.dart';
 import 'package:binarix/features/achievements/presentation/widgets/level_up_toast.dart';
@@ -206,6 +210,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   bool _celebrating = false;
   static const _celebrationDuration = Duration(milliseconds: 1800);
 
+  /// Bu tamamlanmada bir streak milestone'una ulaşıldıysa (7 veya 30),
+  /// kazanma ekranında gösterilecek modal için saklanır.
+  int? _pendingStreakMilestoneDays;
+
   // dispose() sırasında context.read güvensiz olduğundan bloc referansını
   // initState/didChangeDependencies'te saklıyoruz.
   late GameBloc _bloc;
@@ -276,7 +284,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           // aynı state tekrar emit edilse dahi dialog iki kez açılmaz.
           (current is GameCompleted && previous is! GameCompleted) ||
           current is GameError,
-      listener: (context, state) {
+      listener: (context, state) async {
         if (state is GameCompleted) {
           setState(() => _celebrating = true);
           // Başarı sesi, tahtadaki gökkuşağı dalgası başlar başlamaz çalar
@@ -286,9 +294,29 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           // Günlük bulmacayı tamamlandı olarak işaretle —
           // _dailyPending ile yalnızca ilk tamamlanmada çalışır.
           // markAndClearSession: mark bittikten SONRA clear çalışır (sıra garantisi).
+          // Streak güncellemesi GameWinPage açılmadan ÖNCE awaitlenir —
+          // aksi halde milestone modalının gösterileceği an kaçırılabilir.
           if (widget.isDaily && _dailyPending) {
             _dailyPending = false;
-            unawaited(di.sl<DailyPuzzleService>().markAndClearSession());
+            final streak = await di.sl<DailyPuzzleService>().markAndClearSession();
+            if (!mounted) return;
+            _pendingStreakMilestoneDays =
+                await _handleStreakMilestone(streak.previous, streak.current);
+            if (!context.mounted) return;
+            // Sosyal kıyaslama: çözüm süresini anonim olarak kaydet —
+            // ağ çağrısı olduğundan akışı bloklamadan fire-and-forget yapılır.
+            unawaited(di.sl<SocialComparisonService>()
+                .recordTime(state.session.elapsed.inSeconds));
+            // Hatırlatma bildirimi açıksa, metnini güncel streak sayısıyla
+            // yenile — kullanıcı bugün oynadığı için bozulma riski yok.
+            final notifications = di.sl<NotificationService>();
+            if (notifications.isReminderEnabled) {
+              final reminderL10n = AppLocalizations.of(context)!;
+              unawaited(notifications.refreshReminderContent(
+                title: reminderL10n.dailyReminderNotificationTitle,
+                body:  reminderL10n.dailyReminderNotificationBodyStreak(streak.current),
+              ));
+            }
           }
           // Tahtada birkaç saniye gökkuşağı dalgası oynat, sonra klasik
           // kazanma ekranına geç.
@@ -661,6 +689,28 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     }
   }
 
+  /// Streak tam olarak 7 veya 30'a ulaştıysa (önceki değer eşiğin altında,
+  /// yeni değer eşikte/üstünde) ödülü uygular ve Firebase Analytics'e
+  /// `streak_milestone` eventini gönderir. Hangi eşiğe ulaşıldığını (7 veya
+  /// 30) döndürür — kazanma ekranında modal göstermek için kullanılır.
+  Future<int?> _handleStreakMilestone(int previous, int current) async {
+    int? reachedDays;
+    if (previous < 30 && current >= 30) {
+      await di.sl<AchievementCubit>().unlockByTitleKey('achievement_61_title');
+      reachedDays = 30;
+    } else if (previous < 7 && current >= 7) {
+      await di.sl<HintWalletService>().addCredits(3);
+      reachedDays = 7;
+    }
+    if (reachedDays != null) {
+      unawaited(FirebaseAnalytics.instance.logEvent(
+        name: 'streak_milestone',
+        parameters: {'days': reachedDays},
+      ));
+    }
+    return reachedDays;
+  }
+
   void _onShowErrorsTapped(BuildContext context, GameSession session) {
     final count = scanBoardViolations(session.board).length;
     if (count == 0) {
@@ -691,6 +741,14 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
 
   void _onHintTapped(BuildContext context, int hintsUsed) {
     if (PurchaseService.instance.adsRemoved || hintsUsed < 3) {
+      context.read<GameBloc>().add(const HintRequested());
+      return;
+    }
+    // Ücretsiz hak bitti — streak milestone'undan kazanılan bonus ipucu
+    // kredisi varsa reklam izletmeden onu kullan.
+    final wallet = di.sl<HintWalletService>();
+    if (wallet.balance > 0) {
+      unawaited(wallet.consumeCredit());
       context.read<GameBloc>().add(const HintRequested());
     } else {
       _showRewardedDialog(context);
@@ -769,11 +827,12 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           (_) => BlocProvider.value(
             value: bloc,
             child: GameWinPage(
-              state:          state,
-              board:          state.session.board,
-              constraints:    state.session.constraints,
-              colorBlindMode: settingsState.colorBlindMode,
-              isDaily:        widget.isDaily,
+              state:               state,
+              board:               state.session.board,
+              constraints:         state.session.constraints,
+              colorBlindMode:      settingsState.colorBlindMode,
+              isDaily:             widget.isDaily,
+              streakMilestoneDays: _pendingStreakMilestoneDays,
             ),
           ),
         ),

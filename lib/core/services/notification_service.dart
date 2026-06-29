@@ -23,7 +23,7 @@ class NotificationService {
   static const _keyReminderMinute  = 'notif_reminder_minute';
 
   static const int _reminderId            = 1001;
-  static const int _defaultReminderHour   = 19;
+  static const int _defaultReminderHour   = 20;
   static const int _defaultReminderMinute = 0;
 
   static const _batteryOptimizationChannel =
@@ -162,6 +162,17 @@ class NotificationService {
     if (isReminderEnabled) {
       await _scheduleDailyReminder(title: title, body: body);
     }
+  }
+
+  /// Hatırlatma zaten açıksa, bildirim metnini güncel içerikle (örn. güncel
+  /// streak sayısı veya "streak kırıldı" mesajıyla) yeniden planlar. İzin
+  /// durumunu değiştirmez, kapalıyken hiçbir şey yapmaz.
+  Future<void> refreshReminderContent({
+    required String title,
+    required String body,
+  }) async {
+    if (!isReminderEnabled) return;
+    await _scheduleDailyReminder(title: title, body: body);
   }
 
   /// Ayarlardan kapatıldığında — planlanan bildirimi iptal eder ve

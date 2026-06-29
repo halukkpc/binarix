@@ -17,6 +17,21 @@ service cloud.firestore {
       }
     }
 
+    // Günlük bulmaca sosyal kıyaslama: anonim süre kayıtları (userId yok,
+    // sadece süre + tarih). Yazma şema doğrulamasıyla herkese açık —
+    // okuma da açık çünkü kimliği doğrulanmamış kullanıcılar bile o günün
+    // yüzdelik dilimini görebilmeli.
+    match /daily_puzzle_times/{docId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['durationSeconds', 'date', 'createdAt']) &&
+                       request.resource.data.durationSeconds is int &&
+                       request.resource.data.durationSeconds > 0 &&
+                       request.resource.data.durationSeconds < 36000 &&
+                       request.resource.data.date is string &&
+                       request.resource.data.date.size() == 10;
+      allow update, delete: if false;
+    }
+
     // Diğer her şey yasak
     match /{document=**} {
       allow read, write: if false;

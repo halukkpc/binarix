@@ -172,6 +172,8 @@
   "achievement_59_desc": "Play the same grid size 50 times",
   "achievement_60_title": "Logiko Spirit",
   "achievement_60_desc": "Unlock all other achievements",
+  "achievement_61_title": "Dedicated Solver",
+  "achievement_61_desc": "Solve the daily puzzle 30 days in a row",
   "infoPanelTitle": "Puzzle Info",
   "infoPanelSize": "Size",
   "infoPanelDifficulty": "Difficulty",
@@ -392,7 +394,28 @@
   "dailyReminderYes": "Yes",
   "dailyReminderNotNow": "Not now",
   "dailyReminderNotificationTitle": "Binarix",
-  "dailyReminderNotificationBody": "Today's puzzle is ready 🧩",
+  "dailyReminderNotificationBody": "Did you solve today's puzzle yet? 🔥 Don't lose your streak!",
+  "dailyReminderNotificationBodyStreak": "You have a {days}-day streak — play today or you'll lose it! 🔥",
+  "@dailyReminderNotificationBodyStreak": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "dailyReminderNotificationBodyBroken": "Your streak broke, but don't worry! Jump in now and start a new one today. 🔥",
+
+  "streakMilestoneTitle": "Congratulations! 🎉",
+  "streakMilestone7Body": "You solved the daily puzzle {days} days in a row! Reward: +3 hints.",
+  "@streakMilestone7Body": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "streakMilestone30Body": "{days} days! You earned the \"Dedicated Solver\" badge.",
+  "@streakMilestone30Body": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "streakMilestoneButton": "Awesome!",
+
+  "socialComparisonFasterThan": "You were faster than {percent}% of today's players!",
+  "@socialComparisonFasterThan": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
 
   "weeklyGoal": "Weekly Goal",
   "weeklyGoalProgress": "{count} / {goal} puzzles",

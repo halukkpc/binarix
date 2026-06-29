@@ -541,6 +541,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievement_60_desc => 'Unlock all other achievements';
 
   @override
+  String get achievement_61_title => 'Dedicated Solver';
+
+  @override
+  String get achievement_61_desc => 'Solve the daily puzzle 30 days in a row';
+
+  @override
   String get infoPanelTitle => 'Puzzle Info';
 
   @override
@@ -990,7 +996,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyReminderNotificationTitle => 'Binarix';
 
   @override
-  String get dailyReminderNotificationBody => 'Today\'s puzzle is ready 🧩';
+  String get dailyReminderNotificationBody =>
+      'Did you solve today\'s puzzle yet? 🔥 Don\'t lose your streak!';
+
+  @override
+  String dailyReminderNotificationBodyStreak(int days) {
+    return 'You have a $days-day streak — play today or you\'ll lose it! 🔥';
+  }
+
+  @override
+  String get dailyReminderNotificationBodyBroken =>
+      'Your streak broke, but don\'t worry! Jump in now and start a new one today. 🔥';
+
+  @override
+  String get streakMilestoneTitle => 'Congratulations! 🎉';
+
+  @override
+  String streakMilestone7Body(int days) {
+    return 'You solved the daily puzzle $days days in a row! Reward: +3 hints.';
+  }
+
+  @override
+  String streakMilestone30Body(int days) {
+    return '$days days! You earned the \"Dedicated Solver\" badge.';
+  }
+
+  @override
+  String get streakMilestoneButton => 'Awesome!';
+
+  @override
+  String socialComparisonFasterThan(int percent) {
+    return 'You were faster than $percent% of today\'s players!';
+  }
 
   @override
   String get weeklyGoal => 'Weekly Goal';

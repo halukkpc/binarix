@@ -528,6 +528,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievement_60_desc => 'Tüm diğer başarımları tamamla';
 
   @override
+  String get achievement_61_title => 'Adanmış Çözücü';
+
+  @override
+  String get achievement_61_desc => 'Günlük bulmacayı 30 gün üst üste çöz';
+
+  @override
   String get infoPanelTitle => 'Bulmaca Bilgisi';
 
   @override
@@ -971,7 +977,38 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dailyReminderNotificationTitle => 'Binarix';
 
   @override
-  String get dailyReminderNotificationBody => 'Bugünün bulmacası hazır 🧩';
+  String get dailyReminderNotificationBody =>
+      'Bugünkü bulmacayı çözdün mü? 🔥 Serini kaybetme!';
+
+  @override
+  String dailyReminderNotificationBodyStreak(int days) {
+    return '$days günlük serin var — bugün oynamazsan kaybedersin! 🔥';
+  }
+
+  @override
+  String get dailyReminderNotificationBodyBroken =>
+      'Serin bozuldu ama merak etme! Hemen oyna, yeni bir seriye bugün başla. 🔥';
+
+  @override
+  String get streakMilestoneTitle => 'Tebrikler! 🎉';
+
+  @override
+  String streakMilestone7Body(int days) {
+    return '$days gün üst üste günlük bulmacayı çözdün! Ödül: +3 ipucu kazandın.';
+  }
+
+  @override
+  String streakMilestone30Body(int days) {
+    return '$days gün! \"Adanmış Çözücü\" rozetini kazandın.';
+  }
+
+  @override
+  String get streakMilestoneButton => 'Harika!';
+
+  @override
+  String socialComparisonFasterThan(int percent) {
+    return 'Bugün oyuncuların %$percent\'inden hızlıydın!';
+  }
 
   @override
   String get weeklyGoal => 'Haftalık Hedef';

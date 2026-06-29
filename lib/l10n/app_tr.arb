@@ -172,6 +172,8 @@
   "achievement_59_desc": "Aynı boyutu 50 kez oyna",
   "achievement_60_title": "Logiko Ruhu",
   "achievement_60_desc": "Tüm diğer başarımları tamamla",
+  "achievement_61_title": "Adanmış Çözücü",
+  "achievement_61_desc": "Günlük bulmacayı 30 gün üst üste çöz",
   "infoPanelTitle": "Bulmaca Bilgisi",
   "infoPanelSize": "Boyut",
   "infoPanelDifficulty": "Zorluk",
@@ -392,7 +394,28 @@
   "dailyReminderYes": "Evet",
   "dailyReminderNotNow": "Şimdi değil",
   "dailyReminderNotificationTitle": "Binarix",
-  "dailyReminderNotificationBody": "Bugünün bulmacası hazır 🧩",
+  "dailyReminderNotificationBody": "Bugünkü bulmacayı çözdün mü? 🔥 Serini kaybetme!",
+  "dailyReminderNotificationBodyStreak": "{days} günlük serin var — bugün oynamazsan kaybedersin! 🔥",
+  "@dailyReminderNotificationBodyStreak": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "dailyReminderNotificationBodyBroken": "Serin bozuldu ama merak etme! Hemen oyna, yeni bir seriye bugün başla. 🔥",
+
+  "streakMilestoneTitle": "Tebrikler! 🎉",
+  "streakMilestone7Body": "{days} gün üst üste günlük bulmacayı çözdün! Ödül: +3 ipucu kazandın.",
+  "@streakMilestone7Body": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "streakMilestone30Body": "{days} gün! \"Adanmış Çözücü\" rozetini kazandın.",
+  "@streakMilestone30Body": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "streakMilestoneButton": "Harika!",
+
+  "socialComparisonFasterThan": "Bugün oyuncuların %{percent}'inden hızlıydın!",
+  "@socialComparisonFasterThan": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
 
   "weeklyGoal": "Haftalık Hedef",
   "weeklyGoalProgress": "{count} / {goal} bulmaca",

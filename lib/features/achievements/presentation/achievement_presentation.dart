@@ -90,6 +90,7 @@ IconData achievementIcon(int id) => switch (id) {
       58 => Icons.event_available_rounded,  // Mükemmel Hafta
       59 => Icons.sync_rounded,             // Sonsuz Döngü
       60 => Icons.auto_awesome_motion_rounded, // Logiko Ruhu
+      61 => Icons.verified_rounded,         // Adanmış Çözücü (30 gün günlük bulmaca streak'i)
       _  => Icons.emoji_events_rounded,
     };
 
@@ -233,4 +234,6 @@ Map<String, String> _buildMap(AppLocalizations l10n) => {
       'achievement_59_desc':  l10n.achievement_59_desc,
       'achievement_60_title': l10n.achievement_60_title,
       'achievement_60_desc':  l10n.achievement_60_desc,
+      'achievement_61_title': l10n.achievement_61_title,
+      'achievement_61_desc':  l10n.achievement_61_desc,
     };

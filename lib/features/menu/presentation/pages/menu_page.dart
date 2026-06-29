@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +9,7 @@ import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
+import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/services/player_level_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/core/services/puzzle_id_service.dart';
@@ -80,7 +83,27 @@ class _MenuPageState extends State<MenuPage> {
         _isDailyCompleted     = daily.isCompletedToday;
         _dailyStreak          = daily.currentStreak;
       });
+      _refreshReminderContent(daily);
     }
+  }
+
+  /// Hatırlatma bildirimi açıksa, kullanıcı uygulamayı her açtığında
+  /// (menüye her dönüşte) metnini güncel duruma göre yeniler: streak
+  /// kırılmışsa "bozuldu ama yeniden başla" mesajı, aktif bir streak varsa
+  /// güncel gün sayısı, hiçbiri yoksa genel hatırlatma metni gösterilir.
+  void _refreshReminderContent(DailyPuzzleService daily) {
+    final notifications = di.sl<NotificationService>();
+    if (!notifications.isReminderEnabled) return;
+    final l10n = AppLocalizations.of(context)!;
+    final body = daily.isStreakBroken
+        ? l10n.dailyReminderNotificationBodyBroken
+        : daily.currentStreak > 0
+            ? l10n.dailyReminderNotificationBodyStreak(daily.currentStreak)
+            : l10n.dailyReminderNotificationBody;
+    unawaited(notifications.refreshReminderContent(
+      title: l10n.dailyReminderNotificationTitle,
+      body:  body,
+    ));
   }
 
   @override
