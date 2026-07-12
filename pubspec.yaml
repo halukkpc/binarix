@@ -1,7 +1,7 @@
 name: binarix
 description: "Takuzu (Binary Puzzle) mobil oyunu. Logiko © 2026"
 publish_to: 'none'
-version: 1.2.0+10
+version: 1.2.1+11
 
 environment:
   sdk: '>=3.11.3 <4.0.0'

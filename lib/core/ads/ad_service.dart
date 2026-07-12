@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:binarix/core/ads/purchase_service.dart';
 
@@ -25,15 +26,27 @@ class AdService {
   int _rewardedRetry     = 0;
   static const int _maxRetry = 5;
 
-  int _completionCount   = 0;
-  int _sessionShowCount  = 0;
+  // Son geçiş reklamından bu yana oynanan oyun sayısı. SharedPreferences'a
+  // yazılır; böylece kullanıcı uygulamadan çıkıp yeniden girse bile sayaç
+  // sıfırlanmaz ve reklam görmeden sınırsız oyun oynanamaz. Yalnızca reklam
+  // gerçekten gösterildiğinde 0'a döner.
+  int _gamesSinceAd     = 0;
+  int _sessionShowCount = 0;
   static const int _interstitialInterval = 3;
   static const int _sessionShowCap       = 5;
+  static const String _gamesSinceAdKey   = 'ad_games_since_ad';
+
+  SharedPreferences? _prefs;
 
   bool get isInterstitialReady => _interstitialAd != null;
   bool get isRewardedReady     => _rewardedAd != null;
 
   Future<void> initialize() async {
+    // getInstance() aynı singleton'ı döndürdüğü için DI'dan bağımsız olarak
+    // burada güvenle çağrılabilir; main.dart sırasının değişmesi gerekmez.
+    _prefs = await SharedPreferences.getInstance();
+    _gamesSinceAd = _prefs?.getInt(_gamesSinceAdKey) ?? 0;
+
     await MobileAds.instance.initialize();
     loadInterstitial();
     loadRewarded();
@@ -74,17 +87,27 @@ class AdService {
       return;
     }
 
-    _completionCount++;
-    if (_completionCount % _interstitialInterval != 0) {
+    // Oynanan oyun sayısını kalıcı olarak artır; uygulama yeniden başlasa
+    // bile sayaç korunur.
+    _gamesSinceAd++;
+    await _persistGamesSinceAd();
+
+    // Henüz reklam zamanı değil.
+    if (_gamesSinceAd < _interstitialInterval) {
       onDismissed?.call();
       return;
     }
 
+    // Oturum tavanı doldu. Reklamı gösterme ama sayacı SIFIRLAMA; aksi halde
+    // biriken oyunlar boşa gider ve bir sonraki oturuma kadar reklam çıkmaz.
     if (_sessionShowCount >= _sessionShowCap) {
       onDismissed?.call();
       return;
     }
 
+    // Reklam henüz yüklenmedi. Sayacı SIFIRLAMA; yüklemeyi tetikle, reklam
+    // hazır olduğunda bir sonraki oyunda gösterilir (böylece 3. oyunda reklam
+    // yüklü değilse o gösterim atlanıp kaybolmaz).
     if (_interstitialAd == null) {
       onDismissed?.call();
       loadInterstitial();
@@ -94,6 +117,10 @@ class AdService {
     final ad = _interstitialAd!;
     _interstitialAd = null;
     _sessionShowCount++;
+
+    // Reklam gerçekten gösteriliyor; sayaç yalnızca burada 0'a döner.
+    _gamesSinceAd = 0;
+    await _persistGamesSinceAd();
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
@@ -112,6 +139,12 @@ class AdService {
     );
 
     await ad.show();
+  }
+
+  /// `_gamesSinceAd` değerini kalıcı olarak saklar. Prefs henüz hazır değilse
+  /// (initialize tamamlanmadan çağrılırsa) sessizce atlanır.
+  Future<void> _persistGamesSinceAd() async {
+    await _prefs?.setInt(_gamesSinceAdKey, _gamesSinceAd);
   }
 
   void loadRewarded() {
