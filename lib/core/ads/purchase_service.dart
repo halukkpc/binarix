@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -122,6 +123,12 @@ class PurchaseService {
             purchase.status == PurchaseStatus.restored) {
           await prefs.setBool(_prefKey, true);
           _adsRemoved = true;
+          unawaited(FirebaseAnalytics.instance.logEvent(
+            name: 'remove_ads_purchased',
+            parameters: {
+              'restored': purchase.status == PurchaseStatus.restored ? 1 : 0,
+            },
+          ));
           _onAdsRemoved?.call();
         }
       }

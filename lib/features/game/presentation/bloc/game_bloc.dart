@@ -124,9 +124,13 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     // §11: Hücre dokunuş sesi — her değişimde
     AudioService.instance.playCellTap();
 
-    // Undo stack'e mevcut tahtayı kaydet
+    // Undo stack'e mevcut tahtayı kaydet — kapasite dolunca en ESKİ
+    // kayıtlar atılır; aksi halde 30+ hamle sonrası undo eski tahtaya zıplar.
     final undoStack = [
-      ...session.undoStack.take(AppConstants.maxUndoSteps - 1),
+      ...session.undoStack.length >= AppConstants.maxUndoSteps
+          ? session.undoStack
+              .sublist(session.undoStack.length - (AppConstants.maxUndoSteps - 1))
+          : session.undoStack,
       session.board,
     ];
 

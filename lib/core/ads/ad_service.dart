@@ -16,6 +16,11 @@ class AdService {
       ? 'ca-app-pub-3940256099942544/5224354917'
       : 'ca-app-pub-6930370096024747/1022654859';
 
+  String get bannerAdUnitId => kDebugMode
+      ? 'ca-app-pub-3940256099942544/6300978111'
+      : _bannerProdId;
+  static const String _bannerProdId = 'ca-app-pub-6930370096024747/6127663291';
+
   InterstitialAd? _interstitialAd;
   RewardedAd?     _rewardedAd;
 
@@ -26,10 +31,11 @@ class AdService {
   int _rewardedRetry     = 0;
   static const int _maxRetry = 5;
 
-  // Son geçiş reklamından bu yana oynanan oyun sayısı. SharedPreferences'a
-  // yazılır; böylece kullanıcı uygulamadan çıkıp yeniden girse bile sayaç
-  // sıfırlanmaz ve reklam görmeden sınırsız oyun oynanamaz. Yalnızca reklam
-  // gerçekten gösterildiğinde 0'a döner.
+  // Son geçiş reklamından bu yana BAŞLATILAN oyun sayısı. Sayaç oyun
+  // başlangıcında artar ([recordGameStarted]) — yarıda bırakılan oyunlar da
+  // aralığa dahil olur ve kazanma ekranından erken çıkmak sayacı etkileyemez.
+  // SharedPreferences'a yazılır; uygulama yeniden başlasa bile korunur.
+  // Yalnızca reklam gerçekten gösterildiğinde 0'a döner.
   int _gamesSinceAd     = 0;
   int _sessionShowCount = 0;
   static const int _interstitialInterval = 3;
@@ -81,16 +87,18 @@ class AdService {
     );
   }
 
+  /// Yeni bir oyun başladığında çağrılır (resume hariç — kaldığı yerden
+  /// devam edilen oyun ikinci kez sayılmaz).
+  Future<void> recordGameStarted() async {
+    _gamesSinceAd++;
+    await _persistGamesSinceAd();
+  }
+
   Future<void> showInterstitial({VoidCallback? onDismissed}) async {
     if (PurchaseService.instance.adsRemoved) {
       onDismissed?.call();
       return;
     }
-
-    // Oynanan oyun sayısını kalıcı olarak artır; uygulama yeniden başlasa
-    // bile sayaç korunur.
-    _gamesSinceAd++;
-    await _persistGamesSinceAd();
 
     // Henüz reklam zamanı değil.
     if (_gamesSinceAd < _interstitialInterval) {

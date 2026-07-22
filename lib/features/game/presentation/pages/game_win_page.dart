@@ -11,6 +11,10 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:firebase_analytics/firebase_analytics.dart';
+
+import 'package:binarix/core/ads/ad_service.dart';
+import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
@@ -108,6 +112,11 @@ class _GameWinPageState extends State<GameWinPage>
   /// Kutlama animasyonları bittiğinde sırayla: (1) streak milestone modalı
   /// (varsa), (2) günlük hatırlatma izni diyaloğu (gerekiyorsa). İkisi aynı
   /// anda gösterilmesin diye art arda awaitlenir.
+  ///
+  /// Hatırlatma diyaloğu her kazanma sonrasında gösterilebilir (yalnızca
+  /// günlükte değil) — yeni kullanıcı ilk zaferini normal bir bölümde
+  /// yaşıyor ve opt-in için en iyi an bu. Sıklık [shouldShowSoftPrompt]
+  /// tarafından sınırlanır: en fazla 2 kez, aralarında en az 7 gün.
   Future<void> _runPostCelebrationPrompts() async {
     if (widget.streakMilestoneDays != null) {
       await Future<void>.delayed(const Duration(milliseconds: 1200));
@@ -116,9 +125,7 @@ class _GameWinPageState extends State<GameWinPage>
     } else {
       await Future<void>.delayed(const Duration(milliseconds: 2500));
     }
-    if (mounted &&
-        widget.isDaily &&
-        di.sl<NotificationService>().shouldShowSoftPrompt) {
+    if (mounted && di.sl<NotificationService>().shouldShowSoftPrompt) {
       await _showReminderPrompt();
     }
   }
@@ -195,6 +202,59 @@ class _GameWinPageState extends State<GameWinPage>
     } else if (wantsReminder == false) {
       await notifications.recordSoftDecline();
     }
+  }
+
+  /// Kazanma ekranındaki "Reklamları Kaldır" bağlantısı — Ayarlar'daki
+  /// akışın aynısı: onay diyaloğu → mağaza satın alma akışı → akış hiç
+  /// başlatılamazsa hata diyaloğu. Satın almanın sonucu purchaseStream
+  /// üzerinden asenkron gelir; reklamların kapanması mevcut
+  /// [PurchaseService.onAdsRemoved] kablolamasıyla gerçekleşir.
+  Future<void> _purchaseRemoveAds() async {
+    final l10n = AppLocalizations.of(context)!;
+    unawaited(FirebaseAnalytics.instance.logEvent(
+      name: 'remove_ads_tapped',
+      parameters: {'source': 'win_screen'},
+    ));
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title:   Text(l10n.removeAdsConfirmTitle),
+        content: Text(l10n.removeAdsConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: Text(l10n.removeAdsConfirmCta),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final launched = await PurchaseService.instance.buyRemoveAds();
+    if (!launched && mounted) {
+      final failL10n = AppLocalizations.of(context)!;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogCtx) => AlertDialog(
+          title:   Text(failL10n.removeAdsFailedTitle),
+          content: Text(failL10n.removeAdsFailedBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+              child: Text(MaterialLocalizations.of(dialogCtx).okButtonLabel),
+            ),
+          ],
+        ),
+      );
+    }
+    // Satın alma (özellikle restore) bu arada tamamlandıysa bağlantı
+    // bir sonraki build'de gizlenir.
+    if (mounted) setState(() {});
   }
 
   @override
@@ -329,6 +389,7 @@ class _GameWinPageState extends State<GameWinPage>
                 onTap: () {
                   final bloc = context.read<GameBloc>();
                   Navigator.pop(context);
+                  unawaited(AdService.instance.recordGameStarted());
                   bloc.add(StartGame(
                     gridSize:   s.gridSize,
                     difficulty: s.difficulty,
@@ -364,6 +425,31 @@ class _GameWinPageState extends State<GameWinPage>
                   ),
                 ],
               ).animate().fadeIn(delay: 2000.ms),
+
+              // ── "Reklamları Kaldır" bağlantısı — kullanıcının en mutlu
+              // anında, göze batmayan küçük bir metin bağlantısı olarak.
+              if (!PurchaseService.instance.adsRemoved)
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _purchaseRemoveAds,
+                    icon: Icon(
+                      Icons.block_rounded,
+                      size: 16,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? ColorTokens.onSurfaceVariantDk
+                          : ColorTokens.onSurfaceVariant,
+                    ),
+                    label: Text(
+                      l10n.removeAdsTitle,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? ColorTokens.onSurfaceVariantDk
+                            : ColorTokens.onSurfaceVariant,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ).animate().fadeIn(delay: 2400.ms),
                 ],
               ),
 

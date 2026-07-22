@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -347,6 +350,10 @@ class _SettingsPageState extends State<SettingsPage> {
     SettingsCubit cubit,
     AppLocalizations l10n,
   ) async {
+    unawaited(FirebaseAnalytics.instance.logEvent(
+      name: 'remove_ads_tapped',
+      parameters: {'source': 'settings'},
+    ));
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(

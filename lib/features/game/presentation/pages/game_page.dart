@@ -13,6 +13,7 @@ import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/ads/ad_service.dart';
+import 'package:binarix/core/ads/banner_ad_widget.dart';
 import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/audio_service.dart';
@@ -28,6 +29,7 @@ import 'package:binarix/core/widgets/atoms/app_button.dart';
 import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:binarix/features/game/presentation/widgets/timer_widget.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
@@ -75,6 +77,9 @@ class GamePage extends StatelessWidget {
                      : SessionSlot.difficulty;
           bloc.add(ResumeGame(slot: slot));
         } else {
+          // Reklam aralığı sayacı oyun BAŞLANGICINDA artar — yarıda
+          // bırakılan oyunlar da sayılır (bkz. AdService.recordGameStarted).
+          unawaited(AdService.instance.recordGameStarted());
           bloc.add(StartGame(
             gridSize:   gridSize,
             difficulty: TakuzuDifficulty.values.byName(difficulty),
@@ -214,6 +219,12 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   /// kazanma ekranında gösterilecek modal için saklanır.
   int? _pendingStreakMilestoneDays;
 
+  /// Kutlama sırasında geri tuşuyla çıkış başladı — reklam PopScope
+  /// üzerinden gösteriliyor. Gecikmeli kutlama callback'i bu bayrağı
+  /// görünce kazanma ekranını açmaz; aksi halde reklam ekranın üstündeyken
+  /// ikinci bir akış başlar ve pop hedefi şaşar.
+  bool _popExitInProgress = false;
+
   // dispose() sırasında context.read güvensiz olduğundan bloc referansını
   // initState/didChangeDependencies'te saklıyoruz.
   late GameBloc _bloc;
@@ -290,6 +301,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           // Başarı sesi, tahtadaki gökkuşağı dalgası başlar başlamaz çalar
           // (satır/sütun tamamlama sesinin ardından, üst üste binmeden).
           AudioService.instance.playPuzzleComplete();
+          _logWinAnalytics(state);
           _triggerAchievements(context, state);
           // Günlük bulmacayı tamamlandı olarak işaretle —
           // _dailyPending ile yalnızca ilk tamamlanmada çalışır.
@@ -299,6 +311,10 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           if (widget.isDaily && _dailyPending) {
             _dailyPending = false;
             final streak = await di.sl<DailyPuzzleService>().markAndClearSession();
+            unawaited(FirebaseAnalytics.instance.logEvent(
+              name: 'daily_completed',
+              parameters: {'streak': streak.current},
+            ));
             if (!mounted) return;
             _pendingStreakMilestoneDays =
                 await _handleStreakMilestone(streak.previous, streak.current);
@@ -321,7 +337,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           // Tahtada birkaç saniye gökkuşağı dalgası oynat, sonra klasik
           // kazanma ekranına geç.
           Future.delayed(_celebrationDuration, () {
-            if (!mounted) return;
+            if (!mounted || _popExitInProgress) return;
             setState(() => _celebrating = false);
             if (context.mounted) _showCompletionDialog(context, state);
           });
@@ -353,6 +369,20 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             // Geri tuşu → session'ı bekleyerek kaydet, sonra pop yap.
             if (state is GameInProgress) {
               await di.sl<GameRepository>().saveSession(state.session);
+              if (context.mounted) Navigator.of(context).pop();
+              return;
+            }
+            // Kutlama animasyonu sırasında çıkış — kazanma ekranındaki
+            // geçiş reklamı henüz tetiklenmedi. Sırası gelen reklam varsa
+            // burada gösterilir; aksi halde kutlama penceresinde geri
+            // tuşuna basmak reklamı tamamen atlamanın bir yolu olurdu.
+            if (state is GameCompleted && _celebrating) {
+              if (_popExitInProgress) return; // çift geri tuşu koruması
+              _popExitInProgress = true;
+              await AdService.instance.showInterstitial(onDismissed: () {
+                if (context.mounted) Navigator.of(context).pop();
+              });
+              return;
             }
             if (context.mounted) Navigator.of(context).pop();
           },
@@ -504,6 +534,11 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
                   ],
                 ),
               ),
+
+            // 5. BANNER: En altta — oyun süresi boyunca pasif envanter.
+            // Zen modu dahil her modda görünür; aksi halde tek dokunuşla
+            // reklamsız oynama yolu açılmış olurdu.
+            const BannerAdWidget(),
           ],
         ),
       ),
@@ -709,6 +744,28 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
       ));
     }
     return reachedDays;
+  }
+
+  /// Her kazanmada `game_win`, kullanıcının ilk kazanmasında bir kez de
+  /// `first_win` eventini gönderir. `first_open → tutorial_complete →
+  /// first_win → D1 dönüş` retention hunisinin ölçülebilmesi için gerekli.
+  void _logWinAnalytics(GameCompleted state) {
+    final prefs = di.sl<SharedPreferences>();
+    if (!(prefs.getBool('analytics_first_win_logged') ?? false)) {
+      unawaited(prefs.setBool('analytics_first_win_logged', true));
+      unawaited(FirebaseAnalytics.instance.logEvent(name: 'first_win'));
+    }
+    final s = state.session;
+    unawaited(FirebaseAnalytics.instance.logEvent(
+      name: 'game_win',
+      parameters: {
+        'grid_size':  s.gridSize,
+        'difficulty': s.difficulty.name,
+        'game_mode':  s.gameMode.name,
+        'is_daily':   widget.isDaily ? 1 : 0,
+        'seconds':    s.elapsed.inSeconds,
+      },
+    ));
   }
 
   void _onShowErrorsTapped(BuildContext context, GameSession session) {

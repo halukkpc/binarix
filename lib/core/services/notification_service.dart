@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -104,6 +106,10 @@ class NotificationService {
     final declineCount = _prefs.getInt(_keyDeclineCount) ?? 0;
     await _prefs.setInt(_keyDeclineCount, declineCount + 1);
     await _prefs.setInt(_keyLastDeclinedAt, DateTime.now().millisecondsSinceEpoch);
+    unawaited(FirebaseAnalytics.instance.logEvent(
+      name: 'reminder_declined',
+      parameters: {'decline_count': declineCount + 1},
+    ));
   }
 
   /// "Evet" — OS bildirim iznini ister, verilirse [hour]:[minute]'da
@@ -147,6 +153,7 @@ class NotificationService {
     }
     await _scheduleDailyReminder(title: title, body: body);
     await _prefs.setBool(_keyReminderEnabled, true);
+    unawaited(FirebaseAnalytics.instance.logEvent(name: 'reminder_enabled'));
     return true;
   }
 
@@ -183,6 +190,7 @@ class NotificationService {
     await _plugin.cancel(id: _reminderId);
     await _prefs.setBool(_keyReminderEnabled, false);
     await _prefs.setInt(_keySettingsOffAt, DateTime.now().millisecondsSinceEpoch);
+    unawaited(FirebaseAnalytics.instance.logEvent(name: 'reminder_disabled'));
   }
 
   /// Uygulama pil optimizasyonundan hariç tutulmuş mu?

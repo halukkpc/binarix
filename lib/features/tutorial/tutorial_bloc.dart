@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,12 +59,23 @@ class TutorialBloc extends Bloc<TutorialEvent, TutorialState> {
 
   Future<void> _onSkipped(TutorialSkipped event, Emitter<TutorialState> emit) async {
     await _prefs.setBool(_keyFor(state.kind), true);
+    _logTutorialComplete(skipped: true);
     emit(state.copyWith(isVisible: false, hasSeenTutorial: true));
   }
 
   Future<void> _onFinished(TutorialFinished event, Emitter<TutorialState> emit) async {
     await _prefs.setBool(_keyFor(state.kind), true);
+    _logTutorialComplete(skipped: false);
     emit(state.copyWith(isVisible: false, hasSeenTutorial: true));
+  }
+
+  /// Onboarding hunisinin (`first_open → tutorial_complete → first_win`)
+  /// ölçülebilmesi için — bitirme ve atlama ayrımı `skipped` parametresiyle.
+  void _logTutorialComplete({required bool skipped}) {
+    unawaited(FirebaseAnalytics.instance.logEvent(
+      name: 'tutorial_complete',
+      parameters: {'kind': state.kind.name, 'skipped': skipped ? 1 : 0},
+    ));
   }
 
   void _onDismissed(TutorialDismissed event, Emitter<TutorialState> emit) {
