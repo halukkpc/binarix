@@ -35,3 +35,11 @@
 
 # flutter_local_notifications — R8 full mode'da BroadcastReceiver silinmesini önle
 -keep class com.dexterous.flutterlocalnotifications.** { *; }
+
+# AGP 9 (R8 9.x): Room, veritabanı impl sınıfını yansımayla yüklüyor
+# (Class.forName + newInstance). R8 bunu göremeyip WorkDatabase_Impl'in
+# üyelerini (parametresiz kurucu dahil) siliyordu; uygulama açılışta
+# "Failed to create an instance of WorkDatabase" ile çöküyordu (1.3.0+13).
+# WorkManager'ı reklam SDK'sı (play-services-ads) çekiyor.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
