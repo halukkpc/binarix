@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Kaynak küçültücü (shrinkResources) koruması.
+
+  com.crashlytics.RequireBuildId: FlutterFire'ın firebase_crashlytics eklentisi
+  bu bool'u false olarak taşır; native Crashlytics SDK'sı onu Resources
+  .getIdentifier ile İSİMLE (yansımayla) okur. Küçültücü bu başvuruyu göremeyip
+  kaynağı silince SDK varsayılana (build ID zorunlu) döner ve uygulama açılışta
+  "The Crashlytics build ID is missing" ile çöker (proguard budaması sonrası
+  1.3.2 adayında yaşandı, cihazda doğrulandı).
+
+  google_app_id vb. google-services kaynakları da Firebase tarafından isimle
+  okunur; güvence için birlikte korunur.
+-->
+<!--
+  DİKKAT: Noktalı kaynak adı (@bool/com.crashlytics.RequireBuildId) tools:keep
+  ile birebir eşleşmiyor (19:31 derlemesinde doğrulandı — kaynak yine silindi);
+  bu yüzden joker (com*) kullanılıyor.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@bool/com*,@string/google_*,@string/default_web_client_id,@string/gcm_defaultSenderId,@string/project_id,@string/firebase_database_url" />

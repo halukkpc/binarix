@@ -310,30 +310,7 @@ class _MenuPageState extends State<MenuPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: Spacing.md),
-              // Günlük Bulmaca kartı menünün en üstünde — retention'ın ana
-              // aracı olduğundan kullanıcının menüde ilk gördüğü öğe olmalı;
-              // streak sayısı ekran açılır açılmaz görünür.
-              Builder(
-                builder: (context) {
-                  final totalSolved = di.sl<SharedPreferences>().getInt('ach_total_solved') ?? 0;
-                  final levelInfo   = PlayerLevelService.levelFor(totalSolved);
-                  final l = AppLocalizations.of(context)!;
-                  return DailyPuzzleCard(
-                    streakCount:    _dailyStreak,
-                    todayCompleted: _isDailyCompleted,
-                    inProgress:     _isDailyInProgress,
-                    idCardResume:   _savedSessionIsFromId,
-                    level:          levelInfo.level,
-                    levelLabel:     '${l.profileLevel} ${levelInfo.level} · ${levelInfo.name}',
-                    levelProgress:  levelInfo.progressFor(totalSolved),
-                    onPlay:         _onDailyTap,
-                    onOpenWithId:   _showPuzzleIdDialog,
-                    onResumeId:     () => _continueGame(slot: SessionSlot.id),
-                  ).animate().fadeIn(delay: 50.ms, duration: 400.ms);
-                },
-              ),
-              const SizedBox(height: Spacing.lg),
-              // Çizgi — Günlük Bulmaca ile oyun kurulumu grubunun arasında
+              // Üst çizgi — oyun kurulumu bölümünün başlangıcı
               Container(
                 height: 1.2,
                 color: Theme.of(context).colorScheme.outlineVariant,
@@ -344,12 +321,12 @@ class _MenuPageState extends State<MenuPage> {
                 style: AppTextStyles.cardTitle.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
-              ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
+              ).animate().fadeIn(delay: 50.ms, duration: 400.ms),
               const SizedBox(height: Spacing.md),
               _GameModeTab(
                 selected: _gameMode,
                 onChanged: _onGameModeChanged,
-              ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
+              ).animate().fadeIn(delay: 100.ms, duration: 400.ms),
               const SizedBox(height: Spacing.lg),
               Text(
                 l10n.difficulty.toUpperCase(),
@@ -366,7 +343,46 @@ class _MenuPageState extends State<MenuPage> {
                 l10n:            l10n,
                 onStartGame:     _startGameWithGridAndDifficulty,
                 onContinue:      _continueGame,
-              ).animate().fadeIn(delay: 250.ms, duration: 400.ms),
+              ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
+              const SizedBox(height: Spacing.lg),
+              // Alt çizgi — Oyna ile Günlük Bulmaca grubu arasının ortasında
+              Container(
+                height: 1.2,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              const SizedBox(height: Spacing.lg),
+              Builder(
+                builder: (context) {
+                  final totalSolved = di.sl<SharedPreferences>().getInt('ach_total_solved') ?? 0;
+                  final levelInfo   = PlayerLevelService.levelFor(totalSolved);
+                  final l = AppLocalizations.of(context)!;
+                  return DailyPuzzleCard(
+                    streakCount:    _dailyStreak,
+                    todayCompleted: _isDailyCompleted,
+                    inProgress:     _isDailyInProgress,
+                    idCardResume:   _savedSessionIsFromId,
+                    level:          levelInfo.level,
+                    levelLabel:     '${l.profileLevel} ${levelInfo.level} · ${levelInfo.name}',
+                    levelProgress:  levelInfo.progressFor(totalSolved),
+                    onPlay:         _onDailyTap,
+                    onOpenWithId:   _showPuzzleIdDialog,
+                    onResumeId:     () => _continueGame(slot: SessionSlot.id),
+                  )
+                      .animate()
+                      .fadeIn(delay: 320.ms, duration: 400.ms)
+                      // Menü açılışında bir kez oynayan parıltı süpürmesi —
+                      // Günlük Bulmaca kartına dikkat çeker. Tek seferlik;
+                      // sürekli tekrar dikkat çekiciyken rahatsız ediciye döner.
+                      // Tam opak beyaz şart: kartın açık şeftali zemininde
+                      // yarı saydam beyaz süpürme gözle seçilemiyor.
+                      .shimmer(
+                        delay:    800.ms,
+                        duration: 1500.ms,
+                        color:    Colors.white,
+                        size:     2,
+                      );
+                },
+              ),
               const SizedBox(height: Spacing.lg),
             ],
                 ),

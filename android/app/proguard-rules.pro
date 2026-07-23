@@ -1,10 +1,8 @@
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.** { *; }
--keep class io.flutter.util.** { *; }
--keep class io.flutter.view.** { *; }
--keep class io.flutter.embedding.** { *; }
--keep class io.flutter.plugins.** { *; }
--keep class com.logiko.binarix.** { *; }
+# NOT (2026-07): io.flutter.**, com.logiko.binarix.**, androidx.lifecycle.**
+# ve androidx.annotation.** için buradaki toptan -keep kuralları kaldırıldı.
+# Flutter embedding AAR'ı ve androidx kütüphaneleri kendi consumer proguard
+# kurallarını zaten taşıyor; toptan keep'ler R8 optimizasyon/karartma oranını
+# %30'a düşürüyordu (Play Console "Teknik kalite" uyarısı).
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
@@ -13,10 +11,6 @@
 -keepclassmembers class * implements android.os.Parcelable {
     public static final android.os.Parcelable$Creator CREATOR;
 }
-
-# Keep map markers and UI state classes
--keep class androidx.lifecycle.** { *; }
--keep class androidx.annotation.** { *; }
 
 # Perf: allow obfuscation of non-public classes
 -dontwarn io.flutter.embedding.engine.FlutterEngine
@@ -43,3 +37,12 @@
 # WorkManager'ı reklam SDK'sı (play-services-ads) çekiyor.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
+
+# Firebase de bileşen kayıtçılarını yansımayla yüklüyor (ComponentDiscovery →
+# Class.forName + newInstance). Toptan io.flutter.plugins.** keep'i kaldırılınca
+# R8 9, FlutterFire kayıtçılarını budadı; uygulama "FirebaseCrashlytics
+# component is not present" ile Firebase'siz kalıyordu (çökme yok ama
+# Crashlytics/Analytics sessizce devre dışı). Kayıtçılar küçük sınıflardır;
+# tamamını korumak boyutu ölçülür şekilde etkilemez.
+-keep class com.google.firebase.components.ComponentRegistrar { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { *; }

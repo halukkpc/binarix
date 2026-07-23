@@ -21,6 +21,12 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   bool _loaded      = false;
   bool _loadStarted = false;
 
+  // "No fill" (kod 3) tek seferlikse oyun boyunca bannersız kalmamak için
+  // artan gecikmeyle yeniden dene. AdService'teki interstitial/rewarded
+  // retry düzeniyle aynı yaklaşım.
+  int _retry = 0;
+  static const int _maxRetry = 3;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -56,6 +62,13 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
         onAdFailedToLoad: (ad, error) {
           debugPrint('[BannerAdWidget] Banner yüklenemedi: $error');
           ad.dispose();
+          if (!mounted || _retry >= _maxRetry) return;
+          _retry++;
+          Future.delayed(Duration(seconds: 30 * _retry), () {
+            if (!mounted || _loaded) return;
+            _loadStarted = false;
+            _loadAd();
+          });
         },
       ),
     );
