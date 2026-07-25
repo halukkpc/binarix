@@ -60,6 +60,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
+  String get german => 'German';
+
+  @override
+  String get spanish => 'Spanish';
+
+  @override
+  String get japanese => 'Japanese';
+
+  @override
+  String get portuguese => 'Portuguese';
+
+  @override
+  String get french => 'French';
+
+  @override
+  String get russian => 'Russian';
+
+  @override
   String get difficulty => 'Difficulty';
 
   @override

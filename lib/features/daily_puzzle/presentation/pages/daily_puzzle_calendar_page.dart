@@ -20,6 +20,30 @@ const _kMonthNamesEn = [
   '', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
+const _kMonthNamesDe = [
+  '', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+  'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+];
+const _kMonthNamesEs = [
+  '', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
+const _kMonthNamesJa = [
+  '', '1月', '2月', '3月', '4月', '5月', '6月',
+  '7月', '8月', '9月', '10月', '11月', '12月',
+];
+const _kMonthNamesPt = [
+  '', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+];
+const _kMonthNamesFr = [
+  '', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
+];
+const _kMonthNamesRu = [
+  '', 'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
+];
 const _kMonthAbbrevTr = [
   '', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
   'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara',
@@ -28,17 +52,71 @@ const _kMonthAbbrevEn = [
   '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
+const _kMonthAbbrevDe = [
+  '', 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez',
+];
+const _kMonthAbbrevEs = [
+  '', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+  'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic',
+];
+const _kMonthAbbrevJa = [
+  '', '1月', '2月', '3月', '4月', '5月', '6月',
+  '7月', '8月', '9月', '10月', '11月', '12月',
+];
+const _kMonthAbbrevPt = [
+  '', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
+  'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
+];
+const _kMonthAbbrevFr = [
+  '', 'Janv', 'Févr', 'Mars', 'Avr', 'Mai', 'Juin',
+  'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc',
+];
+const _kMonthAbbrevRu = [
+  '', 'Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн',
+  'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек',
+];
 const _kWeekdaysTr = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const _kWeekdaysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _kWeekdaysDe = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const _kWeekdaysEs = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const _kWeekdaysJa = ['月', '火', '水', '木', '金', '土', '日'];
+const _kWeekdaysPt = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const _kWeekdaysFr = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const _kWeekdaysRu = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
-String _monthName(int month, String languageCode) =>
-    (languageCode == 'tr' ? _kMonthNamesTr : _kMonthNamesEn)[month];
+String _monthName(int month, String languageCode) => switch (languageCode) {
+      'tr' => _kMonthNamesTr,
+      'de' => _kMonthNamesDe,
+      'es' => _kMonthNamesEs,
+      'ja' => _kMonthNamesJa,
+      'pt' => _kMonthNamesPt,
+      'fr' => _kMonthNamesFr,
+      'ru' => _kMonthNamesRu,
+      _ => _kMonthNamesEn,
+    }[month];
 
-String _monthAbbrev(int month, String languageCode) =>
-    (languageCode == 'tr' ? _kMonthAbbrevTr : _kMonthAbbrevEn)[month];
+String _monthAbbrev(int month, String languageCode) => switch (languageCode) {
+      'tr' => _kMonthAbbrevTr,
+      'de' => _kMonthAbbrevDe,
+      'es' => _kMonthAbbrevEs,
+      'ja' => _kMonthAbbrevJa,
+      'pt' => _kMonthAbbrevPt,
+      'fr' => _kMonthAbbrevFr,
+      'ru' => _kMonthAbbrevRu,
+      _ => _kMonthAbbrevEn,
+    }[month];
 
-List<String> _weekdayLabels(String languageCode) =>
-    languageCode == 'tr' ? _kWeekdaysTr : _kWeekdaysEn;
+List<String> _weekdayLabels(String languageCode) => switch (languageCode) {
+      'tr' => _kWeekdaysTr,
+      'de' => _kWeekdaysDe,
+      'es' => _kWeekdaysEs,
+      'ja' => _kWeekdaysJa,
+      'pt' => _kWeekdaysPt,
+      'fr' => _kWeekdaysFr,
+      'ru' => _kWeekdaysRu,
+      _ => _kWeekdaysEn,
+    };
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 

@@ -382,7 +382,16 @@ class _SectionCard extends StatelessWidget {
                 decoration: BoxDecoration(color: primary, borderRadius: Spacing.brXs),
               ),
               const SizedBox(width: Spacing.sm),
-              Text(title, style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurface)),
+              // Uzun dillerde (de/fr/pt/ru) başlık taşmasın diye Expanded +
+              // gerekirse iki satıra sarma.
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurface),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: Spacing.sm),
@@ -710,8 +719,17 @@ class _WeeklyGoalCard extends StatelessWidget {
                 decoration: BoxDecoration(color: accentBar, borderRadius: Spacing.brXs),
               ),
               const SizedBox(width: Spacing.sm),
-              Text(l10n.weeklyGoal, style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurface)),
-              const Spacer(),
+              // Uzun dillerde başlık + sağdaki ilerleme metni satıra sığmayabilir;
+              // başlık esnesin, gerekirse kısaltılsın.
+              Expanded(
+                child: Text(
+                  l10n.weeklyGoal,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800, color: onSurface),
+                ),
+              ),
+              const SizedBox(width: Spacing.sm),
               Text(
                 isDone ? l10n.weeklyGoalDone : l10n.weeklyGoalProgress(count, goal),
                 style: AppTextStyles.labelSmall.copyWith(color: accentBar, fontWeight: FontWeight.w700, fontSize: 12),

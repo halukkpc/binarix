@@ -60,6 +60,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get english => 'İngilizce';
 
   @override
+  String get german => 'Almanca';
+
+  @override
+  String get spanish => 'İspanyolca';
+
+  @override
+  String get japanese => 'Japonca';
+
+  @override
+  String get portuguese => 'Portekizce';
+
+  @override
+  String get french => 'Fransızca';
+
+  @override
+  String get russian => 'Rusça';
+
+  @override
   String get difficulty => 'Zorluk';
 
   @override

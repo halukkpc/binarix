@@ -137,6 +137,12 @@ class _BinarixAppState extends State<BinarixApp> with WidgetsBindingObserver {
             supportedLocales: const [
               Locale('tr'),
               Locale('en'),
+              Locale('de'),
+              Locale('es'),
+              Locale('ja'),
+              Locale('pt'),
+              Locale('fr'),
+              Locale('ru'),
             ],
             initialRoute: AppRoutes.splash,
             onGenerateRoute: AppRoutes.onGenerateRoute,

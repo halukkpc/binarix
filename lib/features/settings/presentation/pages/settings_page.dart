@@ -170,9 +170,16 @@ class _SettingsPageState extends State<SettingsPage> {
                   _NavRow(
                     icon: Icons.language_rounded,
                     label: l10n.language,
-                    trailing: state.locale.languageCode == 'tr'
-                        ? l10n.turkish
-                        : l10n.english,
+                    trailing: switch (state.locale.languageCode) {
+                      'tr' => l10n.turkish,
+                      'de' => l10n.german,
+                      'es' => l10n.spanish,
+                      'ja' => l10n.japanese,
+                      'pt' => l10n.portuguese,
+                      'fr' => l10n.french,
+                      'ru' => l10n.russian,
+                      _ => l10n.english,
+                    },
                     onTap: () => _showLanguagePicker(
                       context, state, cubit, l10n,
                     ),
@@ -402,14 +409,18 @@ class _SettingsPageState extends State<SettingsPage> {
     final isDarkSheet = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: isDarkSheet ? ColorTokens.surfaceDk : ColorTokens.surface,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(Spacing.radiusXl),
         ),
       ),
       builder: (_) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             Spacing.md, Spacing.sm, Spacing.md, Spacing.md,
           ),
@@ -432,6 +443,60 @@ class _SettingsPageState extends State<SettingsPage> {
                 selected: state.locale.languageCode == 'en',
                 onTap: () {
                   cubit.setLocale(const Locale('en'));
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: Spacing.sm),
+              _SheetOption(
+                label: '🇩🇪  ${l10n.german}',
+                selected: state.locale.languageCode == 'de',
+                onTap: () {
+                  cubit.setLocale(const Locale('de'));
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: Spacing.sm),
+              _SheetOption(
+                label: '🇪🇸  ${l10n.spanish}',
+                selected: state.locale.languageCode == 'es',
+                onTap: () {
+                  cubit.setLocale(const Locale('es'));
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: Spacing.sm),
+              _SheetOption(
+                label: '🇯🇵  ${l10n.japanese}',
+                selected: state.locale.languageCode == 'ja',
+                onTap: () {
+                  cubit.setLocale(const Locale('ja'));
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: Spacing.sm),
+              _SheetOption(
+                label: '🇧🇷  ${l10n.portuguese}',
+                selected: state.locale.languageCode == 'pt',
+                onTap: () {
+                  cubit.setLocale(const Locale('pt'));
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: Spacing.sm),
+              _SheetOption(
+                label: '🇫🇷  ${l10n.french}',
+                selected: state.locale.languageCode == 'fr',
+                onTap: () {
+                  cubit.setLocale(const Locale('fr'));
+                  Navigator.pop(context);
+                },
+              ),
+              const SizedBox(height: Spacing.sm),
+              _SheetOption(
+                label: '🇷🇺  ${l10n.russian}',
+                selected: state.locale.languageCode == 'ru',
+                onTap: () {
+                  cubit.setLocale(const Locale('ru'));
                   Navigator.pop(context);
                 },
               ),
