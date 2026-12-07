@@ -13,6 +13,7 @@ class DailyPuzzleService {
   static const _keyEarnedMedals   = 'daily_earned_medals';    // Set<String> "YYYY-MM"
   static const _keyActiveSession  = 'daily_active_session';
   static const _keyActiveSeed     = 'daily_active_seed';
+  static const _keySlotSeed       = 'daily_slot_seed';          // kayıtlı oturumun günü
   static const _keyStreakCount    = 'streak_count';            // int
   static const _keyLastPlayedDate = 'last_played_date';        // String ISO 8601
 
@@ -36,6 +37,7 @@ class DailyPuzzleService {
   /// Seed kaydedilir → gece yarısı edge case ve resume modu için.
   Future<void> saveActiveDailySession(int seed) async {
     await _prefs.setInt(_keyActiveSeed, seed);
+    await _prefs.setInt(_keySlotSeed, seed);
     await _prefs.setBool(_keyActiveSession, true);
   }
 
@@ -49,6 +51,24 @@ class DailyPuzzleService {
     if (storedSeed == null) return false;
     // Saklanan seed BUGÜNE ait mi? Değilse bayrak stale'dir.
     return _dateStringFromSeed(storedSeed) == _todayString;
+  }
+
+  /// Kayıtlı (yarım kalmış) günlük oturumun seed'i.
+  ///
+  /// Aktif oturum bayrağından farklı olarak oyun ekranından çıkınca
+  /// silinmez; yalnızca başka bir gün başlatılınca ya da bulmaca
+  /// tamamlanınca değişir. Ana sayfadaki "Devam Et" buna bakar.
+  int? get savedSessionSeed => _prefs.getInt(_keySlotSeed);
+
+  /// Kayıtlı günlük oturum bugünün bulmacasına mı ait?
+  bool get isTodaySessionSaved =>
+      savedSessionSeed == todaySeed && !isCompletedToday;
+
+  /// Devam eden günlük bulmacanın tarihi (arşivden oynananlar dahil).
+  DateTime? get activeDailyDate {
+    final seed = _prefs.getInt(_keyActiveSeed);
+    if (seed == null) return null;
+    return DateTime(seed ~/ 10000, (seed % 10000) ~/ 100, seed % 100);
   }
 
   /// Aktif oturum bayrağını temizler.
@@ -154,6 +174,7 @@ class DailyPuzzleService {
     await _checkAndAwardMedal(int.parse(parts[0]), int.parse(parts[1]));
 
     final streakResult = await recordStreak();
+    if (_prefs.getInt(_keySlotSeed) == storedSeed) await _prefs.remove(_keySlotSeed);
     await clearActiveDailySession();
     return streakResult;
   }
@@ -171,6 +192,25 @@ class DailyPuzzleService {
           int.tryParse(p[1]) == month;
     }).length;
     return (completed: completed, total: total);
+  }
+
+  /// Tamamlanan günlük bulmacalardaki en uzun ardışık gün dizisi.
+  int get longestStreak {
+    final days = _completedDates
+        .map(DateTime.tryParse)
+        .whereType<DateTime>()
+        .map((d) => DateTime.utc(d.year, d.month, d.day))
+        .toSet()
+        .toList()
+      ..sort();
+    var best = 0, run = 0;
+    DateTime? prev;
+    for (final d in days) {
+      run = (prev != null && d.difference(prev).inDays == 1) ? run + 1 : 1;
+      if (run > best) best = run;
+      prev = d;
+    }
+    return best > currentStreak ? best : currentStreak;
   }
 
   // ── Madalyalar ────────────────────────────────────────

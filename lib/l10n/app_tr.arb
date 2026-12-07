@@ -3,7 +3,6 @@
   "appTitle": "Binarix",
   "navHome": "Ana Sayfa",
   "navTutorial": "Eğitmen",
-  "navStatsAchievements": "İstatistikler & Başarımlar",
   "tutorialChooseKind": "Hangi eğitimi görmek istersin?",
   "play": "Oyna",
   "settings": "Ayarlar",
@@ -46,7 +45,6 @@
   "playAgain": "Yeni Oyun",
   "colorBlindMode": "Renk Körü Modu",
   "colorBlindModeDescription": "Mavi/turuncu kontrast paleti kullan",
-  "achievements": "Başarımlar",
   "dailyStreak": "Oynama Serisi",
   "profile": "Profil",
   "profileGuest": "Misafir",
@@ -55,131 +53,6 @@
   "profileSyncNow": "Buluta Senkronize Et",
   "profileSyncSuccess": "Senkronizasyon tamamlandı",
   "profileSyncFailed": "Senkronizasyon başarısız",
-  "achievementUnlocked": "Başarım Kazanıldı!",
-  "achievementCategoryBasic": "Temel",
-  "achievementCategoryPerfection": "Mükemmellik",
-  "achievementCategorySpeed": "Hız",
-  "achievementCategoryQuantity": "Miktar",
-  "achievementCategoryBinaryPlus": "Binary+",
-  "achievementCategorySecret": "Gizli",
-  "achievement_1_title": "İlk Bit",
-  "achievement_1_desc": "İlk bulmacayı çöz",
-  "achievement_2_title": "Izgara Ustası",
-  "achievement_2_desc": "6×6 bulmacayı tamamla",
-  "achievement_3_title": "Sekizli Simetri",
-  "achievement_3_desc": "8×8 bulmacayı tamamla",
-  "achievement_4_title": "On Kere On",
-  "achievement_4_desc": "10×10 bulmacayı tamamla",
-  "achievement_5_title": "Düzine Ustası",
-  "achievement_5_desc": "12×12 bulmacayı tamamla",
-  "achievement_8_title": "Tüm Boyutlar",
-  "achievement_8_desc": "Her grid boyutunu en az bir kez tamamla",
-  "achievement_9_title": "Zorluk Avcısı",
-  "achievement_9_desc": "Her zorluk seviyesini en az bir kez dene",
-  "achievement_10_title": "Binary Yolculuğu",
-  "achievement_10_desc": "İlk 3 bulmacayı arka arkaya çöz",
-  "achievement_11_title": "Tertemiz",
-  "achievement_11_desc": "Hiç hata yapmadan bir bulmaca çöz",
-  "achievement_12_title": "İpuçsuz",
-  "achievement_12_desc": "Hiç ipucu kullanmadan bir bulmaca çöz",
-  "achievement_13_title": "Saf Mantık",
-  "achievement_13_desc": "Hata ve ipucu kullanmadan 12×12 çöz",
-  "achievement_14_title": "Mükemmel Seri",
-  "achievement_14_desc": "5 bulmacayı arka arkaya hatasız çöz",
-  "achievement_15_title": "Geri Almadan",
-  "achievement_15_desc": "Geri alma tuşuna basmadan bir bulmacayı bitir",
-  "achievement_16_title": "Çelik Zihin",
-  "achievement_16_desc": "Uzman seviyeyi hatasız ve ipuçsuz çöz",
-  "achievement_17_title": "Kristal Kafes",
-  "achievement_17_desc": "10 bulmacayı arka arkaya hatasız çöz",
-  "achievement_18_title": "Gölgesiz",
-  "achievement_18_desc": "Bir haftada hiç hata yapmadan oyna",
-  "achievement_19_title": "Sonsuz Saf",
-  "achievement_19_desc": "25 bulmacayı ipuçsuz tamamla",
-  "achievement_20_title": "Efsane",
-  "achievement_20_desc": "12×12'yi Uzman seviyede hatasız ve ipuçsuz çöz",
-  "achievement_21_title": "Fırtına Gibi",
-  "achievement_21_desc": "6×6'yı 2 dakikada çöz",
-  "achievement_22_title": "Rüzgar Hızı",
-  "achievement_22_desc": "8×8'i 5 dakikada çöz",
-  "achievement_23_title": "Kronos",
-  "achievement_23_desc": "10×10'u 10 dakikada çöz",
-  "achievement_24_title": "Şimşek Parmaklı",
-  "achievement_24_desc": "12×12'yi 15 dakikada çöz",
-  "achievement_25_title": "Zaman Hırsızı",
-  "achievement_25_desc": "Bir günde 10 bulmaca çöz",
-  "achievement_26_title": "Dur Durak Bilmez",
-  "achievement_26_desc": "1 saatte 5 bulmaca tamamla",
-  "achievement_27_title": "Günün Rekoru",
-  "achievement_27_desc": "Bir bulmacayı 5 dakikanın altında tamamla",
-  "achievement_28_title": "Saniye Avcısı",
-  "achievement_28_desc": "Bir boyuttaki kendi rekorunu 3 kez kır",
-  "achievement_29_title": "Turbo Bit",
-  "achievement_29_desc": "Kolay seviyeyi 20 saniyenin altında bitir",
-  "achievement_30_title": "Işık Hızı",
-  "achievement_30_desc": "Her grid boyutunda kendi rekorunu kır",
-  "achievement_31_title": "İlk Onluk",
-  "achievement_31_desc": "10 bulmaca çöz",
-  "achievement_32_title": "Elli Kez",
-  "achievement_32_desc": "50 bulmaca çöz",
-  "achievement_33_title": "Yüzlük",
-  "achievement_33_desc": "100 bulmaca çöz",
-  "achievement_34_title": "Beş Yüz Bit",
-  "achievement_34_desc": "500 bulmaca çöz",
-  "achievement_35_title": "Binarix Efendisi",
-  "achievement_35_desc": "1000 bulmaca çöz",
-  "achievement_36_title": "Zorluk Koleksiyoncusu",
-  "achievement_36_desc": "Her zorluğu 10'ar kez tamamla",
-  "achievement_37_title": "Haftanın Oyuncusu",
-  "achievement_37_desc": "7 gün üst üste oyna",
-  "achievement_38_title": "Ay Boyunca",
-  "achievement_38_desc": "30 gün üst üste oyna",
-  "achievement_39_title": "Mevsimlik",
-  "achievement_39_desc": "90 gün üst üste oyna",
-  "achievement_40_title": "Günlük Ritim",
-  "achievement_40_desc": "14 gün art arda bulmaca çöz",
-  "achievement_41_title": "Artı Keşfi",
-  "achievement_41_desc": "İlk Binary+ bulmacayı çöz",
-  "achievement_42_title": "Eşit mi Farklı mı",
-  "achievement_42_desc": "Binary+ modunda 5 bulmaca tamamla",
-  "achievement_43_title": "Sembol Ustası",
-  "achievement_43_desc": "Binary+'yı hatasız tamamla",
-  "achievement_44_title": "Zincir Çözen",
-  "achievement_44_desc": "Binary+'da ipuçsuz bir bulmaca bitir",
-  "achievement_45_title": "Kısıtlar Üstü",
-  "achievement_45_desc": "Binary+ uzman seviyeyi tamamla",
-  "achievement_46_title": "× ve =",
-  "achievement_46_desc": "Binary+'da 25 bulmaca çöz",
-  "achievement_47_title": "Sembolik Düşünür",
-  "achievement_47_desc": "Binary+'da tüm zorlukları tamamla",
-  "achievement_48_title": "Artı Şampiyonu",
-  "achievement_48_desc": "Binary+'da 50 bulmaca çöz",
-  "achievement_49_title": "Kural Tanımaz",
-  "achievement_49_desc": "Binary+ uzman seviyeyi 5 dakikada bitir",
-  "achievement_50_title": "Tam Paket",
-  "achievement_50_desc": "Binary+'da hata, ipucu ve geri alma olmadan 12×12 çöz",
-  "achievement_51_title": "Gece Kuşu",
-  "achievement_51_desc": "Gece yarısından sonra bir bulmaca çöz",
-  "achievement_52_title": "Sabahçı",
-  "achievement_52_desc": "Sabah 6'dan önce oyna",
-  "achievement_53_title": "Işıklarım Sönmedi",
-  "achievement_53_desc": "Aynı bulmacayı 5 kez sıfırla",
-  "achievement_54_title": "Vazgeçmedim",
-  "achievement_54_desc": "Bir bulmacayı 30 dakika sonra tamamla",
-  "achievement_55_title": "Yılbaşı Bulmacası",
-  "achievement_55_desc": "1 Ocak'ta oyna",
-  "achievement_56_title": "Doğum Günü Biti",
-  "achievement_56_desc": "Doğum gününde bir bulmaca çöz",
-  "achievement_57_title": "Hızlı Terk",
-  "achievement_57_desc": "Bir bulmacadan 10 saniyede çık",
-  "achievement_58_title": "Mükemmel Hafta",
-  "achievement_58_desc": "Bir haftada 7 gün bulmaca çöz",
-  "achievement_59_title": "Sonsuz Döngü",
-  "achievement_59_desc": "Aynı boyutu 50 kez oyna",
-  "achievement_60_title": "Logiko Ruhu",
-  "achievement_60_desc": "Tüm diğer başarımları tamamla",
-  "achievement_61_title": "Adanmış Çözücü",
-  "achievement_61_desc": "Günlük bulmacayı 30 gün üst üste çöz",
   "infoPanelTitle": "Bulmaca Bilgisi",
   "infoPanelSize": "Boyut",
   "infoPanelDifficulty": "Zorluk",
@@ -187,11 +60,19 @@
   "infoPanelModeStandard": "Standart",
   "infoPanelProgress": "{percent}% Tamamlandı",
   "@infoPanelProgress": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelMoves": "{count} Hamle",
   "@infoPanelMoves": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelRulesTitle": "Kurallar",
   "infoPanelRule1": "Yan yana 3 veya daha fazla aynı sembol olamaz.",
@@ -206,7 +87,6 @@
   "infoPanelHintConsecutive": "Kritik Gözlem: 3 aynı sembol yan yana gelemez, kuralı hatırla!",
   "infoPanelHintEquality": "Eşitlik Kontrolü: Satırlardaki sembol sayıları eşit olmalı.",
   "infoPanelHintBinaryPlus": "Gözün '=' işaretinde olsun, o hücreler birbirinin aynasıdır.",
-  "infoPanelAchievementEncouragement": "Henüz hata yapmadın — 'Tertemiz' başarımına çok yakınsın!",
   "infoPanelOk": "Tamam",
   "win_title_lightning": "Işık Hızında Deha! ⚡",
   "win_title_perfect": "Kusursuz Mantık! 🧠",
@@ -218,10 +98,18 @@
   "shareMessageWithImage": "{title}! 🏆 Binarix'te {gridSize} {mode} bulmacasını {time} sürede çözdüm. İşte kanıtım! #Binarix",
   "@shareMessageWithImage": {
     "placeholders": {
-      "title":    { "type": "String" },
-      "gridSize": { "type": "String" },
-      "mode":     { "type": "String" },
-      "time":     { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "shareSuccess": "Başarıyla paylaşıldı!",
@@ -240,28 +128,23 @@
   "settingsSectionNotifications": "BİLDİRİMLER",
   "settingsSectionPreferences": "TERCİHLER & YARDIM",
   "settingsSectionAbout": "HAKKINDA",
-
   "dailyReminderToggleLabel": "Günlük Bulmaca Hatırlatması",
   "dailyReminderPermissionDenied": "Bildirim izni verilmedi. Sistem ayarlarından etkinleştirebilirsin.",
   "dailyReminderTimeLabel": "Hatırlatma Saati",
   "dailyReminderTimePickerTitle": "Saat kaçta hatırlatmayı istersiniz?",
   "dailyReminderBatteryWarning": "Bildirimlerin zamanında gelmesi için pil optimizasyonunu kapatmanız önerilir.",
   "dailyReminderBatteryButton": "Pil Ayarlarını Aç",
-
   "themeLight": "Açık",
   "themeDark": "Koyu",
   "themeSystem": "Sistem",
-
   "settingsShareApp": "Arkadaşlarınla Paylaş",
   "settingsRateApp": "Uygulamayı Değerlendir",
   "settingsPrivacyPolicy": "Gizlilik Politikası",
   "settingsVersion": "Sürüm",
-
   "settingsAppearance": "Görünüm",
   "settingsGameplay": "Oynanış",
   "settingsApp": "Uygulama",
   "about": "Hakkında",
-
   "violationConsecutive": "İhlal: Üç ardışık aynı değer kullanılamaz!",
   "violationImbalance": "İhlal: Satır/sütunda eşit sayıda 0 ve 1 bulunmalı!",
   "violationDuplicate": "İhlal: Aynı satır veya sütun tekrar edemez!",
@@ -270,56 +153,78 @@
   "violationConsecutiveAt": "{lineType} {index}: yan yana 3 tane {value} olamaz.",
   "@violationConsecutiveAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "value": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
     }
   },
   "violationImbalanceAt": "{lineType} {index}: 0 ve 1 sayısı eşit değil.",
   "@violationImbalanceAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
     }
   },
   "violationDuplicateAt": "{lineType} {index}, {lineType} {otherIndex} ile birebir aynı.",
   "@violationDuplicateAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "otherIndex": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "otherIndex": {
+        "type": "int"
+      }
     }
   },
   "violationMoreCount": "(+{count} ihlal daha)",
   "@violationMoreCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "showErrorsNoneFound": "Kural ihlali bulunamadı.",
-
   "errorsFoundCount": "{count} hata bulundu",
   "@errorsFoundCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "timerSemanticLabel": "Süre: {minutes} dakika {seconds} saniye",
   "@timerSemanticLabel": {
     "placeholders": {
-      "minutes": { "type": "String" },
-      "seconds": { "type": "String" }
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
-
   "streakDays": "{streak} günlük seri",
   "@streakDays": {
     "placeholders": {
-      "streak": { "type": "int" }
+      "streak": {
+        "type": "int"
+      }
     }
   },
-
   "continueGame": "Devam Et",
   "newGame": "Yeni Oyun",
   "discardSavedGameTitle": "UYARI!",
@@ -328,32 +233,25 @@
   "notPlayed": "Oynamadı",
   "consistency": "Devamlılık",
   "puzzlesUnit": "bulmaca",
-
-  "profileLevel": "Seviye",
-  "levelUpTitle": "Seviye Atladın!",
-  "nextLevelIn": "Sonraki seviyeye {count} bulmaca",
-  "@nextLevelIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "shareError": "Hata: Paylaşım yapılamadı.",
   "strategyHint": "Strateji önerisi...",
   "infoTooltip": "Bilgi",
   "zenModeTooltip": "Zen modu",
-
   "cellEmpty": "Boş hücre",
   "cellFixedLabel": "Sabit hücre: {v}",
   "@cellFixedLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "cellValueLabel": "Hücre: {v}",
   "@cellValueLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "rewardedAdFailed": "Reklam yüklenemedi. Lütfen tekrar deneyin.",
@@ -374,27 +272,23 @@
   "rewardedAdLoading": "Reklam yükleniyor...",
   "rewardedAdDialogCancel": "Vazgeç",
   "allRightsReserved": "Tüm hakları saklıdır.",
-
   "dailyPuzzle": "Günlük Bulmaca",
   "dailyPuzzlesTitle": "Günlük Bulmacalar",
   "dailyPuzzleMonthProgress": "{completed}/{total} tamamlandı",
   "@dailyPuzzleMonthProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "dailyPuzzleMedalsSection": "Madalyalar",
   "dailyPuzzleFutureLocked": "Bu bulmaca henüz hazır değil",
-
-  "dailyPuzzleStartStreak": "Seriyi başlat!",
-  "dailyPuzzleKeepStreak": "Bugünkü bulmacayı çöz!",
-  "dailyPuzzleComeBackTomorrow": "Yarın tekrar gel",
   "dailyPuzzleDayUnit": "günlük seri",
   "dailyPuzzleOpenWithId": "ID ile Aç",
-  "dailyPuzzleOpenWithIdSubtitle": "Bulmaca ID'si girin",
-  "dailyPuzzleIdResumeSubtitle": "Yarım kalan bulmacana dön",
-
   "dailyReminderDialogTitle": "Hatırlatalım mı?",
   "dailyReminderDialogMessage": "Yarınki bulmacayı hatırlatmamı ister misin?",
   "dailyReminderYes": "Evet",
@@ -403,32 +297,49 @@
   "dailyReminderNotificationBody": "Bugünkü bulmacayı çözdün mü? 🔥 Serini kaybetme!",
   "dailyReminderNotificationBodyStreak": "{days} günlük serin var — bugün oynamazsan kaybedersin! 🔥",
   "@dailyReminderNotificationBodyStreak": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dailyReminderNotificationBodyBroken": "Serin bozuldu ama merak etme! Hemen oyna, yeni bir seriye bugün başla. 🔥",
-
   "streakMilestoneTitle": "Tebrikler! 🎉",
   "streakMilestone7Body": "{days} gün üst üste günlük bulmacayı çözdün! Ödül: +3 ipucu kazandın.",
   "@streakMilestone7Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "streakMilestone30Body": "{days} gün! \"Adanmış Çözücü\" rozetini kazandın.",
+  "streakMilestone30Body": "{days} gün üst üste! İşte gerçek bir azim.",
   "@streakMilestone30Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "streakMilestoneButton": "Harika!",
-
   "socialComparisonFasterThan": "Bugün oyuncuların %{percent}'inden hızlıydın!",
   "@socialComparisonFasterThan": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
-
   "weeklyGoal": "Haftalık Hedef",
   "weeklyGoalProgress": "{count} / {goal} bulmaca",
   "@weeklyGoalProgress": {
     "placeholders": {
-      "count": { "type": "int" },
-      "goal":  { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "weeklyGoalDone": "Tamamlandı!",
@@ -462,8 +373,12 @@
   "tutorialRule1ErrorCount": "Şu an {zeros}×0 ve {ones}×1 var — her değerden tam 2 tane olmalı.",
   "@tutorialRule1ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule1ErrorConsecutive": "Ardışık 3 aynı rakam var — bu kurallara aykırı. Farklı bir kombinasyon dene.",
@@ -475,8 +390,12 @@
   "tutorialRule3ErrorCount": "İkinci satırda {zeros}×0 ve {ones}×1 var — her değerden 2 tane olmalı.",
   "@tutorialRule3ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule3ErrorConsecutive": "İkinci satırda ardışık 3 aynı rakam var — bu yasak.",
@@ -503,5 +422,52 @@
   "tutorialPlusFinishTitle": "Binarix+'a Hazırsın!",
   "tutorialPlusFinishRule1": "'=' işaretli hücreler aynı değeri almalı.",
   "tutorialPlusFinishRule2": "'×' işaretli hücreler farklı değer almalı.",
-  "tutorialPlusFinishRule3": "Klasik Takuzu kuralları hâlâ geçerli."
+  "tutorialPlusFinishRule3": "Klasik Takuzu kuralları hâlâ geçerli.",
+  "navPlay": "Oyna",
+  "navArchive": "Arşiv",
+  "todaysPuzzle": "Günün bulmacası",
+  "startPuzzle": "Başla",
+  "solvedToday": "Çözüldü",
+  "modeLabel": "Mod",
+  "archiveSolvedCount": "{solved}/{total} gün çözüldü",
+  "legendSolved": "Çözüldü",
+  "legendMissed": "Kaçırıldı",
+  "legendToday": "Bugün",
+  "todayShort": "bugün",
+  "archiveMissedBody": "Bu günü kaçırdın, sorun değil. Arşivdeki bulmacaları istediğin zaman çözebilirsin.",
+  "archiveSolvedBody": "Bunu çözdün. İstersen yeniden oynayabilirsin.",
+  "archiveTodayBody": "Bugünün bulmacası seni bekliyor.",
+  "archiveFutureBody": "Bu bulmaca henüz çıkmadı.",
+  "solveNow": "Şimdi çöz",
+  "statsSolved": "çözülen",
+  "statsDayStreak": "günlük seri",
+  "statsErrorFree": "hatasız",
+  "statsLongestStreak": "En uzun serin {n} gün.",
+  "statsKeepGoing": "Seriyi sürdürmek için günün bulmacasını çöz.",
+  "statsLast7Days": "Son 7 gün · çözüm süresi",
+  "minutesShort": "{n} dk",
+  "statsLevelCol": "Seviye",
+  "statsSolvedCol": "Çözülen",
+  "statsBestCol": "En iyi",
+  "statsAverageCol": "Ortalama",
+  "sectionGame": "Oyun",
+  "sectionAppearance": "Görünüm",
+  "sectionReminder": "Hatırlatma",
+  "sectionMore": "Diğer",
+  "digitSize": "Rakam boyutu",
+  "digitNormal": "Normal",
+  "digitLarge": "Büyük",
+  "showTimerSubtitle": "Kapalıyken süre yine kaydedilir",
+  "soundSubtitle": "Dokunma ve tamamlama sesleri",
+  "hapticSubtitle": "Her hamlede hafif titreşim",
+  "colorBlindSubtitle": "0 ve 1 şekil ve kalınlıkla ayrılır",
+  "dailyReminderTitle": "Günlük hatırlatma",
+  "dailyReminderSubtitle": "Her gün {time} · yeni bulmaca çıkınca",
+  "profileSubtitle": "Hesap ve senkronizasyon",
+  "howToPlaySubtitle": "Binarix ve Binarix+ kuralları",
+  "filledCount": "{filled}/{total} dolu",
+  "stepOf": "Adım {n}/{total}",
+  "nextStep": "İleri",
+  "prevStep": "Geri",
+  "unfinishedGame": "Yarım oyun"
 }

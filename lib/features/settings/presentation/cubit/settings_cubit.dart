@@ -6,7 +6,6 @@ import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
-import 'package:binarix/core/theme/background_palette.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 
 class SettingsCubit extends Cubit<SettingsState> {
@@ -16,8 +15,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   static const _keyLocale            = 'settings_locale';
   static const _keyColorBlindMode    = 'settings_color_blind';
   static const _keyShowTimer         = 'settings_show_timer';
-  static const _keyBackgroundPalette = 'settings_background_palette';
   static const _keyUpdatedAt         = 'settings_updated_at';
+  static const _keyLargeDigits       = 'settings_large_digits';
 
   final SharedPreferences _prefs;
   final NotificationService _notifications;
@@ -36,7 +35,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     final localeCode = _prefs.getString(_keyLocale)       ?? 'tr';
     final colorBlind   = _prefs.getBool(_keyColorBlindMode) ?? false;
     final showTimer    = _prefs.getBool(_keyShowTimer)      ?? true;
-    final paletteIndex = _prefs.getInt(_keyBackgroundPalette) ?? BackgroundPalette.vanillaCloud.index;
 
     AudioService.instance.setEnabled(sound);
     HapticService.instance.setEnabled(haptic);
@@ -54,8 +52,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       reminderEnabled: _notifications.isReminderEnabled,
       reminderHour:    _notifications.reminderHour,
       reminderMinute:  _notifications.reminderMinute,
-      backgroundPalette: BackgroundPalette.values[
-          paletteIndex.clamp(0, BackgroundPalette.values.length - 1)],
+      largeDigits:     _prefs.getBool(_keyLargeDigits) ?? false,
     ));
   }
 
@@ -109,10 +106,10 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(showTimer: next));
   }
 
-  Future<void> setBackgroundPalette(BackgroundPalette palette) async {
-    await _prefs.setInt(_keyBackgroundPalette, palette.index);
-    await _touch();
-    emit(state.copyWith(backgroundPalette: palette));
+  /// Ayarlar > Görünüm > "Rakam boyutu" — tahtadaki 0/1 rakamlarını büyütür.
+  Future<void> setLargeDigits(bool value) async {
+    await _prefs.setBool(_keyLargeDigits, value);
+    emit(state.copyWith(largeDigits: value));
   }
 
   /// Hatırlatma durumunu [NotificationService]'ten yeniden okur.

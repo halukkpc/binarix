@@ -18,9 +18,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navTutorial => 'チュートリアル';
 
   @override
-  String get navStatsAchievements => '統計と実績';
-
-  @override
   String get tutorialChooseKind => 'どのチュートリアルを見ますか？';
 
   @override
@@ -147,9 +144,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get colorBlindModeDescription => '青／オレンジの高コントラスト配色を使用';
 
   @override
-  String get achievements => '実績';
-
-  @override
   String get dailyStreak => '連続プレイ';
 
   @override
@@ -172,381 +166,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profileSyncFailed => '同期に失敗しました';
-
-  @override
-  String get achievementUnlocked => '実績を解除しました！';
-
-  @override
-  String get achievementCategoryBasic => '基本';
-
-  @override
-  String get achievementCategoryPerfection => '完璧';
-
-  @override
-  String get achievementCategorySpeed => 'スピード';
-
-  @override
-  String get achievementCategoryQuantity => '量';
-
-  @override
-  String get achievementCategoryBinaryPlus => 'Binary+';
-
-  @override
-  String get achievementCategorySecret => 'シークレット';
-
-  @override
-  String get achievement_1_title => '最初のビット';
-
-  @override
-  String get achievement_1_desc => '最初のパズルを解く';
-
-  @override
-  String get achievement_2_title => 'グリッドマスター';
-
-  @override
-  String get achievement_2_desc => '6×6のパズルをクリアする';
-
-  @override
-  String get achievement_3_title => '八重の対称';
-
-  @override
-  String get achievement_3_desc => '8×8のパズルをクリアする';
-
-  @override
-  String get achievement_4_title => 'テン・バイ・テン';
-
-  @override
-  String get achievement_4_desc => '10×10のパズルをクリアする';
-
-  @override
-  String get achievement_5_title => 'ダースマスター';
-
-  @override
-  String get achievement_5_desc => '12×12のパズルをクリアする';
-
-  @override
-  String get achievement_8_title => '全サイズ制覇';
-
-  @override
-  String get achievement_8_desc => '各グリッドサイズのパズルを少なくとも1つクリアする';
-
-  @override
-  String get achievement_9_title => '難易度ハンター';
-
-  @override
-  String get achievement_9_desc => 'すべての難易度を少なくとも一度ずつ試す';
-
-  @override
-  String get achievement_10_title => 'バイナリの旅';
-
-  @override
-  String get achievement_10_desc => '最初の3つのパズルを連続で解く';
-
-  @override
-  String get achievement_11_title => 'ノーミス';
-
-  @override
-  String get achievement_11_desc => '一度もミスせずにパズルを解く';
-
-  @override
-  String get achievement_12_title => 'ヒントなし';
-
-  @override
-  String get achievement_12_desc => 'ヒントを使わずにパズルを解く';
-
-  @override
-  String get achievement_13_title => '純粋な論理';
-
-  @override
-  String get achievement_13_desc => 'ミスもヒントもなしで12×12を解く';
-
-  @override
-  String get achievement_14_title => 'パーフェクト連続';
-
-  @override
-  String get achievement_14_desc => '5つのパズルを連続でノーミスで解く';
-
-  @override
-  String get achievement_15_title => '後戻りなし';
-
-  @override
-  String get achievement_15_desc => '元に戻すボタンを使わずにパズルを終える';
-
-  @override
-  String get achievement_16_title => '鋼の精神';
-
-  @override
-  String get achievement_16_desc => 'ミスもヒントもなしでエキスパートパズルを解く';
-
-  @override
-  String get achievement_17_title => 'クリスタルグリッド';
-
-  @override
-  String get achievement_17_desc => '10のパズルを連続でノーミスで解く';
-
-  @override
-  String get achievement_18_title => '影なし';
-
-  @override
-  String get achievement_18_desc => '1週間まるごとミスなしでプレイする';
-
-  @override
-  String get achievement_19_title => '純粋な連続';
-
-  @override
-  String get achievement_19_desc => 'ヒントを使わずに25のパズルをクリアする';
-
-  @override
-  String get achievement_20_title => 'レジェンド';
-
-  @override
-  String get achievement_20_desc => 'ミスもヒントもなしで12×12のエキスパートパズルを解く';
-
-  @override
-  String get achievement_21_title => '嵐の速さ';
-
-  @override
-  String get achievement_21_desc => '6×6を2分未満で解く';
-
-  @override
-  String get achievement_22_title => '疾風';
-
-  @override
-  String get achievement_22_desc => '8×8を5分未満で解く';
-
-  @override
-  String get achievement_23_title => 'クロノス';
-
-  @override
-  String get achievement_23_desc => '10×10を10分未満で解く';
-
-  @override
-  String get achievement_24_title => '稲妻の指';
-
-  @override
-  String get achievement_24_desc => '12×12を15分未満で解く';
-
-  @override
-  String get achievement_25_title => '時間泥棒';
-
-  @override
-  String get achievement_25_desc => '1日で10のパズルを解く';
-
-  @override
-  String get achievement_26_title => '止まらない';
-
-  @override
-  String get achievement_26_desc => '1時間以内に5つのパズルをクリアする';
-
-  @override
-  String get achievement_27_title => 'クイッククリア';
-
-  @override
-  String get achievement_27_desc => 'どのパズルでも5分未満で終える';
-
-  @override
-  String get achievement_28_title => '秒のハンター';
-
-  @override
-  String get achievement_28_desc => 'あるグリッドサイズの自己記録を3回更新する';
-
-  @override
-  String get achievement_29_title => 'ターボビット';
-
-  @override
-  String get achievement_29_desc => 'かんたんパズルを20秒未満で終える';
-
-  @override
-  String get achievement_30_title => '光速';
-
-  @override
-  String get achievement_30_desc => 'すべてのグリッドサイズで自己記録を出す';
-
-  @override
-  String get achievement_31_title => '最初の10';
-
-  @override
-  String get achievement_31_desc => '10のパズルを解く';
-
-  @override
-  String get achievement_32_title => '50回';
-
-  @override
-  String get achievement_32_desc => '50のパズルを解く';
-
-  @override
-  String get achievement_33_title => 'センチュリー';
-
-  @override
-  String get achievement_33_desc => '100のパズルを解く';
-
-  @override
-  String get achievement_34_title => '500ビット';
-
-  @override
-  String get achievement_34_desc => '500のパズルを解く';
-
-  @override
-  String get achievement_35_title => 'Binarixマスター';
-
-  @override
-  String get achievement_35_desc => '1000のパズルを解く';
-
-  @override
-  String get achievement_36_title => '難易度コレクター';
-
-  @override
-  String get achievement_36_desc => '各難易度を10回ずつクリアする';
-
-  @override
-  String get achievement_37_title => '今週のプレイヤー';
-
-  @override
-  String get achievement_37_desc => '7日連続でプレイする';
-
-  @override
-  String get achievement_38_title => '1か月続けて';
-
-  @override
-  String get achievement_38_desc => '30日連続でプレイする';
-
-  @override
-  String get achievement_39_title => 'シーズン通し';
-
-  @override
-  String get achievement_39_desc => '90日連続でプレイする';
-
-  @override
-  String get achievement_40_title => '毎日のリズム';
-
-  @override
-  String get achievement_40_desc => '14日連続でパズルを解く';
-
-  @override
-  String get achievement_41_title => 'プラス探検家';
-
-  @override
-  String get achievement_41_desc => '最初のBinary+パズルを解く';
-
-  @override
-  String get achievement_42_title => '同じか、違うか';
-
-  @override
-  String get achievement_42_desc => '5つのBinary+パズルをクリアする';
-
-  @override
-  String get achievement_43_title => 'シンボルマスター';
-
-  @override
-  String get achievement_43_desc => 'ミスなしでBinary+パズルをクリアする';
-
-  @override
-  String get achievement_44_title => 'チェーンブレイカー';
-
-  @override
-  String get achievement_44_desc => 'ヒントを使わずにBinary+パズルを終える';
-
-  @override
-  String get achievement_45_title => '制約を超えて';
-
-  @override
-  String get achievement_45_desc => 'Binary+エキスパートパズルをクリアする';
-
-  @override
-  String get achievement_46_title => '×と=';
-
-  @override
-  String get achievement_46_desc => '25のBinary+パズルを解く';
-
-  @override
-  String get achievement_47_title => '記号の思考家';
-
-  @override
-  String get achievement_47_desc => 'Binary+のすべての難易度をクリアする';
-
-  @override
-  String get achievement_48_title => 'プラスチャンピオン';
-
-  @override
-  String get achievement_48_desc => '50のBinary+パズルを解く';
-
-  @override
-  String get achievement_49_title => 'ルールブレイカー';
-
-  @override
-  String get achievement_49_desc => 'Binary+エキスパートパズルを5分未満で終える';
-
-  @override
-  String get achievement_50_title => 'フルパッケージ';
-
-  @override
-  String get achievement_50_desc => 'ミス・ヒント・元に戻すなしで12×12のBinary+パズルを解く';
-
-  @override
-  String get achievement_51_title => '夜ふかし';
-
-  @override
-  String get achievement_51_desc => '深夜0時以降にパズルを解く';
-
-  @override
-  String get achievement_52_title => '早起き';
-
-  @override
-  String get achievement_52_desc => '午前6時より前にプレイする';
-
-  @override
-  String get achievement_53_title => 'あきらめない';
-
-  @override
-  String get achievement_53_desc => '同じパズルを5回リセットする';
-
-  @override
-  String get achievement_54_title => '粘り強い';
-
-  @override
-  String get achievement_54_desc => '30分後にパズルをクリアする';
-
-  @override
-  String get achievement_55_title => '新年のパズル';
-
-  @override
-  String get achievement_55_desc => '1月1日にプレイする';
-
-  @override
-  String get achievement_56_title => '誕生日ビット';
-
-  @override
-  String get achievement_56_desc => '誕生日にパズルを解く';
-
-  @override
-  String get achievement_57_title => 'クイック退出';
-
-  @override
-  String get achievement_57_desc => '10秒以内にパズルを退出する';
-
-  @override
-  String get achievement_58_title => 'パーフェクトウィーク';
-
-  @override
-  String get achievement_58_desc => '1週間で7日間毎日パズルを解く';
-
-  @override
-  String get achievement_59_title => '無限ループ';
-
-  @override
-  String get achievement_59_desc => '同じグリッドサイズを50回プレイする';
-
-  @override
-  String get achievement_60_title => 'Logikoの精神';
-
-  @override
-  String get achievement_60_desc => '他のすべての実績を解除する';
-
-  @override
-  String get achievement_61_title => '熱心な解答者';
-
-  @override
-  String get achievement_61_desc => 'デイリーパズルを30日連続で解く';
 
   @override
   String get infoPanelTitle => 'パズル情報';
@@ -612,9 +231,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get infoPanelHintBinaryPlus => '\'=\' の記号に注目 — これらのマスは互いに一致する必要があります。';
-
-  @override
-  String get infoPanelAchievementEncouragement => 'まだノーミス — 実績「ノーミス」まであと少し！';
 
   @override
   String get infoPanelOk => 'OK';
@@ -834,17 +450,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get puzzlesUnit => 'パズル';
 
   @override
-  String get profileLevel => 'レベル';
-
-  @override
-  String get levelUpTitle => 'レベルアップ！';
-
-  @override
-  String nextLevelIn(int count) {
-    return '次のレベルまであと $count パズル';
-  }
-
-  @override
   String get shareError => 'エラー：シェアに失敗しました。';
 
   @override
@@ -942,25 +547,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dailyPuzzleFutureLocked => 'このパズルはまだ利用できません';
 
   @override
-  String get dailyPuzzleStartStreak => '連続記録を始めよう！';
-
-  @override
-  String get dailyPuzzleKeepStreak => '今日のパズルを解こう！';
-
-  @override
-  String get dailyPuzzleComeBackTomorrow => 'また明日来てね';
-
-  @override
   String get dailyPuzzleDayUnit => '日連続';
 
   @override
   String get dailyPuzzleOpenWithId => 'IDで開く';
-
-  @override
-  String get dailyPuzzleOpenWithIdSubtitle => 'IDを入力してどのパズルでもプレイ';
-
-  @override
-  String get dailyPuzzleIdResumeSubtitle => '未完了のパズルに戻る';
 
   @override
   String get dailyReminderDialogTitle => 'リマインダーを送りますか？';
@@ -1000,7 +590,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String streakMilestone30Body(int days) {
-    return '$days 日達成！「熱心な解答者」バッジを獲得しました。';
+    return '$days日連続！すばらしい継続力です。';
   }
 
   @override
@@ -1219,4 +809,157 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tutorialPlusFinishRule3 => '古典的なTakuzuのルールも引き続き適用されます。';
+
+  @override
+  String get navPlay => 'プレイ';
+
+  @override
+  String get navArchive => 'アーカイブ';
+
+  @override
+  String get todaysPuzzle => '今日のパズル';
+
+  @override
+  String get startPuzzle => 'スタート';
+
+  @override
+  String get solvedToday => '解決済み';
+
+  @override
+  String get modeLabel => 'モード';
+
+  @override
+  String archiveSolvedCount(int solved, int total) {
+    return '$solved/$total日 解決';
+  }
+
+  @override
+  String get legendSolved => '解決';
+
+  @override
+  String get legendMissed => '未プレイ';
+
+  @override
+  String get legendToday => '今日';
+
+  @override
+  String get todayShort => '今日';
+
+  @override
+  String get archiveMissedBody => 'この日は見逃しました。アーカイブのパズルはいつでも解けます。';
+
+  @override
+  String get archiveSolvedBody => 'このパズルは解決済みです。いつでももう一度遊べます。';
+
+  @override
+  String get archiveTodayBody => '今日のパズルがあなたを待っています。';
+
+  @override
+  String get archiveFutureBody => 'このパズルはまだ公開されていません。';
+
+  @override
+  String get solveNow => '今すぐ解く';
+
+  @override
+  String get statsSolved => '解決';
+
+  @override
+  String get statsDayStreak => '日連続';
+
+  @override
+  String get statsErrorFree => 'ノーミス';
+
+  @override
+  String statsLongestStreak(int n) {
+    return '最長連続記録は$n日です。';
+  }
+
+  @override
+  String get statsKeepGoing => 'デイリーパズルを解いて記録を伸ばしましょう。';
+
+  @override
+  String get statsLast7Days => '直近7日間 · 解答時間';
+
+  @override
+  String minutesShort(int n) {
+    return '$n分';
+  }
+
+  @override
+  String get statsLevelCol => '難易度';
+
+  @override
+  String get statsSolvedCol => '解決数';
+
+  @override
+  String get statsBestCol => 'ベスト';
+
+  @override
+  String get statsAverageCol => '平均';
+
+  @override
+  String get sectionGame => 'ゲーム';
+
+  @override
+  String get sectionAppearance => '外観';
+
+  @override
+  String get sectionReminder => 'リマインダー';
+
+  @override
+  String get sectionMore => 'その他';
+
+  @override
+  String get digitSize => '数字のサイズ';
+
+  @override
+  String get digitNormal => '標準';
+
+  @override
+  String get digitLarge => '大';
+
+  @override
+  String get showTimerSubtitle => 'オフでも時間は記録されます';
+
+  @override
+  String get soundSubtitle => 'タップ音と完成音';
+
+  @override
+  String get hapticSubtitle => '操作ごとに軽く振動';
+
+  @override
+  String get colorBlindSubtitle => '形と太さで0と1を区別';
+
+  @override
+  String get dailyReminderTitle => '毎日のリマインダー';
+
+  @override
+  String dailyReminderSubtitle(String time) {
+    return '毎日 $time · 新しいパズルの公開時';
+  }
+
+  @override
+  String get profileSubtitle => 'アカウントと同期';
+
+  @override
+  String get howToPlaySubtitle => 'BinarixとBinarix+のルール';
+
+  @override
+  String filledCount(int filled, int total) {
+    return '$filled/$total 入力済み';
+  }
+
+  @override
+  String stepOf(int n, int total) {
+    return 'ステップ $n/$total';
+  }
+
+  @override
+  String get nextStep => '次へ';
+
+  @override
+  String get prevStep => '戻る';
+
+  @override
+  String get unfinishedGame => '途中のゲーム';
 }

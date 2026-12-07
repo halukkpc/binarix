@@ -1,41 +1,32 @@
 import 'package:flutter/material.dart';
 
-import 'package:binarix/core/theme/color_tokens.dart';
-import 'package:binarix/core/theme/spacing.dart';
-import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/theme/paper.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
-/// Geçen süreyi `mm:ss` formatında gösteren widget.
+/// Geçen süreyi `mm:ss` formatında mono yazıyla gösterir.
 class TimerWidget extends StatelessWidget {
   final Duration elapsed;
+  final double fontSize;
 
-  const TimerWidget({super.key, required this.elapsed});
+  const TimerWidget({super.key, required this.elapsed, this.fontSize = 16});
 
   @override
   Widget build(BuildContext context) {
-    final minutes = elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final p       = PaperPalette.of(context);
     final l10n    = AppLocalizations.of(context)!;
-    final isDark  = Theme.of(context).brightness == Brightness.dark;
-
-    final bgColor   = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
-    final textColor = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
+    final hours   = elapsed.inHours;
+    final minutes = (hours > 0 ? elapsed.inMinutes.remainder(60) : elapsed.inMinutes)
+        .toString()
+        .padLeft(2, '0');
+    final seconds = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final text    = hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
 
     return Semantics(
       label: l10n.timerSemanticLabel(minutes, seconds),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: Spacing.brPill,
-          boxShadow: Spacing.chipShadow,
-        ),
-        child: Text(
-          '$minutes:$seconds',
-          style: AppTextStyles.numeral.copyWith(
-            fontSize: 28,
-            color:    textColor,
-          ),
+      child: Text(
+        text,
+        style: PaperText.monoStyle(p.ink, size: fontSize, weight: FontWeight.w700).copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );

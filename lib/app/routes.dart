@@ -5,12 +5,11 @@ import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/engine/main_wrapper.dart';
-import 'package:binarix/features/achievements/presentation/pages/achievements_page.dart';
 import 'package:binarix/features/daily_puzzle/presentation/pages/daily_puzzle_calendar_page.dart';
 import 'package:binarix/features/game/presentation/pages/game_page.dart';
 import 'package:binarix/features/settings/presentation/pages/settings_page.dart';
 import 'package:binarix/features/statistics/presentation/cubit/statistics_cubit.dart';
-import 'package:binarix/features/statistics/presentation/pages/statistics_page.dart';
+import 'package:binarix/features/statistics/presentation/pages/stats_page.dart';
 import 'package:binarix/features/splash/presentation/pages/splash_page.dart';
 
 /// Uygulamanın tüm ekran geçişlerinde kullanılan ortak süre.
@@ -29,7 +28,6 @@ abstract final class AppRoutes {
   static const String game            = '/game';
   static const String settings        = '/settings';
   static const String statistics      = '/statistics';
-  static const String achievements    = '/achievements';
   static const String dailyPuzzleCalendar = '/daily-puzzle-calendar';
 
   static Route<T> fadeRoute<T>(
@@ -80,12 +78,9 @@ abstract final class AppRoutes {
           routeSettings,
           (context) => BlocProvider(
             create: (context) => di.sl<StatisticsCubit>()..loadScores(),
-            child:  const StatisticsPage(),
+            child:  const StatsPage(),
           ),
         );
-
-      case achievements:
-        return fadeRoute<void>(routeSettings, (_) => const AchievementsPage());
 
       case dailyPuzzleCalendar:
         return fadeRoute<void>(routeSettings, (_) => const DailyPuzzleCalendarPage());

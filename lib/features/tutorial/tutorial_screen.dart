@@ -8,11 +8,33 @@ import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 import 'package:binarix/core/widgets/atoms/chunky_button.dart';
+import 'package:binarix/core/theme/paper.dart';
+import 'package:binarix/core/widgets/paper/paper_widgets.dart';
+import 'package:binarix/core/widgets/paper/paper_mini_board.dart';
+import 'package:binarix/features/game/domain/entities/board.dart';
+import 'package:binarix/features/game/domain/entities/cell.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/tutorial/tutorial_bloc.dart';
 import 'package:binarix/features/tutorial/tutorial_event.dart';
 import 'package:binarix/features/tutorial/tutorial_kind.dart';
 import 'package:binarix/features/tutorial/tutorial_state.dart';
+
+/// Karşılama sayfasındaki tamamlanmış 4×4 örnek: her satır/sütunda iki 0
+/// ve iki 1, yan yana üç aynı rakam yok, tüm satırlar ve sütunlar farklı.
+Board _sampleBoard() {
+  const rows = [
+    [1, 0, 0, 1],
+    [0, 1, 1, 0],
+    [1, 1, 0, 0],
+    [0, 0, 1, 1],
+  ];
+  return Board(
+    size: 4,
+    cells: [
+      for (final r in rows) [for (final v in r) Cell(value: v, isGiven: true)],
+    ],
+  );
+}
 
 /// 6 sayfalı interaktif tutorial — swipe devre dışı, geçişler yalnızca
 /// sayfa içi butonlarla yapılır. Sayfa 0'dan geri basılınca tutorial kapanır;
@@ -83,7 +105,11 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p    = PaperPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final howTo = l10n.howToPlay.endsWith('?')
+        ? l10n.howToPlay.substring(0, l10n.howToPlay.length - 1)
+        : l10n.howToPlay;
 
     return PopScope(
       canPop: false,
@@ -91,111 +117,104 @@ class _TutorialScreenState extends State<TutorialScreen> {
         if (didPop) return;
         _back();
       },
-      child: Scaffold(
-        // Açık temada arka plan [SoftBubbleBackground] tarafından sağlanır.
-        backgroundColor: isDark ? ColorTokens.backgroundDk : Colors.transparent,
-        body: SafeArea(
-          child: Column(
-            children: [
-              // Premium Progress Header
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.md,
-                  vertical: Spacing.sm,
-                ),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: _back,
-                      icon: Icon(
-                        _page <= _startPage ? Icons.close_rounded : Icons.arrow_back_rounded,
-                        color: isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface,
-                      ),
-                    ),
-                    const SizedBox(width: Spacing.xs),
-                    Expanded(
-                      child: Container(
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? ColorTokens.surfaceSunkenDk
-                              : ColorTokens.surfaceSunken,
-                          borderRadius: Spacing.brPill,
-                          border: Border.all(
-                            color: isDark
-                                ? ColorTokens.borderSubtleDk
-                                : ColorTokens.borderSubtle,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: Spacing.brPill,
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween<double>(
-                              begin: 0,
-                              end: (_page + 1) / (_lastPage + 1),
-                            ),
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOutCubic,
-                            builder: (context, value, _) {
-                              return FractionallySizedBox(
-                                alignment: Alignment.centerLeft,
-                                widthFactor: value,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? ColorTokens.successColorDk
-                                        : ColorTokens.successColor,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+      child: _TutorialNav(
+        onBack: _back,
+        canGoBack: _page > _startPage,
+        child: Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 12, PaperMetrics.gutter, 0),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: _back,
+                        icon: Icon(
+                          _page <= _startPage ? Icons.close : Icons.arrow_back,
+                          color: p.ink,
+                          size: 26,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: Spacing.md),
-                    Text(
-                      '${_page + 1}/${_lastPage + 1}',
-                      style: AppTextStyles.eyebrow.copyWith(
-                        color: isDark
-                            ? ColorTokens.onSurfaceVariantDk
-                            : ColorTokens.onSurfaceVariant,
+                      const Spacer(),
+                      Text(
+                        l10n.stepOf(_page + 1, _lastPage + 1),
+                        style: PaperText.monoStyle(p.ink, size: 12.5),
                       ),
-                    ),
-                    const SizedBox(width: Spacing.xs),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: PageView(
-                  controller: _controller,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: _kind == TutorialKind.plus
-                      ? [
-                          _PlusWelcomePage(onPlay: _next, onSkip: _skip),
-                          _PlusEqualPage(onContinue: _next),
-                          _PlusDifferentPage(onContinue: _next),
-                          _PlusCombinedPage(onContinue: _next),
-                          _PlusPracticePage(onContinue: _next),
-                          _PlusFinishPage(onFinish: _finish),
-                        ]
-                      : [
-                          _WelcomePage(onPlay: _next, onSkip: _skip),
-                          _CellTapPage(onContinue: _next),
-                          _Rule1Page(onContinue: _next),
-                          _Rule2Page(onContinue: _next),
-                          _Rule3Page(onContinue: _next),
-                          _FinishPage(onFinish: _finish),
-                        ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(PaperMetrics.gutter, 18, PaperMetrics.gutter, 0),
+                  child: PaperMasthead(
+                    title: _kind == TutorialKind.plus ? '$howTo +' : howTo,
+                    size: 40,
+                  ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: PageView(
+                    controller: _controller,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: _kind == TutorialKind.plus
+                        ? [
+                            _PlusWelcomePage(onPlay: _next, onSkip: _skip),
+                            _PlusEqualPage(onContinue: _next),
+                            _PlusDifferentPage(onContinue: _next),
+                            _PlusCombinedPage(onContinue: _next),
+                            _PlusPracticePage(onContinue: _next),
+                            _PlusFinishPage(onFinish: _finish),
+                          ]
+                        : [
+                            _WelcomePage(onPlay: _next, onSkip: _skip),
+                            _CellTapPage(onContinue: _next),
+                            _Rule1Page(onContinue: _next),
+                            _Rule2Page(onContinue: _next),
+                            _Rule3Page(onContinue: _next),
+                            _FinishPage(onFinish: _finish),
+                          ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18, top: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i <= _lastPage; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 16,
+                          height: 16,
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: i == _page ? p.ink : Colors.transparent,
+                            borderRadius: BorderRadius.circular(2),
+                            border: Border.all(color: p.ink, width: PaperMetrics.border),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Sayfaların alt satırındaki "Geri" butonunun ekrana erişimi.
+class _TutorialNav extends InheritedWidget {
+  final VoidCallback onBack;
+  final bool canGoBack;
+
+  const _TutorialNav({required this.onBack, required this.canGoBack, required super.child});
+
+  static _TutorialNav? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TutorialNav>();
+
+  @override
+  bool updateShouldNotify(_TutorialNav old) => old.canGoBack != canGoBack;
 }
 
 // ── Ortak sayfa iskeleti ───────────────────────────────────────────────────
@@ -207,25 +226,8 @@ class _InteractiveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
-    final border = isDark ? ColorTokens.outlineDk : ColorTokens.outline;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: Spacing.xl, horizontal: Spacing.lg),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: Spacing.brLg,
-        border: Border.all(color: border, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
       child: Center(child: child),
     );
   }
@@ -246,38 +248,41 @@ class _TutorialPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
-    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
+    final p   = PaperPalette.of(context);
+    final nav = _TutorialNav.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.md, Spacing.lg, Spacing.lg),
+          padding: const EdgeInsets.fromLTRB(PaperMetrics.gutter, 22, PaperMetrics.gutter, 12),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.cardTitle.copyWith(color: onSurface),
-                    ),
-                    const SizedBox(height: Spacing.sm),
-                    Text(
-                      body,
-                      style: AppTextStyles.bodyLarge.copyWith(color: onVariant),
-                    ),
-                    const SizedBox(height: Spacing.xl),
-                    _InteractiveCard(child: interactive),
-                    const SizedBox(height: Spacing.xl),
-                    bottom,
-                  ],
-                ),
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 34),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(title, style: PaperText.headline(p.ink, size: 24)),
+                  const SizedBox(height: 8),
+                  Text(body, style: PaperText.text(p.ink, size: 15)),
+                  const Spacer(),
+                  _InteractiveCard(child: interactive),
+                  const Spacer(),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 112,
+                        child: ChunkyButton(
+                          label: l10n.prevStep,
+                          variant: ChunkyButtonVariant.neutral,
+                          onTap: nav != null && nav.canGoBack ? nav.onBack : null,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: bottom),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
@@ -306,33 +311,22 @@ class _WelcomePageState extends State<_WelcomePage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
     final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
-    final primary = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: Spacing.xl),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: Spacing.xxl),
-          Container(
-            padding: const EdgeInsets.all(Spacing.xl),
-            decoration: BoxDecoration(
-              color: primary.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: primary.withValues(alpha: 0.25),
-                width: 2.5,
-              ),
-            ),
-            child: Icon(Icons.grid_view_rounded, size: 64, color: primary),
-          ).animate().scale(
-            duration: 500.ms,
-            curve: Curves.elasticOut,
-          ).rotate(
-            begin: -0.05,
-            end: 0,
-            duration: 600.ms,
-            curve: Curves.elasticOut,
+          const SizedBox(height: Spacing.xl),
+          SizedBox(
+            width: 184,
+            height: 184,
+            child: PaperMiniBoard(board: _sampleBoard()),
+          ).animate().fadeIn(duration: 300.ms).scale(
+            begin: const Offset(0.94, 0.94),
+            end: const Offset(1, 1),
+            duration: 400.ms,
+            curve: Curves.easeOutCubic,
           ),
           const SizedBox(height: Spacing.lg),
           Text(
@@ -442,8 +436,8 @@ class _Rule1PageState extends State<_Rule1Page> {
     HapticService.instance.selectionClick();
     setState(() {
       _row[index] = switch (_row[index]) {
-        null => 1,
-        1    => 0,
+        null => 0,
+        0    => 1,
         _    => null,
       };
       _error = null;
@@ -525,8 +519,8 @@ class _Rule2PageState extends State<_Rule2Page> {
     final l10n = AppLocalizations.of(context)!;
 
     final next = switch (_userValue) {
-      null => 1,
-      1    => 0,
+      null => 0,
+      0    => 1,
       _    => null,
     };
 
@@ -621,8 +615,8 @@ class _Rule3PageState extends State<_Rule3Page> {
     HapticService.instance.selectionClick();
     setState(() {
       _row2[index] = switch (_row2[index]) {
-        null => 1,
-        1    => 0,
+        null => 0,
+        0    => 1,
         _    => null,
       };
       _error = null;
@@ -888,106 +882,62 @@ class _TutorialCellState extends State<_TutorialCell> {
 
   @override
   Widget build(BuildContext context) {
-    final value  = widget.value;
+    final p       = PaperPalette.of(context);
+    final value   = widget.value;
     final isGiven = widget.isGiven;
-    final status = widget.status;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final status  = widget.status;
 
     final Color bg = switch (status) {
-      _TutorialCellStatus.correct => isDark ? ColorTokens.successColorDk : ColorTokens.successColor,
-      _TutorialCellStatus.wrong   => isDark ? ColorTokens.errorDk : ColorTokens.error,
-      _TutorialCellStatus.normal  => switch (value) {
-          1 => isGiven
-              ? ColorTokens.cellFilled1.withValues(alpha: 0.82)
-              : ColorTokens.cellFilled1,
-          0 => isGiven
-              ? ColorTokens.cellFilled0.withValues(alpha: 0.82)
-              : ColorTokens.cellFilled0,
-          _ => ColorTokens.getCellEmpty(isDark),
-        },
+      _TutorialCellStatus.correct => p.ink,
+      _TutorialCellStatus.wrong   => p.selected,
+      _TutorialCellStatus.normal  => p.cell,
     };
-
-    final Border border = switch (status) {
-      _TutorialCellStatus.correct => Border.all(
-          color: ColorTokens.successColor.withValues(alpha: 0.8),
-          width: 1.8,
-        ),
-      _TutorialCellStatus.wrong => Border.all(
-          color: (isDark ? ColorTokens.errorDk : ColorTokens.error).withValues(alpha: 0.8),
-          width: 1.8,
-        ),
-      _TutorialCellStatus.normal => Border.all(
-          color: (isDark ? ColorTokens.borderStrongDk : ColorTokens.borderStrong)
-              .withValues(alpha: 0.85),
-          width: 1.2,
-        ),
+    final Color edge = switch (status) {
+      _TutorialCellStatus.wrong => p.red,
+      _ => p.ink,
+    };
+    final Color fg = switch (status) {
+      _TutorialCellStatus.correct => p.onInk,
+      _TutorialCellStatus.wrong   => p.red,
+      _TutorialCellStatus.normal  => isGiven ? p.ink : p.blue,
     };
 
     return GestureDetector(
       onTap: isGiven ? _onGivenTap : widget.onTap,
       child: RepaintBoundary(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: _TutorialCell._size,
-        height: _TutorialCell._size,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(12.0),
-          border: border,
-          boxShadow: status == _TutorialCellStatus.correct
-              ? [
-                  BoxShadow(
-                    color: ColorTokens.successColor.withValues(alpha: 0.15),
-                    blurRadius: 4,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        alignment: Alignment.center,
-        child: Stack(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: _TutorialCell._size,
+          height: _TutorialCell._size,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: PaperMetrics.br,
+            border: Border.all(color: edge, width: PaperMetrics.border),
+          ),
           alignment: Alignment.center,
-          children: [
-            if (value != null)
-              Text(
-                '$value',
-                style: TextStyle(
-                  fontSize: _TutorialCell._size * 0.45,
-                  fontWeight: value == 0 ? FontWeight.w900 : FontWeight.w700,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      blurRadius: 4,
-                      offset: const Offset(1, 1),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (value != null)
+                Text(
+                  '$value',
+                  style: PaperText.digit(fg, _TutorialCell._size * 0.5,
+                      weight: isGiven ? FontWeight.w600 : FontWeight.w500),
+                ).animate(key: ValueKey(value)).scale(
+                      begin: const Offset(0.85, 0.85),
+                      end: const Offset(1.0, 1.0),
+                      duration: 200.ms,
+                      curve: Curves.easeOutCubic,
                     ),
-                  ],
-                ),
-              ).animate(key: ValueKey(value)).scale(
-                    begin: const Offset(0.8, 0.8),
-                    end: const Offset(1.0, 1.0),
-                    duration: 250.ms,
-                    curve: Curves.easeOutCubic,
-                  ),
-            if (_showLock)
-              const Icon(
-                Icons.lock_rounded,
-                size:  _TutorialCell._size * 0.45,
-                color: Colors.black,
-              )
-                  .animate()
-                  .fadeIn(duration: 80.ms)
-                  .then()
-                  .fadeOut(delay: 350.ms, duration: 150.ms),
-          ],
+              if (_showLock)
+                Icon(Icons.lock_outline, size: _TutorialCell._size * 0.4, color: p.muted)
+                    .animate()
+                    .fadeIn(duration: 80.ms)
+                    .then()
+                    .fadeOut(delay: 350.ms, duration: 150.ms),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -1259,8 +1209,8 @@ class _PlusEqualPageState extends State<_PlusEqualPage> {
     final l10n = AppLocalizations.of(context)!;
 
     final next = switch (_value) {
-      null => 1,
-      1    => 0,
+      null => 0,
+      0    => 1,
       _    => null,
     };
 
@@ -1348,8 +1298,8 @@ class _PlusDifferentPageState extends State<_PlusDifferentPage> {
     final l10n = AppLocalizations.of(context)!;
 
     final next = switch (_value) {
-      null => 1,
-      1    => 0,
+      null => 0,
+      0    => 1,
       _    => null,
     };
 
@@ -1436,8 +1386,8 @@ class _PlusCombinedPageState extends State<_PlusCombinedPage> {
   bool _solved = false;
 
   int? _cycle(int? value) => switch (value) {
-        null => 1,
-        1    => 0,
+        null => 0,
+        0    => 1,
         _    => null,
       };
 
@@ -1546,8 +1496,8 @@ class _PlusPracticePageState extends State<_PlusPracticePage> {
     HapticService.instance.selectionClick();
     setState(() {
       _row[index] = switch (_row[index]) {
-        null => 1,
-        1    => 0,
+        null => 0,
+        0    => 1,
         _    => null,
       };
       _error = null;

@@ -10,7 +10,6 @@ import 'package:binarix/core/di/injection_container.dart' as di;
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
-import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
@@ -19,7 +18,6 @@ import 'package:binarix/features/tutorial/tutorial_event.dart';
 import 'package:binarix/features/tutorial/tutorial_screen.dart';
 import 'package:binarix/features/tutorial/tutorial_state.dart';
 import 'package:binarix/core/theme/app_theme.dart';
-import 'package:binarix/core/widgets/soft_bubble_background.dart';
 import 'package:binarix/app/routes.dart';
 
 /// Tüm rotaların üstünde tutorial overlay'ini push/pop edebilmek için.
@@ -106,9 +104,6 @@ class _BinarixAppState extends State<BinarixApp> with WidgetsBindingObserver {
         BlocProvider<SettingsCubit>(
           create: (_) => di.sl<SettingsCubit>(),
         ),
-        BlocProvider<AchievementCubit>(
-          create: (_) => di.sl<AchievementCubit>(),
-        ),
         BlocProvider<AuthCubit>(
           create: (_) => di.sl<AuthCubit>()..initialize(),
         ),
@@ -118,7 +113,8 @@ class _BinarixAppState extends State<BinarixApp> with WidgetsBindingObserver {
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         buildWhen: (prev, curr) =>
-            prev.themeMode != curr.themeMode || prev.locale != curr.locale,
+            prev.themeMode != curr.themeMode ||
+            prev.locale != curr.locale,
         builder: (context, settings) {
           return MaterialApp(
             title: 'Binarix',
@@ -177,7 +173,10 @@ class _BinarixAppState extends State<BinarixApp> with WidgetsBindingObserver {
                           ? SystemUiOverlayStyle.light
                           : SystemUiOverlayStyle.dark)
                       .copyWith(statusBarColor: Colors.transparent),
-                  child: SoftBubbleBackground(child: child!),
+                  child: ColoredBox(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    child: child!,
+                  ),
                 ),
               );
             },

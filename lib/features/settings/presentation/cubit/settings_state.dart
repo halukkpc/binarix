@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-import 'package:binarix/core/theme/background_palette.dart';
-
 class SettingsState extends Equatable {
   final bool      soundEnabled;
   final bool      hapticEnabled;
@@ -15,7 +13,7 @@ class SettingsState extends Equatable {
   final int       reminderHour;
   final int       reminderMinute;
   final bool      batteryOptimizationIgnored;
-  final BackgroundPalette backgroundPalette;
+  final bool      largeDigits;
 
   const SettingsState({
     this.soundEnabled    = true,
@@ -29,7 +27,7 @@ class SettingsState extends Equatable {
     this.reminderHour    = 19,
     this.reminderMinute  = 0,
     this.batteryOptimizationIgnored = true,
-    this.backgroundPalette = BackgroundPalette.vanillaCloud,
+    this.largeDigits     = false,
   });
 
   SettingsState copyWith({
@@ -44,7 +42,7 @@ class SettingsState extends Equatable {
     int?       reminderHour,
     int?       reminderMinute,
     bool?      batteryOptimizationIgnored,
-    BackgroundPalette? backgroundPalette,
+    bool?      largeDigits,
   }) {
     return SettingsState(
       soundEnabled:    soundEnabled    ?? this.soundEnabled,
@@ -59,7 +57,7 @@ class SettingsState extends Equatable {
       reminderMinute:  reminderMinute  ?? this.reminderMinute,
       batteryOptimizationIgnored:
           batteryOptimizationIgnored ?? this.batteryOptimizationIgnored,
-      backgroundPalette: backgroundPalette ?? this.backgroundPalette,
+      largeDigits:     largeDigits ?? this.largeDigits,
     );
   }
 
@@ -68,6 +66,6 @@ class SettingsState extends Equatable {
     soundEnabled, hapticEnabled, themeMode, locale,
     colorBlindMode, showTimer, adsRemoved, reminderEnabled,
     reminderHour, reminderMinute, batteryOptimizationIgnored,
-    backgroundPalette,
+    largeDigits,
   ];
 }

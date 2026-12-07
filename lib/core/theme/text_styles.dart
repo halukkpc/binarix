@@ -103,7 +103,7 @@ class AppTextStyles {
   // ── Yeni tasarım sistemi rolleri ────────────────────────────────────
   // Display/numeral: Space Mono (yoksa sistem monospace'ine düşer).
   // UI/body: Nunito.
-  static const List<String> _monoFallback = ['Space Mono', 'Courier New', 'monospace'];
+  static const List<String> _monoFallback = ['JetBrainsMono', 'Courier New', 'monospace'];
 
   /// role-screen-title: extra-bold 36 / 1.1
   static TextStyle get screenTitle => AppTextStyle.bold(
@@ -125,7 +125,7 @@ class AppTextStyles {
 
   /// role-eyebrow: bold 12 / 1, Space Mono, geniş harf aralığı (uppercase etiketler)
   static const TextStyle eyebrow = TextStyle(
-        fontFamily: 'Space Mono',
+        fontFamily: 'JetBrainsMono',
         fontFamilyFallback: _monoFallback,
         fontWeight: FontWeight.w700,
         fontSize: 12,
@@ -136,7 +136,7 @@ class AppTextStyles {
 
   /// role-numeral: bold 48 / 1, Space Mono (sayaç/zamanlayıcı)
   static const TextStyle numeral = TextStyle(
-        fontFamily: 'Space Mono',
+        fontFamily: 'JetBrainsMono',
         fontFamilyFallback: _monoFallback,
         fontWeight: FontWeight.w700,
         fontSize: 48,
@@ -146,7 +146,7 @@ class AppTextStyles {
 
   /// role-brand-wordmark: bold 28 / 1, Space Mono
   static const TextStyle brandWordmark = TextStyle(
-        fontFamily: 'Space Mono',
+        fontFamily: 'JetBrainsMono',
         fontFamilyFallback: _monoFallback,
         fontWeight: FontWeight.w700,
         fontSize: 28,

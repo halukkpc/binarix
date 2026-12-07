@@ -77,22 +77,22 @@ abstract final class Spacing {
   // ── Border Radius Tokenları ───────────────────────────────────────────────
 
   /// 6dp — mikro öğeler (ikon arka planı, küçük rozet)
-  static const double radiusXs = 6.0;
+  static const double radiusXs = 3.0;
 
   /// 10dp — hücre köşeleri (yuvarlak)
-  static const double radiusSm = 10.0;
+  static const double radiusSm = 4.0;
 
   /// 14dp — buton köşeleri, puzzle karoları
-  static const double radiusMd = 14.0;
+  static const double radiusMd = 6.0;
 
   /// 18dp — kart köşeleri (yumuşak)
-  static const double radiusLg = 18.0;
+  static const double radiusLg = 6.0;
 
   /// 24dp — büyük kart / sheet köşeleri
-  static const double radiusXl = 24.0;
+  static const double radiusXl = 8.0;
 
   /// 32dp — en büyük kart / modal köşeleri
-  static const double radius2xl = 32.0;
+  static const double radius2xl = 10.0;
 
   /// 999dp — tam yuvarlak (pill rozet, chip, buton)
   static const double radiusPill = 999.0;

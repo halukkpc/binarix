@@ -18,9 +18,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navTutorial => 'Tutor';
 
   @override
-  String get navStatsAchievements => 'Estatísticas e conquistas';
-
-  @override
   String get tutorialChooseKind => 'Qual tutorial você gostaria de ver?';
 
   @override
@@ -148,9 +145,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Usar paleta de alto contraste azul/laranja';
 
   @override
-  String get achievements => 'Conquistas';
-
-  @override
   String get dailyStreak => 'Sequência de jogo';
 
   @override
@@ -173,409 +167,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileSyncFailed => 'Falha na sincronização';
-
-  @override
-  String get achievementUnlocked => 'Conquista desbloqueada!';
-
-  @override
-  String get achievementCategoryBasic => 'Básicas';
-
-  @override
-  String get achievementCategoryPerfection => 'Perfeição';
-
-  @override
-  String get achievementCategorySpeed => 'Velocidade';
-
-  @override
-  String get achievementCategoryQuantity => 'Quantidade';
-
-  @override
-  String get achievementCategoryBinaryPlus => 'Binary+';
-
-  @override
-  String get achievementCategorySecret => 'Secreta';
-
-  @override
-  String get achievement_1_title => 'Primeiro bit';
-
-  @override
-  String get achievement_1_desc => 'Resolva seu primeiro quebra-cabeça';
-
-  @override
-  String get achievement_2_title => 'Mestre da grade';
-
-  @override
-  String get achievement_2_desc => 'Complete um quebra-cabeça 6×6';
-
-  @override
-  String get achievement_3_title => 'Simetria óctupla';
-
-  @override
-  String get achievement_3_desc => 'Complete um quebra-cabeça 8×8';
-
-  @override
-  String get achievement_4_title => 'Dez por dez';
-
-  @override
-  String get achievement_4_desc => 'Complete um quebra-cabeça 10×10';
-
-  @override
-  String get achievement_5_title => 'Mestre da dúzia';
-
-  @override
-  String get achievement_5_desc => 'Complete um quebra-cabeça 12×12';
-
-  @override
-  String get achievement_8_title => 'Todos os tamanhos';
-
-  @override
-  String get achievement_8_desc =>
-      'Complete pelo menos um quebra-cabeça de cada tamanho de grade';
-
-  @override
-  String get achievement_9_title => 'Caçador de dificuldades';
-
-  @override
-  String get achievement_9_desc =>
-      'Experimente cada nível de dificuldade pelo menos uma vez';
-
-  @override
-  String get achievement_10_title => 'Jornada binária';
-
-  @override
-  String get achievement_10_desc =>
-      'Resolva seus 3 primeiros quebra-cabeças seguidos';
-
-  @override
-  String get achievement_11_title => 'Impecável';
-
-  @override
-  String get achievement_11_desc =>
-      'Resolva um quebra-cabeça sem cometer nenhum erro';
-
-  @override
-  String get achievement_12_title => 'Sem dicas';
-
-  @override
-  String get achievement_12_desc =>
-      'Resolva um quebra-cabeça sem usar nenhuma dica';
-
-  @override
-  String get achievement_13_title => 'Lógica pura';
-
-  @override
-  String get achievement_13_desc => 'Resolva um 12×12 sem erros nem dicas';
-
-  @override
-  String get achievement_14_title => 'Sequência perfeita';
-
-  @override
-  String get achievement_14_desc =>
-      'Resolva 5 quebra-cabeças seguidos sem nenhum erro';
-
-  @override
-  String get achievement_15_title => 'Sem voltar atrás';
-
-  @override
-  String get achievement_15_desc =>
-      'Termine um quebra-cabeça sem usar o botão desfazer';
-
-  @override
-  String get achievement_16_title => 'Mente de aço';
-
-  @override
-  String get achievement_16_desc =>
-      'Resolva um quebra-cabeça especialista sem erros nem dicas';
-
-  @override
-  String get achievement_17_title => 'Grade de cristal';
-
-  @override
-  String get achievement_17_desc =>
-      'Resolva 10 quebra-cabeças seguidos sem nenhum erro';
-
-  @override
-  String get achievement_18_title => 'Sem sombras';
-
-  @override
-  String get achievement_18_desc =>
-      'Jogue uma semana inteira sem cometer um erro';
-
-  @override
-  String get achievement_19_title => 'Sequência pura';
-
-  @override
-  String get achievement_19_desc =>
-      'Complete 25 quebra-cabeças sem usar nenhuma dica';
-
-  @override
-  String get achievement_20_title => 'Lenda';
-
-  @override
-  String get achievement_20_desc =>
-      'Resolva um quebra-cabeça especialista 12×12 sem erros nem dicas';
-
-  @override
-  String get achievement_21_title => 'Velocidade da tempestade';
-
-  @override
-  String get achievement_21_desc => 'Resolva um 6×6 em menos de 2 minutos';
-
-  @override
-  String get achievement_22_title => 'Rajada de vento';
-
-  @override
-  String get achievement_22_desc => 'Resolva um 8×8 em menos de 5 minutos';
-
-  @override
-  String get achievement_23_title => 'Kronos';
-
-  @override
-  String get achievement_23_desc => 'Resolva um 10×10 em menos de 10 minutos';
-
-  @override
-  String get achievement_24_title => 'Dedos relâmpago';
-
-  @override
-  String get achievement_24_desc => 'Resolva um 12×12 em menos de 15 minutos';
-
-  @override
-  String get achievement_25_title => 'Ladrão de tempo';
-
-  @override
-  String get achievement_25_desc => 'Resolva 10 quebra-cabeças em um único dia';
-
-  @override
-  String get achievement_26_title => 'Implacável';
-
-  @override
-  String get achievement_26_desc => 'Complete 5 quebra-cabeças em 1 hora';
-
-  @override
-  String get achievement_27_title => 'Limpeza rápida';
-
-  @override
-  String get achievement_27_desc =>
-      'Termine qualquer quebra-cabeça em menos de 5 minutos';
-
-  @override
-  String get achievement_28_title => 'Caçador de segundos';
-
-  @override
-  String get achievement_28_desc =>
-      'Quebre seu recorde pessoal de um tamanho de grade 3 vezes';
-
-  @override
-  String get achievement_29_title => 'Turbo bit';
-
-  @override
-  String get achievement_29_desc =>
-      'Termine um quebra-cabeça fácil em menos de 20 segundos';
-
-  @override
-  String get achievement_30_title => 'Velocidade da luz';
-
-  @override
-  String get achievement_30_desc =>
-      'Estabeleça um recorde pessoal em cada tamanho de grade';
-
-  @override
-  String get achievement_31_title => 'Primeiros dez';
-
-  @override
-  String get achievement_31_desc => 'Resolva 10 quebra-cabeças';
-
-  @override
-  String get achievement_32_title => 'Cinquenta vezes';
-
-  @override
-  String get achievement_32_desc => 'Resolva 50 quebra-cabeças';
-
-  @override
-  String get achievement_33_title => 'Centena';
-
-  @override
-  String get achievement_33_desc => 'Resolva 100 quebra-cabeças';
-
-  @override
-  String get achievement_34_title => 'Quinhentos bits';
-
-  @override
-  String get achievement_34_desc => 'Resolva 500 quebra-cabeças';
-
-  @override
-  String get achievement_35_title => 'Mestre do Binarix';
-
-  @override
-  String get achievement_35_desc => 'Resolva 1000 quebra-cabeças';
-
-  @override
-  String get achievement_36_title => 'Colecionador de dificuldades';
-
-  @override
-  String get achievement_36_desc =>
-      'Complete cada nível de dificuldade 10 vezes';
-
-  @override
-  String get achievement_37_title => 'Jogador da semana';
-
-  @override
-  String get achievement_37_desc => 'Jogue 7 dias seguidos';
-
-  @override
-  String get achievement_38_title => 'Um mês inteiro';
-
-  @override
-  String get achievement_38_desc => 'Jogue 30 dias seguidos';
-
-  @override
-  String get achievement_39_title => 'Sazonal';
-
-  @override
-  String get achievement_39_desc => 'Jogue 90 dias seguidos';
-
-  @override
-  String get achievement_40_title => 'Ritmo diário';
-
-  @override
-  String get achievement_40_desc => 'Resolva um quebra-cabeça 14 dias seguidos';
-
-  @override
-  String get achievement_41_title => 'Explorador Plus';
-
-  @override
-  String get achievement_41_desc =>
-      'Resolva seu primeiro quebra-cabeça Binary+';
-
-  @override
-  String get achievement_42_title => 'Igual ou diferente';
-
-  @override
-  String get achievement_42_desc => 'Complete 5 quebra-cabeças Binary+';
-
-  @override
-  String get achievement_43_title => 'Mestre dos símbolos';
-
-  @override
-  String get achievement_43_desc =>
-      'Complete um quebra-cabeça Binary+ sem erros';
-
-  @override
-  String get achievement_44_title => 'Quebra-correntes';
-
-  @override
-  String get achievement_44_desc =>
-      'Termine um quebra-cabeça Binary+ sem usar dicas';
-
-  @override
-  String get achievement_45_title => 'Acima das restrições';
-
-  @override
-  String get achievement_45_desc =>
-      'Complete um quebra-cabeça especialista Binary+';
-
-  @override
-  String get achievement_46_title => '× e =';
-
-  @override
-  String get achievement_46_desc => 'Resolva 25 quebra-cabeças Binary+';
-
-  @override
-  String get achievement_47_title => 'Pensador simbólico';
-
-  @override
-  String get achievement_47_desc =>
-      'Complete todos os níveis de dificuldade no Binary+';
-
-  @override
-  String get achievement_48_title => 'Campeão Plus';
-
-  @override
-  String get achievement_48_desc => 'Resolva 50 quebra-cabeças Binary+';
-
-  @override
-  String get achievement_49_title => 'Quebrador de regras';
-
-  @override
-  String get achievement_49_desc =>
-      'Termine um quebra-cabeça especialista Binary+ em menos de 5 minutos';
-
-  @override
-  String get achievement_50_title => 'Pacote completo';
-
-  @override
-  String get achievement_50_desc =>
-      'Resolva um quebra-cabeça Binary+ 12×12 sem erros, dicas ou desfazer';
-
-  @override
-  String get achievement_51_title => 'Coruja da noite';
-
-  @override
-  String get achievement_51_desc =>
-      'Resolva um quebra-cabeça depois da meia-noite';
-
-  @override
-  String get achievement_52_title => 'Madrugador';
-
-  @override
-  String get achievement_52_desc => 'Jogue antes das 6 da manhã';
-
-  @override
-  String get achievement_53_title => 'Nunca desista';
-
-  @override
-  String get achievement_53_desc => 'Reinicie o mesmo quebra-cabeça 5 vezes';
-
-  @override
-  String get achievement_54_title => 'Persistente';
-
-  @override
-  String get achievement_54_desc => 'Complete um quebra-cabeça após 30 minutos';
-
-  @override
-  String get achievement_55_title => 'Quebra-cabeça de Ano Novo';
-
-  @override
-  String get achievement_55_desc => 'Jogue em 1º de janeiro';
-
-  @override
-  String get achievement_56_title => 'Bit de aniversário';
-
-  @override
-  String get achievement_56_desc =>
-      'Resolva um quebra-cabeça no seu aniversário';
-
-  @override
-  String get achievement_57_title => 'Saída rápida';
-
-  @override
-  String get achievement_57_desc => 'Saia de um quebra-cabeça em 10 segundos';
-
-  @override
-  String get achievement_58_title => 'Semana perfeita';
-
-  @override
-  String get achievement_58_desc =>
-      'Resolva um quebra-cabeça todos os dias por 7 dias em uma semana';
-
-  @override
-  String get achievement_59_title => 'Laço infinito';
-
-  @override
-  String get achievement_59_desc => 'Jogue o mesmo tamanho de grade 50 vezes';
-
-  @override
-  String get achievement_60_title => 'Espírito Logiko';
-
-  @override
-  String get achievement_60_desc => 'Desbloqueie todas as outras conquistas';
-
-  @override
-  String get achievement_61_title => 'Solucionador dedicado';
-
-  @override
-  String get achievement_61_desc =>
-      'Resolva o quebra-cabeça diário 30 dias seguidos';
 
   @override
   String get infoPanelTitle => 'Informações do quebra-cabeça';
@@ -649,10 +240,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get infoPanelHintBinaryPlus =>
       'Observe os sinais \'=\' — essas células devem espelhar uma à outra.';
-
-  @override
-  String get infoPanelAchievementEncouragement =>
-      'Ainda sem erros — você está perto da conquista \'Impecável\'!';
 
   @override
   String get infoPanelOk => 'OK';
@@ -879,17 +466,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get puzzlesUnit => 'quebra-cabeças';
 
   @override
-  String get profileLevel => 'Nível';
-
-  @override
-  String get levelUpTitle => 'Subiu de nível!';
-
-  @override
-  String nextLevelIn(int count) {
-    return '$count quebra-cabeças para o próximo nível';
-  }
-
-  @override
   String get shareError => 'Erro: falha ao compartilhar.';
 
   @override
@@ -992,27 +568,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este quebra-cabeça ainda não está disponível';
 
   @override
-  String get dailyPuzzleStartStreak => 'Comece sua sequência!';
-
-  @override
-  String get dailyPuzzleKeepStreak => 'Resolva o quebra-cabeça de hoje!';
-
-  @override
-  String get dailyPuzzleComeBackTomorrow => 'Volte amanhã';
-
-  @override
   String get dailyPuzzleDayUnit => 'dias de sequência';
 
   @override
   String get dailyPuzzleOpenWithId => 'Abrir com ID';
-
-  @override
-  String get dailyPuzzleOpenWithIdSubtitle =>
-      'Jogue qualquer quebra-cabeça inserindo um ID';
-
-  @override
-  String get dailyPuzzleIdResumeSubtitle =>
-      'Volte ao seu quebra-cabeça inacabado';
 
   @override
   String get dailyReminderDialogTitle => 'Enviar um lembrete?';
@@ -1053,7 +612,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String streakMilestone30Body(int days) {
-    return '$days dias! Você ganhou o emblema \"Solucionador dedicado\".';
+    return '$days dias seguidos! Isso é dedicação de verdade.';
   }
 
   @override
@@ -1283,4 +842,161 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get tutorialPlusFinishRule3 =>
       'As regras clássicas do Takuzu continuam valendo.';
+
+  @override
+  String get navPlay => 'Jogar';
+
+  @override
+  String get navArchive => 'Arquivo';
+
+  @override
+  String get todaysPuzzle => 'Quebra-cabeça do dia';
+
+  @override
+  String get startPuzzle => 'Começar';
+
+  @override
+  String get solvedToday => 'Resolvido';
+
+  @override
+  String get modeLabel => 'Modo';
+
+  @override
+  String archiveSolvedCount(int solved, int total) {
+    return '$solved/$total dias resolvidos';
+  }
+
+  @override
+  String get legendSolved => 'Resolvido';
+
+  @override
+  String get legendMissed => 'Perdido';
+
+  @override
+  String get legendToday => 'Hoje';
+
+  @override
+  String get todayShort => 'hoje';
+
+  @override
+  String get archiveMissedBody =>
+      'Você perdeu este dia, sem problema. Os quebra-cabeças do arquivo podem ser resolvidos a qualquer hora.';
+
+  @override
+  String get archiveSolvedBody =>
+      'Você já resolveu este. Pode jogá-lo de novo quando quiser.';
+
+  @override
+  String get archiveTodayBody =>
+      'O quebra-cabeça de hoje está esperando por você.';
+
+  @override
+  String get archiveFutureBody => 'Este quebra-cabeça ainda não foi publicado.';
+
+  @override
+  String get solveNow => 'Resolver agora';
+
+  @override
+  String get statsSolved => 'resolvidos';
+
+  @override
+  String get statsDayStreak => 'dias seguidos';
+
+  @override
+  String get statsErrorFree => 'sem erros';
+
+  @override
+  String statsLongestStreak(int n) {
+    return 'Sua maior sequência é de $n dias.';
+  }
+
+  @override
+  String get statsKeepGoing => 'Resolva o quebra-cabeça diário para mantê-la.';
+
+  @override
+  String get statsLast7Days => 'Últimos 7 dias · tempo de resolução';
+
+  @override
+  String minutesShort(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get statsLevelCol => 'Nível';
+
+  @override
+  String get statsSolvedCol => 'Resolvidos';
+
+  @override
+  String get statsBestCol => 'Melhor';
+
+  @override
+  String get statsAverageCol => 'Média';
+
+  @override
+  String get sectionGame => 'Jogo';
+
+  @override
+  String get sectionAppearance => 'Aparência';
+
+  @override
+  String get sectionReminder => 'Lembrete';
+
+  @override
+  String get sectionMore => 'Mais';
+
+  @override
+  String get digitSize => 'Tamanho dos dígitos';
+
+  @override
+  String get digitNormal => 'Normal';
+
+  @override
+  String get digitLarge => 'Grande';
+
+  @override
+  String get showTimerSubtitle =>
+      'O tempo continua sendo registrado mesmo desligado';
+
+  @override
+  String get soundSubtitle => 'Sons de toque e de conclusão';
+
+  @override
+  String get hapticSubtitle => 'Vibração leve a cada jogada';
+
+  @override
+  String get colorBlindSubtitle => 'Formas e espessuras distinguem 0 e 1';
+
+  @override
+  String get dailyReminderTitle => 'Lembrete diário';
+
+  @override
+  String dailyReminderSubtitle(String time) {
+    return 'Todo dia às $time · quando sai um novo quebra-cabeça';
+  }
+
+  @override
+  String get profileSubtitle => 'Conta e sincronização';
+
+  @override
+  String get howToPlaySubtitle => 'Regras do Binarix e do Binarix+';
+
+  @override
+  String filledCount(int filled, int total) {
+    return '$filled/$total preenchidas';
+  }
+
+  @override
+  String stepOf(int n, int total) {
+    return 'Passo $n/$total';
+  }
+
+  @override
+  String get nextStep => 'Próximo';
+
+  @override
+  String get prevStep => 'Voltar';
+
+  @override
+  String get unfinishedGame => 'Jogo inacabado';
 }

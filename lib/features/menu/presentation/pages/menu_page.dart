@@ -1,27 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
-import 'package:binarix/core/services/daily_puzzle_service.dart';
-import 'package:binarix/core/services/haptic_service.dart';
-import 'package:binarix/core/services/notification_service.dart';
-import 'package:binarix/core/services/player_level_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:binarix/core/services/puzzle_id_service.dart';
 import 'package:binarix/core/extensions/difficulty_extensions.dart';
-
-import 'package:binarix/core/theme/color_tokens.dart';
-import 'package:binarix/core/theme/spacing.dart';
-import 'package:binarix/core/theme/text_styles.dart';
-import 'package:binarix/core/widgets/atoms/chunky_button.dart';
+import 'package:binarix/core/services/daily_puzzle_service.dart';
+import 'package:binarix/core/services/notification_service.dart';
+import 'package:binarix/core/services/puzzle_id_service.dart';
+import 'package:binarix/core/theme/paper.dart';
+import 'package:binarix/core/widgets/paper/paper_mini_board.dart';
+import 'package:binarix/core/widgets/paper/paper_widgets.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
-import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_card.dart';
+import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/domain/entities/game_session.dart';
 import 'package:binarix/features/game/domain/entities/session_slot.dart';
 import 'package:binarix/features/game/domain/repositories/game_repository.dart';
@@ -29,6 +24,7 @@ import 'package:binarix/features/tutorial/tutorial_bloc.dart';
 import 'package:binarix/features/tutorial/tutorial_event.dart';
 import 'package:binarix/features/tutorial/tutorial_kind.dart';
 
+/// Ana ekran ("Oyna") — günün bulmacası + yeni oyun.
 class MenuPage extends StatefulWidget {
   const MenuPage({super.key});
 
@@ -37,17 +33,21 @@ class MenuPage extends StatefulWidget {
 }
 
 class _MenuPageState extends State<MenuPage> {
-  TakuzuDifficulty _difficulty = TakuzuDifficulty.medium;
+  static const _gridSizes = [6, 8, 10, 12];
+  static const _dailyGridSize = 6;
+  static const _dailyDifficulty = TakuzuDifficulty.medium;
+
   GameMode _gameMode = GameMode.classic;
-  bool _hasSavedSession      = false;
-  bool _savedSessionIsFromId = false;
+  int _gridSize = 6;
   GameSession? _savedSession;
+  GameSession? _savedIdSession;
   // Synchronous ilk değer — ilk frame'de yanlış render + hızlı-tap race'i önler
-  bool _isDailyCompleted   = di.sl<DailyPuzzleService>().isCompletedToday;
-  bool _isDailyInProgress  = di.sl<DailyPuzzleService>().hasActiveDailySession;
-  int  _dailyStreak        = di.sl<DailyPuzzleService>().currentStreak;
+  bool _isDailyCompleted  = di.sl<DailyPuzzleService>().isCompletedToday;
+  bool _isDailyInProgress = di.sl<DailyPuzzleService>().isTodaySessionSaved;
   // Double-tap koruması: save+navigate async sırasında ikinci taba engel
   bool _isDailyNavigating = false;
+  Board? _dailyPreview;
+  int? _dailyPreviewSeed;
   final _puzzleIdController = TextEditingController();
 
   @override
@@ -62,6 +62,12 @@ class _MenuPageState extends State<MenuPage> {
     super.dispose();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _refreshMenuState();
+  }
+
   Future<void> _refreshMenuState() async {
     // Oyun sayfasından dönüşte dispose() içindeki unawaited saveSession'ın
     // SharedPreferences'a yazmasına fırsat tanı (platform channel gecikmesi).
@@ -69,28 +75,60 @@ class _MenuPageState extends State<MenuPage> {
     final repo  = di.sl<GameRepository>();
     final daily = di.sl<DailyPuzzleService>();
 
-    // 3 slotu bağımsız yükle
     final diffSession  = await repo.loadSavedSession(slot: SessionSlot.difficulty);
     final dailySession = await repo.loadSavedSession(slot: SessionSlot.daily);
     final idSession    = await repo.loadSavedSession(slot: SessionSlot.id);
 
-    if (mounted) {
+    if (!mounted) return;
+    setState(() {
+      _savedSession      = diffSession;
+      _savedIdSession    = idSession;
+      // Yalnızca BUGÜNÜN yarım kalmış bulmacası "Devam Et" yaptırır;
+      // arşivden oynanan başka bir gün bu butonu etkilemez.
+      _isDailyInProgress = dailySession != null && daily.isTodaySessionSaved;
+      _isDailyCompleted  = daily.isCompletedToday;
+      if (_isDailyInProgress) _dailyPreview = dailySession!.board;
+    });
+    _refreshReminderContent(daily);
+    unawaited(_loadDailyPreview(daily, inProgress: _isDailyInProgress));
+  }
+
+  /// Günün bulmacasının küçük önizlemesi. Devam eden oturum varsa onun
+  /// tahtası, tamamlandıysa çözüm, değilse boş bulmaca gösterilir.
+  Future<void> _loadDailyPreview(DailyPuzzleService daily, {required bool inProgress}) async {
+    if (inProgress) return;
+    final seed = daily.todaySeed;
+    if (_dailyPreview != null && _dailyPreviewSeed == seed && !_isDailyCompleted) return;
+    try {
+      final session = await di.sl<GameRepository>().generatePuzzle(
+        gridSize:   _dailyGridSize,
+        difficulty: _dailyDifficulty,
+        seed:       seed,
+      );
+      if (!mounted) return;
       setState(() {
-        _hasSavedSession      = diffSession != null;
-        _savedSession         = diffSession;
-        _isDailyInProgress    = dailySession != null;
-        _savedSessionIsFromId = idSession != null;
-        _isDailyCompleted     = daily.isCompletedToday;
-        _dailyStreak          = daily.currentStreak;
+        _dailyPreviewSeed = seed;
+        _dailyPreview = _isDailyCompleted ? _solvedBoard(session) : session.board;
       });
-      _refreshReminderContent(daily);
+    } catch (_) {
+      // Önizleme yalnızca süs; üretim hatası ekranı bozmamalı.
     }
   }
 
-  /// Hatırlatma bildirimi açıksa, kullanıcı uygulamayı her açtığında
-  /// (menüye her dönüşte) metnini güncel duruma göre yeniler: streak
-  /// kırılmışsa "bozuldu ama yeniden başla" mesajı, aktif bir streak varsa
-  /// güncel gün sayısı, hiçbiri yoksa genel hatırlatma metni gösterilir.
+  /// Verilen hücreleri koruyup boşları çözümle doldurur (oyuncu rakamı olarak).
+  Board _solvedBoard(GameSession s) {
+    var b = s.board;
+    for (var r = 0; r < b.size; r++) {
+      for (var c = 0; c < b.size; c++) {
+        if (b.cellAt(r, c).isEmpty) {
+          b = b.setCell(r, c, s.solution.cellAt(r, c).copyWith(isGiven: false));
+        }
+      }
+    }
+    return b;
+  }
+
+  /// Hatırlatma bildirimi açıksa, metnini güncel streak durumuna göre yeniler.
   void _refreshReminderContent(DailyPuzzleService daily) {
     final notifications = di.sl<NotificationService>();
     if (!notifications.isReminderEnabled) return;
@@ -106,50 +144,20 @@ class _MenuPageState extends State<MenuPage> {
     ));
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Oyun sayfasından dönerken durumu yenile
-    _refreshMenuState();
-  }
-
   void _continueGame({SessionSlot slot = SessionSlot.difficulty}) {
     Navigator.pushNamed(
       context,
       AppRoutes.game,
       arguments: {
-        'resume':    true,
+        'resume':     true,
         'resumeSlot': slot.name,
-        'isDaily':   slot == SessionSlot.daily,
-        'isFromId':  slot == SessionSlot.id,
+        'isDaily':    slot == SessionSlot.daily,
+        'isFromId':   slot == SessionSlot.id,
       },
     ).then((_) => _refreshMenuState());
   }
 
-  void _onGameModeChanged(GameMode mode) {
-    setState(() {
-      _gameMode = mode;
-    });
-    // Binarix+ ilk defa seçildiğinde eğiticiyi aç — TutorialBloc, `tutorial_plus_seen`
-    // tercihini kontrol ettiğinden bu sonraki seçimlerde tekrar açılmaz.
-    if (mode == GameMode.plus) {
-      context.read<TutorialBloc>().add(const TutorialStarted(kind: TutorialKind.plus));
-    }
-  }
-
-  // 14×14 motor tarafında destekleniyor ama şimdilik menüde sunulmuyor.
-  static int _gridSizeFor(TakuzuDifficulty d) => switch (d) {
-        TakuzuDifficulty.easy   => 6,
-        TakuzuDifficulty.medium => 8,
-        TakuzuDifficulty.hard   => 10,
-        TakuzuDifficulty.expert => 12,
-      };
-
-  void _startGameWithGridAndDifficulty(int gridSize, TakuzuDifficulty difficulty) {
-    setState(() {
-      _difficulty = difficulty;
-    });
-    final hasDifficultySession = _hasSavedSession;
+  void _startGame(int gridSize, TakuzuDifficulty difficulty, GameMode mode) {
     _guardedNavigate(
       () => Navigator.pushNamed(
         context,
@@ -157,15 +165,14 @@ class _MenuPageState extends State<MenuPage> {
         arguments: {
           'gridSize':   gridSize,
           'difficulty': difficulty.name,
-          'gameMode':   _gameMode.name,
+          'gameMode':   mode.name,
         },
       ).then((_) => _refreshMenuState()),
-      sessionActive: hasDifficultySession,
+      sessionActive: _savedSession != null,
     );
   }
 
-  /// Belirtilen [sessionActive] koşulu doğruysa uyarı göster, onaylanırsa [action]'ı çalıştır.
-  /// Her senaryo yalnızca kendi session tipini kontrol etmeli.
+  /// [sessionActive] doğruysa kayıtlı oyunun silineceği uyarısını göster.
   Future<void> _guardedNavigate(VoidCallback action, {required bool sessionActive}) async {
     if (!sessionActive) {
       action();
@@ -192,16 +199,41 @@ class _MenuPageState extends State<MenuPage> {
     if (confirmed == true && mounted) action();
   }
 
-  /// Günlük bulmaca: tamamlanmadıysa başlat, tamamlandıysa takvimi aç.
+  /// Günlük bulmaca: tamamlanmadıysa başlat/devam et, tamamlandıysa arşivi aç.
   void _onDailyTap() {
     if (_isDailyCompleted) {
-      _openDailyCalendar();
+      Navigator.pushNamed(context, AppRoutes.dailyPuzzleCalendar)
+          .then((_) => _refreshMenuState());
     } else if (_isDailyInProgress) {
-      _continueGame(slot: SessionSlot.daily);
+      _resumeDailyPuzzle();
     } else {
-      // Günlük session yok — direkt başlat, diğer tiplerdeki session uyarı vermemeli
       _startDailyPuzzle();
     }
+  }
+
+  /// Bugünün yarım kalan bulmacasına devam eder. Aktif oturum bayrağı
+  /// oyun ekranından çıkınca silindiği için önce yeniden kurulur — böylece
+  /// bitirince doğru gün tamamlandı sayılır.
+  Future<void> _resumeDailyPuzzle() async {
+    if (_isDailyNavigating) return;
+    _isDailyNavigating = true;
+    final daily = di.sl<DailyPuzzleService>();
+    await daily.saveActiveDailySession(daily.todaySeed);
+    if (!mounted) {
+      _isDailyNavigating = false;
+      return;
+    }
+    await Navigator.pushNamed(
+      context,
+      AppRoutes.game,
+      arguments: {
+        'resume':     true,
+        'resumeSlot': SessionSlot.daily.name,
+        'isDaily':    true,
+      },
+    );
+    _isDailyNavigating = false;
+    _refreshMenuState();
   }
 
   Future<void> _startDailyPuzzle() async {
@@ -212,7 +244,6 @@ class _MenuPageState extends State<MenuPage> {
     final seed  = daily.todaySeed;
 
     // Seed'i BEKLEYEREK kaydet: routes.dart'taki resume path bu değeri okur.
-    // await olmadan navigation race'e girer ve hasActiveDailySession false döner.
     await daily.saveActiveDailySession(seed);
 
     if (!mounted) {
@@ -224,8 +255,8 @@ class _MenuPageState extends State<MenuPage> {
       context,
       AppRoutes.game,
       arguments: {
-        'gridSize':   6,
-        'difficulty': TakuzuDifficulty.medium.name,
+        'gridSize':   _dailyGridSize,
+        'difficulty': _dailyDifficulty.name,
         'gameMode':   GameMode.classic.name,
         'seed':       seed,
         'isDaily':    true,
@@ -234,11 +265,6 @@ class _MenuPageState extends State<MenuPage> {
 
     _isDailyNavigating = false;
     _refreshMenuState();
-  }
-
-  void _openDailyCalendar() {
-    Navigator.pushNamed(context, AppRoutes.dailyPuzzleCalendar)
-        .then((_) => _refreshMenuState());
   }
 
   Future<void> _showPuzzleIdDialog() async {
@@ -270,7 +296,7 @@ class _MenuPageState extends State<MenuPage> {
     );
 
     if (submitted == true && mounted) {
-      _guardedNavigate(_submitPuzzleId, sessionActive: _savedSessionIsFromId);
+      _guardedNavigate(_submitPuzzleId, sessionActive: _savedIdSession != null);
     }
   }
 
@@ -294,97 +320,104 @@ class _MenuPageState extends State<MenuPage> {
     }).then((_) => _refreshMenuState());
   }
 
+  // ── Yeni oyun sayfası ─────────────────────────────────
+
+  Future<void> _openNewGameSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheet) => _NewGameSheet(
+          mode: _gameMode,
+          gridSize: _gridSize,
+          onMode: (m) {
+            setSheet(() {});
+            setState(() => _gameMode = m);
+            // Binarix+ ilk kez seçildiğinde eğiticiyi aç — TutorialBloc
+            // `tutorial_plus_seen` tercihini kontrol ettiğinden tekrar açılmaz.
+            if (m == GameMode.plus) {
+              context.read<TutorialBloc>().add(const TutorialStarted(kind: TutorialKind.plus));
+            }
+          },
+          onSize: (s) {
+            setSheet(() {});
+            setState(() => _gridSize = s);
+          },
+          onStart: (d) {
+            Navigator.pop(sheetCtx);
+            _startGame(_gridSize, d, _gameMode);
+          },
+          onOpenId: () {
+            Navigator.pop(sheetCtx);
+            _showPuzzleIdDialog();
+          },
+          sizes: _gridSizes,
+          currentMode: () => _gameMode,
+          currentSize: () => _gridSize,
+        ),
+      ),
+    );
+  }
+
+  // ── Build ─────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n   = AppLocalizations.of(context)!;
+    final p      = PaperPalette.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final now    = DateTime.now();
+    final dateLine = DateFormat('d MMMM EEEE', locale).format(now);
+
+    // Yarım oyunlardan biri tek satırda gösterilir (önce zorluk seçilerek
+    // açılan, yoksa ID ile açılan).
+    final resume = _savedSession != null
+        ? (session: _savedSession!, slot: SessionSlot.difficulty)
+        : _savedIdSession != null
+            ? (session: _savedIdSession!, slot: SessionSlot.id)
+            : null;
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, viewport) => SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: PaperMetrics.gutter),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: viewport.maxHeight),
               child: IntrinsicHeight(
                 child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: Spacing.md),
-              // Üst çizgi — oyun kurulumu bölümünün başlangıcı
-              Container(
-                height: 1.2,
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
-              const SizedBox(height: Spacing.lg),
-              Text(
-                l10n.menuSetupTitle,
-                style: AppTextStyles.cardTitle.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ).animate().fadeIn(delay: 50.ms, duration: 400.ms),
-              const SizedBox(height: Spacing.md),
-              _GameModeTab(
-                selected: _gameMode,
-                onChanged: _onGameModeChanged,
-              ).animate().fadeIn(delay: 100.ms, duration: 400.ms),
-              const SizedBox(height: Spacing.lg),
-              Text(
-                l10n.difficulty.toUpperCase(),
-                style: AppTextStyles.eyebrow.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: Spacing.sm),
-              _DifficultyGrid(
-                selected:        _difficulty,
-                savedGridSize: (_hasSavedSession && _savedSession?.gameMode == _gameMode)
-                    ? _savedSession?.gridSize
-                    : null,
-                l10n:            l10n,
-                onStartGame:     _startGameWithGridAndDifficulty,
-                onContinue:      _continueGame,
-              ).animate().fadeIn(delay: 150.ms, duration: 400.ms),
-              const SizedBox(height: Spacing.lg),
-              // Alt çizgi — Oyna ile Günlük Bulmaca grubu arasının ortasında
-              Container(
-                height: 1.2,
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
-              const SizedBox(height: Spacing.lg),
-              Builder(
-                builder: (context) {
-                  final totalSolved = di.sl<SharedPreferences>().getInt('ach_total_solved') ?? 0;
-                  final levelInfo   = PlayerLevelService.levelFor(totalSolved);
-                  final l = AppLocalizations.of(context)!;
-                  return DailyPuzzleCard(
-                    streakCount:    _dailyStreak,
-                    todayCompleted: _isDailyCompleted,
-                    inProgress:     _isDailyInProgress,
-                    idCardResume:   _savedSessionIsFromId,
-                    level:          levelInfo.level,
-                    levelLabel:     '${l.profileLevel} ${levelInfo.level} · ${levelInfo.name}',
-                    levelProgress:  levelInfo.progressFor(totalSolved),
-                    onPlay:         _onDailyTap,
-                    onOpenWithId:   _showPuzzleIdDialog,
-                    onResumeId:     () => _continueGame(slot: SessionSlot.id),
-                  )
-                      .animate()
-                      .fadeIn(delay: 320.ms, duration: 400.ms)
-                      // Menü açılışında bir kez oynayan parıltı süpürmesi —
-                      // Günlük Bulmaca kartına dikkat çeker. Tek seferlik;
-                      // sürekli tekrar dikkat çekiciyken rahatsız ediciye döner.
-                      // Tam opak beyaz şart: kartın açık şeftali zemininde
-                      // yarı saydam beyaz süpürme gözle seçilemiyor.
-                      .shimmer(
-                        delay:    800.ms,
-                        duration: 1500.ms,
-                        color:    Colors.white,
-                        size:     2,
-                      );
-                },
-              ),
-              const SizedBox(height: Spacing.lg),
-            ],
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 40),
+                    PaperMasthead(title: l10n.appTitle, subtitle: dateLine),
+                    const Spacer(),
+                    const SizedBox(height: 28),
+                    _DailySection(
+                      preview: _dailyPreview,
+                      completed: _isDailyCompleted,
+                      inProgress: _isDailyInProgress,
+                      onTap: _onDailyTap,
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 28),
+                    Container(height: 1, color: p.ink),
+                    _HomeRow(
+                      title: _sentence(l10n.newGame, locale),
+                      icon: Icons.add,
+                      onTap: _openNewGameSheet,
+                    ),
+                    Container(height: 1, color: p.ink),
+                    if (resume != null)
+                      _HomeRow(
+                        title: _resumeLabel(l10n, resume.session),
+                        icon: Icons.arrow_forward,
+                        muted: true,
+                        onTap: () => _continueGame(slot: resume.slot),
+                      ),
+                    const Spacer(flex: 2),
+                    const SizedBox(height: 20),
+                  ],
                 ),
               ),
             ),
@@ -395,256 +428,234 @@ class _MenuPageState extends State<MenuPage> {
   }
 }
 
-class _GameModeTab extends StatelessWidget {
-  final GameMode selected;
-  final ValueChanged<GameMode> onChanged;
+/// "Yarım oyun · Zor 8×8" (Binarix+ ise sonuna eklenir).
+String _resumeLabel(AppLocalizations l10n, GameSession s) {
+  final n = s.gridSize;
+  final plus = s.gameMode == GameMode.plus ? ' · Binarix+' : '';
+  return '${l10n.unfinishedGame} · ${s.difficulty.localizedLabel(l10n)} $n×$n$plus';
+}
 
-  const _GameModeTab({
-    required this.selected,
-    required this.onChanged,
+/// "Yeni Oyun" → "Yeni oyun": tasarım cümle düzeni kullanıyor.
+String _sentence(String s, String locale) {
+  if (s.isEmpty) return s;
+  final lower = locale.startsWith('tr')
+      ? s.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase()
+      : s.toLowerCase();
+  return s[0] + lower.substring(1);
+}
+
+class _DailySection extends StatelessWidget {
+  final Board? preview;
+  final bool completed;
+  final bool inProgress;
+  final VoidCallback onTap;
+
+  const _DailySection({
+    required this.preview,
+    required this.completed,
+    required this.inProgress,
+    required this.onTap,
   });
-
-  static const double _height  = 56;
-  static const double _padding = 6;
 
   @override
   Widget build(BuildContext context) {
-    final isDark     = Theme.of(context).brightness == Brightness.dark;
-    final classicSel = selected == GameMode.classic;
+    final l10n   = AppLocalizations.of(context)!;
+    final p      = PaperPalette.of(context);
+    final streak = di.sl<DailyPuzzleService>().currentStreak;
 
-    // Track zemin rengi
-    final trackColor = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
-    // Kayan mor kapsül rengi
-    final indicatorColor = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
-    // Metin renkleri
-    final selTextColor   = isDark ? ColorTokens.onPrimaryDk  : ColorTokens.onPrimary;
-    final unselTextColor = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
+    final label = completed
+        ? l10n.solvedToday
+        : inProgress
+            ? l10n.continueGame
+            : l10n.startPuzzle;
 
-    return GestureDetector(
-      // Track'in herhangi bir yerine tıklayınca ilgili yarıyı seç
-      onTapUp: (details) {
-        // Render box üzerinden x pozisyonu yarı genişlikten küçükse sol, değilse sağ
-        final box = context.findRenderObject() as RenderBox?;
-        if (box == null) return;
-        final local = box.globalToLocal(details.globalPosition);
-        final newMode = local.dx < box.size.width / 2
-            ? GameMode.classic
-            : GameMode.plus;
-        if (newMode != selected) {
-          HapticService.instance.selectionClick();
-          onChanged(newMode);
-        }
-      },
-      child: Container(
-        height: _height,
-        decoration: BoxDecoration(
-          color: trackColor,
-          borderRadius: Spacing.brPill,
-        ),
-        child: Stack(
-          children: [
-            // — Kayan mor kapsül (Stack'in altında, metinlerin arkasında) —
-            AnimatedAlign(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              alignment: classicSel ? Alignment.centerLeft : Alignment.centerRight,
-              child: FractionallySizedBox(
-                widthFactor: 0.5,
-                child: Padding(
-                  padding: const EdgeInsets.all(_padding),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: indicatorColor,
-                      borderRadius: Spacing.brPill,
+    final meta = [
+      l10n.todaysPuzzle,
+      TakuzuDifficulty.medium.localizedLabel(l10n),
+      if (streak > 0) l10n.streakDays(streak),
+    ].join(' · ');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(meta, textAlign: TextAlign.center, style: PaperText.monoStyle(p.muted, size: 12.5)),
+        const SizedBox(height: 12),
+        Center(
+          child: SizedBox(
+            width: 200,
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: preview == null
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: p.cell,
+                        borderRadius: PaperMetrics.br,
+                        border: Border.all(color: p.ink, width: PaperMetrics.border),
+                      ),
+                    )
+                  : GestureDetector(
+                      onTap: onTap,
+                      child: PaperMiniBoard(board: preview!),
                     ),
-                  ),
-                ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        PaperButton(
+          label: label,
+          onTap: onTap,
+          filled: !completed,
+          height: 52,
+          trailingIcon: completed ? Icons.check : Icons.arrow_forward,
+        ),
+      ],
+    );
+  }
+}
+
+/// Ana ekranın alt kısmındaki ince çizgili satır ("Yeni oyun +").
+class _HomeRow extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool muted;
+
+  const _HomeRow({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+    this.muted = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PaperPalette.of(context);
+    final c = muted ? p.muted : p.ink;
+    return PaperTap(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: muted ? 12 : 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: muted
+                    ? PaperText.text(c, size: 14)
+                    : PaperText.headline(c, size: 20),
               ),
             ),
-            // — Metin etiketi Row (kapsülün üstünde, z-order olarak önde) —
+            Icon(icon, color: c, size: muted ? 20 : 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NewGameSheet extends StatelessWidget {
+  final GameMode mode;
+  final int gridSize;
+  final List<int> sizes;
+  final ValueChanged<GameMode> onMode;
+  final ValueChanged<int> onSize;
+  final ValueChanged<TakuzuDifficulty> onStart;
+  final VoidCallback onOpenId;
+  final GameMode Function() currentMode;
+  final int Function() currentSize;
+
+  const _NewGameSheet({
+    required this.mode,
+    required this.gridSize,
+    required this.sizes,
+    required this.onMode,
+    required this.onSize,
+    required this.onStart,
+    required this.onOpenId,
+    required this.currentMode,
+    required this.currentSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final p    = PaperPalette.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final m = currentMode();
+    final s = currentSize();
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(PaperMetrics.gutter, 24, PaperMetrics.gutter, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Row(
               children: [
                 Expanded(
-                  child: Center(
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeInOut,
-                      style: AppTextStyles.buttonLabel.copyWith(
-                        color:      classicSel ? selTextColor : unselTextColor,
-                        fontWeight: classicSel ? FontWeight.w800 : FontWeight.w600,
-                      ),
-                      child: const Text('Binarix'),
-                    ),
-                  ),
+                  child: Text(_sentence(l10n.newGame, locale),
+                      style: PaperText.headline(p.ink, size: 30)),
                 ),
-                Expanded(
-                  child: Center(
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeInOut,
-                      style: AppTextStyles.buttonLabel.copyWith(
-                        color:      classicSel ? unselTextColor : selTextColor,
-                        fontWeight: classicSel ? FontWeight.w600 : FontWeight.w800,
-                      ),
-                      child: const Text('Binarix+'),
-                    ),
-                  ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Icon(Icons.close, color: p.ink, size: 26),
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            PaperRule(color: p.ink),
+            const SizedBox(height: 18),
+            Text(l10n.modeLabel, style: PaperText.strong(p.ink, size: 17)),
+            const SizedBox(height: 10),
+            PaperSegmented<GameMode>(
+              values: GameMode.values,
+              selected: m,
+              onChanged: onMode,
+              builder: (ctx, v, sel) => Text(
+                v == GameMode.plus ? 'Binarix+' : 'Binarix',
+                style: paperSegmentLabel(ctx, sel),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(l10n.gridSize, style: PaperText.strong(p.ink, size: 17)),
+            const SizedBox(height: 10),
+            PaperSegmented<int>(
+              values: sizes,
+              selected: s,
+              onChanged: onSize,
+              builder: (ctx, v, sel) => Text('$v×$v', style: paperSegmentLabel(ctx, sel)),
+            ),
+            const SizedBox(height: 22),
+            PaperSectionLabel(l10n.difficulty),
+            for (final d in TakuzuDifficulty.values)
+              PaperSettingRow(
+                title: d.localizedLabel(l10n),
+                subtitle: '$s×$s · ${m == GameMode.plus ? 'Binarix+' : 'Binarix'}',
+                trailing: Icon(Icons.arrow_forward, color: p.ink, size: 22),
+                onTap: () => onStart(d),
+              ),
+            const SizedBox(height: 14),
+            Center(
+              child: GestureDetector(
+                onTap: onOpenId,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    l10n.dailyPuzzleOpenWithId,
+                    style: PaperText.monoStyle(p.ink, size: 13).copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: p.ink,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-
-/// Izgara boyutu seçimi — 2×2 düzende 6×6 / 8×8 / 10×10 / 12×12 butonları.
-///
-/// Her butona basıldığında zorluk seçimi için bir dropdown menü açılır.
-/// [savedGridSize] verildiğinde o boyutun butonu "Devam Et" olarak
-/// gösterilir ve [onContinue]'yu tetikler.
-class _DifficultyGrid extends StatelessWidget {
-  final TakuzuDifficulty selected;
-  final int? savedGridSize;
-  final AppLocalizations l10n;
-  final void Function(int gridSize, TakuzuDifficulty difficulty) onStartGame;
-  final VoidCallback onContinue;
-
-  const _DifficultyGrid({
-    required this.selected,
-    required this.savedGridSize,
-    required this.l10n,
-    required this.onStartGame,
-    required this.onContinue,
-  });
-
-  void _showDifficultyMenu(BuildContext context, int gridSize) {
-    final renderBox = context.findRenderObject() as RenderBox;
-    final offset = renderBox.localToGlobal(Offset.zero);
-    final size = renderBox.size;
-
-    final lastIndex = TakuzuDifficulty.values.length - 1;
-
-    showGeneralDialog<TakuzuDifficulty>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Dismiss',
-      barrierColor: Colors.black.withValues(alpha: 0.35),
-      transitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (ctx, anim1, anim2) {
-        return Stack(
-          children: [
-            // Fullscreen GestureDetector to catch taps outside the menu
-            Positioned.fill(
-              child: GestureDetector(
-                onTap: () => Navigator.of(ctx).pop(),
-                behavior: HitTestBehavior.opaque,
-                child: const SizedBox.shrink(),
-              ),
-            ),
-            Positioned(
-              left: offset.dx,
-              top: offset.dy + size.height + 8,
-              child: Material(
-                color: Colors.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(lastIndex + 1, (i) {
-                    final diff = TakuzuDifficulty.values[i];
-                    final itemBg = switch (diff) {
-                      TakuzuDifficulty.easy   => ColorTokens.difficultyEasy,
-                      TakuzuDifficulty.medium => ColorTokens.difficultyMedium,
-                      TakuzuDifficulty.hard   => ColorTokens.difficultyHard,
-                      TakuzuDifficulty.expert => ColorTokens.difficultyExpert,
-                    };
-                    const itemText = Colors.black;
-
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: i == lastIndex ? 0 : 6),
-                      child: Material(
-                        color: itemBg,
-                        borderRadius: BorderRadius.circular(10),
-                        clipBehavior: Clip.antiAlias,
-                        elevation: 4,
-                        shadowColor: Colors.black.withValues(alpha: 0.18),
-                        child: InkWell(
-                          onTap: () => Navigator.of(ctx).pop(diff),
-                          child: Container(
-                            width: size.width,
-                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                            alignment: Alignment.center,
-                            child: Text(
-                              diff.localizedLabel(l10n),
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.labelLarge.copyWith(fontSize: 18, color: itemText),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-      transitionBuilder: (ctx, anim, secAnim, child) {
-        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(begin: const Offset(0, -0.02), end: Offset.zero).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    ).then((selectedDifficulty) {
-      if (selectedDifficulty != null) onStartGame(gridSize, selectedDifficulty);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    Widget card(TakuzuDifficulty d) {
-      final gridSize = _MenuPageState._gridSizeFor(d);
-      final isResume = gridSize == savedGridSize;
-      return Expanded(
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-                child: Builder(
-                builder: (btnContext) {
-                  final isDarkBtn = Theme.of(btnContext).brightness == Brightness.dark;
-                  return ChunkyButton(
-                    label:   isResume ? l10n.continueGame : '$gridSize×$gridSize',
-                    icon:    isResume ? Icons.play_arrow_rounded : Icons.grid_view_rounded,
-                    variant: isResume ? ChunkyButtonVariant.primary : ChunkyButtonVariant.soft,
-                    height:  72,
-                    trailing: isResume
-                        ? null
-                        : Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 18,
-                            color: isDarkBtn ? ColorTokens.onSurfaceDk : ColorTokens.onSurface,
-                          ),
-                    onTap:   isResume
-                        ? onContinue
-                        : () => _showDifficultyMenu(btnContext, gridSize),
-                  );
-                },
-              ),
-        ),
-      );
-    }
-
-    return Column(
-      children: [
-        Row(children: [card(TakuzuDifficulty.easy), card(TakuzuDifficulty.medium)]),
-        const SizedBox(height: Spacing.sm),
-        Row(children: [card(TakuzuDifficulty.hard), card(TakuzuDifficulty.expert)]),
-      ],
     );
   }
 }

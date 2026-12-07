@@ -3,7 +3,6 @@
   "appTitle": "Binarix",
   "navHome": "Главная",
   "navTutorial": "Обучение",
-  "navStatsAchievements": "Статистика и достижения",
   "tutorialChooseKind": "Какое обучение вы хотите посмотреть?",
   "play": "Играть",
   "settings": "Настройки",
@@ -46,7 +45,6 @@
   "playAgain": "Новая игра",
   "colorBlindMode": "Режим для дальтоников",
   "colorBlindModeDescription": "Использовать сине-оранжевую контрастную палитру",
-  "achievements": "Достижения",
   "dailyStreak": "Серия игр",
   "profile": "Профиль",
   "profileGuest": "Гость",
@@ -55,131 +53,6 @@
   "profileSyncNow": "Синхронизировать с облаком",
   "profileSyncSuccess": "Синхронизация завершена",
   "profileSyncFailed": "Ошибка синхронизации",
-  "achievementUnlocked": "Достижение получено!",
-  "achievementCategoryBasic": "Основы",
-  "achievementCategoryPerfection": "Совершенство",
-  "achievementCategorySpeed": "Скорость",
-  "achievementCategoryQuantity": "Количество",
-  "achievementCategoryBinaryPlus": "Binary+",
-  "achievementCategorySecret": "Секрет",
-  "achievement_1_title": "Первый бит",
-  "achievement_1_desc": "Решите свою первую головоломку",
-  "achievement_2_title": "Мастер сетки",
-  "achievement_2_desc": "Завершите головоломку 6×6",
-  "achievement_3_title": "Восьмерная симметрия",
-  "achievement_3_desc": "Завершите головоломку 8×8",
-  "achievement_4_title": "Десять на десять",
-  "achievement_4_desc": "Завершите головоломку 10×10",
-  "achievement_5_title": "Мастер дюжины",
-  "achievement_5_desc": "Завершите головоломку 12×12",
-  "achievement_8_title": "Все размеры",
-  "achievement_8_desc": "Завершите хотя бы одну головоломку каждого размера сетки",
-  "achievement_9_title": "Охотник за сложностью",
-  "achievement_9_desc": "Попробуйте каждый уровень сложности хотя бы раз",
-  "achievement_10_title": "Двоичное путешествие",
-  "achievement_10_desc": "Решите первые 3 головоломки подряд",
-  "achievement_11_title": "Безупречно",
-  "achievement_11_desc": "Решите головоломку, не совершив ни одной ошибки",
-  "achievement_12_title": "Без подсказок",
-  "achievement_12_desc": "Решите головоломку, не используя подсказки",
-  "achievement_13_title": "Чистая логика",
-  "achievement_13_desc": "Решите 12×12 без ошибок и подсказок",
-  "achievement_14_title": "Идеальная серия",
-  "achievement_14_desc": "Решите 5 головоломок подряд без единой ошибки",
-  "achievement_15_title": "Без отката",
-  "achievement_15_desc": "Завершите головоломку, не используя кнопку отмены",
-  "achievement_16_title": "Стальной разум",
-  "achievement_16_desc": "Решите головоломку уровня «Эксперт» без ошибок и подсказок",
-  "achievement_17_title": "Кристальная сетка",
-  "achievement_17_desc": "Решите 10 головоломок подряд без единой ошибки",
-  "achievement_18_title": "Без тени",
-  "achievement_18_desc": "Играйте целую неделю, не совершив ни одной ошибки",
-  "achievement_19_title": "Чистая серия",
-  "achievement_19_desc": "Завершите 25 головоломок без подсказок",
-  "achievement_20_title": "Легенда",
-  "achievement_20_desc": "Решите головоломку 12×12 уровня «Эксперт» без ошибок и подсказок",
-  "achievement_21_title": "Скорость бури",
-  "achievement_21_desc": "Решите 6×6 менее чем за 2 минуты",
-  "achievement_22_title": "Порыв ветра",
-  "achievement_22_desc": "Решите 8×8 менее чем за 5 минут",
-  "achievement_23_title": "Кронос",
-  "achievement_23_desc": "Решите 10×10 менее чем за 10 минут",
-  "achievement_24_title": "Молниеносные пальцы",
-  "achievement_24_desc": "Решите 12×12 менее чем за 15 минут",
-  "achievement_25_title": "Похититель времени",
-  "achievement_25_desc": "Решите 10 головоломок за один день",
-  "achievement_26_title": "Неумолимый",
-  "achievement_26_desc": "Завершите 5 головоломок за 1 час",
-  "achievement_27_title": "Быстрая зачистка",
-  "achievement_27_desc": "Завершите любую головоломку менее чем за 5 минут",
-  "achievement_28_title": "Охотник за секундами",
-  "achievement_28_desc": "Побейте свой личный рекорд для размера сетки 3 раза",
-  "achievement_29_title": "Турбо-бит",
-  "achievement_29_desc": "Завершите лёгкую головоломку менее чем за 20 секунд",
-  "achievement_30_title": "Скорость света",
-  "achievement_30_desc": "Установите личный рекорд на каждом размере сетки",
-  "achievement_31_title": "Первые десять",
-  "achievement_31_desc": "Решите 10 головоломок",
-  "achievement_32_title": "Пятьдесят раз",
-  "achievement_32_desc": "Решите 50 головоломок",
-  "achievement_33_title": "Сотня",
-  "achievement_33_desc": "Решите 100 головоломок",
-  "achievement_34_title": "Пятьсот битов",
-  "achievement_34_desc": "Решите 500 головоломок",
-  "achievement_35_title": "Мастер Binarix",
-  "achievement_35_desc": "Решите 1000 головоломок",
-  "achievement_36_title": "Коллекционер сложности",
-  "achievement_36_desc": "Завершите каждый уровень сложности 10 раз",
-  "achievement_37_title": "Игрок недели",
-  "achievement_37_desc": "Играйте 7 дней подряд",
-  "achievement_38_title": "Целый месяц",
-  "achievement_38_desc": "Играйте 30 дней подряд",
-  "achievement_39_title": "Сезонный",
-  "achievement_39_desc": "Играйте 90 дней подряд",
-  "achievement_40_title": "Ежедневный ритм",
-  "achievement_40_desc": "Решайте головоломку 14 дней подряд",
-  "achievement_41_title": "Исследователь Plus",
-  "achievement_41_desc": "Решите свою первую головоломку Binary+",
-  "achievement_42_title": "Равно или различно",
-  "achievement_42_desc": "Завершите 5 головоломок Binary+",
-  "achievement_43_title": "Мастер символов",
-  "achievement_43_desc": "Завершите головоломку Binary+ без ошибок",
-  "achievement_44_title": "Разрушитель цепей",
-  "achievement_44_desc": "Завершите головоломку Binary+ без подсказок",
-  "achievement_45_title": "Выше ограничений",
-  "achievement_45_desc": "Завершите головоломку Binary+ уровня «Эксперт»",
-  "achievement_46_title": "× и =",
-  "achievement_46_desc": "Решите 25 головоломок Binary+",
-  "achievement_47_title": "Символический мыслитель",
-  "achievement_47_desc": "Завершите все уровни сложности в Binary+",
-  "achievement_48_title": "Чемпион Plus",
-  "achievement_48_desc": "Решите 50 головоломок Binary+",
-  "achievement_49_title": "Нарушитель правил",
-  "achievement_49_desc": "Завершите головоломку Binary+ уровня «Эксперт» менее чем за 5 минут",
-  "achievement_50_title": "Полный комплект",
-  "achievement_50_desc": "Решите головоломку Binary+ 12×12 без ошибок, подсказок и отмен",
-  "achievement_51_title": "Ночная сова",
-  "achievement_51_desc": "Решите головоломку после полуночи",
-  "achievement_52_title": "Ранняя пташка",
-  "achievement_52_desc": "Играйте до 6 утра",
-  "achievement_53_title": "Никогда не сдавайся",
-  "achievement_53_desc": "Сбросьте одну и ту же головоломку 5 раз",
-  "achievement_54_title": "Настойчивый",
-  "achievement_54_desc": "Завершите головоломку спустя 30 минут",
-  "achievement_55_title": "Новогодняя головоломка",
-  "achievement_55_desc": "Сыграйте 1 января",
-  "achievement_56_title": "Бит на день рождения",
-  "achievement_56_desc": "Решите головоломку в свой день рождения",
-  "achievement_57_title": "Быстрый выход",
-  "achievement_57_desc": "Выйдите из головоломки в течение 10 секунд",
-  "achievement_58_title": "Идеальная неделя",
-  "achievement_58_desc": "Решайте головоломку каждый день в течение 7 дней недели",
-  "achievement_59_title": "Бесконечный цикл",
-  "achievement_59_desc": "Сыграйте на одном размере сетки 50 раз",
-  "achievement_60_title": "Дух Logiko",
-  "achievement_60_desc": "Разблокируйте все остальные достижения",
-  "achievement_61_title": "Преданный решатель",
-  "achievement_61_desc": "Решайте ежедневную головоломку 30 дней подряд",
   "infoPanelTitle": "О головоломке",
   "infoPanelSize": "Размер",
   "infoPanelDifficulty": "Сложность",
@@ -187,11 +60,19 @@
   "infoPanelModeStandard": "Стандарт",
   "infoPanelProgress": "{percent}% завершено",
   "@infoPanelProgress": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelMoves": "{count} ходов",
   "@infoPanelMoves": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelRulesTitle": "Правила",
   "infoPanelRule1": "Не более 2 одинаковых символов подряд в строке или столбце.",
@@ -206,7 +87,6 @@
   "infoPanelHintConsecutive": "Важный совет: 3 одинаковых символа не могут стоять рядом — помните правило!",
   "infoPanelHintEquality": "Проверка баланса: в каждой строке должно быть поровну каждого символа.",
   "infoPanelHintBinaryPlus": "Обращайте внимание на знаки '=' — эти клетки должны совпадать.",
-  "infoPanelAchievementEncouragement": "Пока без ошибок — вы близки к достижению «Безупречно»!",
   "infoPanelOk": "ОК",
   "win_title_lightning": "Молниеносный гений! ⚡",
   "win_title_perfect": "Безупречная логика! 🧠",
@@ -218,10 +98,18 @@
   "shareMessageWithImage": "{title}! 🏆 Я решил эту непростую головоломку {gridSize} {mode} за {time} в Binarix. Вот моё доказательство! #Binarix",
   "@shareMessageWithImage": {
     "placeholders": {
-      "title":    { "type": "String" },
-      "gridSize": { "type": "String" },
-      "mode":     { "type": "String" },
-      "time":     { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "shareSuccess": "Успешно отправлено!",
@@ -240,28 +128,23 @@
   "settingsSectionNotifications": "УВЕДОМЛЕНИЯ",
   "settingsSectionPreferences": "ПРЕДПОЧТЕНИЯ И ПОМОЩЬ",
   "settingsSectionAbout": "О ПРИЛОЖЕНИИ",
-
   "dailyReminderToggleLabel": "Напоминание о ежедневной головоломке",
   "dailyReminderPermissionDenied": "Разрешение на уведомления отклонено. Вы можете включить его в системных настройках.",
   "dailyReminderTimeLabel": "Время напоминания",
   "dailyReminderTimePickerTitle": "В какое время присылать напоминание?",
   "dailyReminderBatteryWarning": "Чтобы напоминание приходило вовремя, рекомендуется отключить оптимизацию батареи для этого приложения.",
   "dailyReminderBatteryButton": "Открыть настройки батареи",
-
   "themeLight": "Светлая",
   "themeDark": "Тёмная",
   "themeSystem": "Системная",
-
   "settingsShareApp": "Поделиться с друзьями",
   "settingsRateApp": "Оценить приложение",
   "settingsPrivacyPolicy": "Политика конфиденциальности",
   "settingsVersion": "Версия",
-
   "settingsAppearance": "Внешний вид",
   "settingsGameplay": "Игровой процесс",
   "settingsApp": "Приложение",
   "about": "О приложении",
-
   "violationConsecutive": "Нарушение: три одинаковых значения подряд не допускаются!",
   "violationImbalance": "Нарушение: в каждой строке/столбце должно быть поровну 0 и 1!",
   "violationDuplicate": "Нарушение: две одинаковые строки или столбца не допускаются!",
@@ -270,56 +153,78 @@
   "violationConsecutiveAt": "{lineType} {index}: три {value} подряд не допускаются.",
   "@violationConsecutiveAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "value": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
     }
   },
   "violationImbalanceAt": "{lineType} {index}: количество 0 и 1 не совпадает.",
   "@violationImbalanceAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
     }
   },
   "violationDuplicateAt": "{lineType} {index} совпадает с {lineType} {otherIndex}.",
   "@violationDuplicateAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "otherIndex": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "otherIndex": {
+        "type": "int"
+      }
     }
   },
   "violationMoreCount": "(+ещё {count})",
   "@violationMoreCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "showErrorsNoneFound": "Нарушений правил не найдено.",
-
   "errorsFoundCount": "{count, plural, one{Найдена {count} ошибка} few{Найдено {count} ошибки} many{Найдено {count} ошибок} other{Найдено {count} ошибок}}",
   "@errorsFoundCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "timerSemanticLabel": "Длительность: {minutes} минут {seconds} секунд",
   "@timerSemanticLabel": {
     "placeholders": {
-      "minutes": { "type": "String" },
-      "seconds": { "type": "String" }
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
-
   "streakDays": "серия {streak} дней",
   "@streakDays": {
     "placeholders": {
-      "streak": { "type": "int" }
+      "streak": {
+        "type": "int"
+      }
     }
   },
-
   "continueGame": "Продолжить",
   "newGame": "Новая игра",
   "discardSavedGameTitle": "Текущая игра будет удалена",
@@ -328,32 +233,25 @@
   "notPlayed": "Не играли",
   "consistency": "Постоянство",
   "puzzlesUnit": "головоломок",
-
-  "profileLevel": "Уровень",
-  "levelUpTitle": "Новый уровень!",
-  "nextLevelIn": "{count} головоломок до следующего уровня",
-  "@nextLevelIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "shareError": "Ошибка: не удалось поделиться.",
   "strategyHint": "Стратегическая подсказка...",
   "infoTooltip": "Инфо",
   "zenModeTooltip": "Дзен-режим",
-
   "cellEmpty": "Пустая клетка",
   "cellFixedLabel": "Фиксированная клетка: {v}",
   "@cellFixedLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "cellValueLabel": "Клетка: {v}",
   "@cellValueLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "rewardedAdFailed": "Не удалось загрузить рекламу. Пожалуйста, попробуйте ещё раз.",
@@ -374,27 +272,23 @@
   "rewardedAdLoading": "Загрузка рекламы...",
   "rewardedAdDialogCancel": "Отмена",
   "allRightsReserved": "Все права защищены.",
-
   "dailyPuzzle": "Ежедневная головоломка",
   "dailyPuzzlesTitle": "Ежедневные головоломки",
   "dailyPuzzleMonthProgress": "{completed}/{total} завершено",
   "@dailyPuzzleMonthProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "dailyPuzzleMedalsSection": "Медали",
   "dailyPuzzleFutureLocked": "Эта головоломка ещё недоступна",
-
-  "dailyPuzzleStartStreak": "Начните свою серию!",
-  "dailyPuzzleKeepStreak": "Решите сегодняшнюю головоломку!",
-  "dailyPuzzleComeBackTomorrow": "Возвращайтесь завтра",
   "dailyPuzzleDayUnit": "дней подряд",
   "dailyPuzzleOpenWithId": "Открыть по ID",
-  "dailyPuzzleOpenWithIdSubtitle": "Играйте в любую головоломку, введя ID",
-  "dailyPuzzleIdResumeSubtitle": "Вернитесь к незавершённой головоломке",
-
   "dailyReminderDialogTitle": "Отправить напоминание?",
   "dailyReminderDialogMessage": "Хотите получить напоминание о завтрашней головоломке?",
   "dailyReminderYes": "Да",
@@ -403,32 +297,49 @@
   "dailyReminderNotificationBody": "Вы уже решили сегодняшнюю головоломку? 🔥 Не теряйте свою серию!",
   "dailyReminderNotificationBodyStreak": "У вас серия из {days} дней — сыграйте сегодня, иначе потеряете её! 🔥",
   "@dailyReminderNotificationBodyStreak": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dailyReminderNotificationBodyBroken": "Ваша серия прервалась, но не переживайте! Начните прямо сейчас и запустите новую сегодня. 🔥",
-
   "streakMilestoneTitle": "Поздравляем! 🎉",
   "streakMilestone7Body": "Вы решали ежедневную головоломку {days} дней подряд! Награда: +3 подсказки.",
   "@streakMilestone7Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "streakMilestone30Body": "{days} дней! Вы получили значок «Преданный решатель».",
+  "streakMilestone30Body": "{days} дней подряд! Вот это упорство.",
   "@streakMilestone30Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "streakMilestoneButton": "Отлично!",
-
   "socialComparisonFasterThan": "Вы были быстрее, чем {percent}% сегодняшних игроков!",
   "@socialComparisonFasterThan": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
-
   "weeklyGoal": "Цель недели",
   "weeklyGoalProgress": "{count} / {goal} головоломок",
   "@weeklyGoalProgress": {
     "placeholders": {
-      "count": { "type": "int" },
-      "goal":  { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "weeklyGoalDone": "Выполнено!",
@@ -462,8 +373,12 @@
   "tutorialRule1ErrorCount": "Сейчас {zeros}×0 и {ones}×1 — каждого значения нужно ровно 2.",
   "@tutorialRule1ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule1ErrorConsecutive": "Три одинаковые цифры подряд нарушают правила — попробуйте другую комбинацию.",
@@ -475,8 +390,12 @@
   "tutorialRule3ErrorCount": "Во второй строке {zeros}×0 и {ones}×1 — каждого значения нужно 2.",
   "@tutorialRule3ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule3ErrorConsecutive": "Во второй строке три одинаковые цифры подряд — это не допускается.",
@@ -503,5 +422,52 @@
   "tutorialPlusFinishTitle": "Вы готовы к Binarix+!",
   "tutorialPlusFinishRule1": "Клетки, соединённые '=', должны иметь одинаковое значение.",
   "tutorialPlusFinishRule2": "Клетки, соединённые '×', должны иметь разные значения.",
-  "tutorialPlusFinishRule3": "Классические правила Takuzu по-прежнему действуют."
+  "tutorialPlusFinishRule3": "Классические правила Takuzu по-прежнему действуют.",
+  "navPlay": "Играть",
+  "navArchive": "Архив",
+  "todaysPuzzle": "Головоломка дня",
+  "startPuzzle": "Начать",
+  "solvedToday": "Решено",
+  "modeLabel": "Режим",
+  "archiveSolvedCount": "Решено дней: {solved}/{total}",
+  "legendSolved": "Решено",
+  "legendMissed": "Пропущено",
+  "legendToday": "Сегодня",
+  "todayShort": "сегодня",
+  "archiveMissedBody": "Вы пропустили этот день — не страшно. Головоломки из архива можно решать в любое время.",
+  "archiveSolvedBody": "Вы уже решили эту головоломку. Можно сыграть ещё раз в любое время.",
+  "archiveTodayBody": "Сегодняшняя головоломка ждёт вас.",
+  "archiveFutureBody": "Эта головоломка ещё не вышла.",
+  "solveNow": "Решить",
+  "statsSolved": "решено",
+  "statsDayStreak": "дней подряд",
+  "statsErrorFree": "без ошибок",
+  "statsLongestStreak": "Ваша самая длинная серия: {n} дн.",
+  "statsKeepGoing": "Решайте ежедневную головоломку, чтобы продолжить её.",
+  "statsLast7Days": "Последние 7 дней · время решения",
+  "minutesShort": "{n} мин",
+  "statsLevelCol": "Уровень",
+  "statsSolvedCol": "Решено",
+  "statsBestCol": "Лучшее",
+  "statsAverageCol": "Среднее",
+  "sectionGame": "Игра",
+  "sectionAppearance": "Оформление",
+  "sectionReminder": "Напоминание",
+  "sectionMore": "Другое",
+  "digitSize": "Размер цифр",
+  "digitNormal": "Обычный",
+  "digitLarge": "Крупный",
+  "showTimerSubtitle": "Время учитывается, даже если скрыто",
+  "soundSubtitle": "Звуки нажатий и завершения",
+  "hapticSubtitle": "Лёгкая вибрация при каждом ходе",
+  "colorBlindSubtitle": "Формы и толщина различают 0 и 1",
+  "dailyReminderTitle": "Ежедневное напоминание",
+  "dailyReminderSubtitle": "Каждый день в {time} · когда выходит новая головоломка",
+  "profileSubtitle": "Аккаунт и синхронизация",
+  "howToPlaySubtitle": "Правила Binarix и Binarix+",
+  "filledCount": "Заполнено: {filled}/{total}",
+  "stepOf": "Шаг {n}/{total}",
+  "nextStep": "Далее",
+  "prevStep": "Назад",
+  "unfinishedGame": "Незаконченная игра"
 }

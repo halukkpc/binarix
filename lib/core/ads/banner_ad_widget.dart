@@ -6,7 +6,8 @@ import 'package:binarix/core/ads/purchase_service.dart';
 
 /// Ekran genişliğine uyarlanan (anchored adaptive) banner reklam.
 ///
-/// Yüklenene kadar ve yüklenemezse hiç yer kaplamaz; "Reklamları Kaldır"
+/// Reklamın yeri, boyutu bilinir bilinmez (reklam gelmeden önce) ayrılır —
+/// reklam sonradan yüklendiğinde ekran yukarı kaymaz. "Reklamları Kaldır"
 /// satın alındıysa veya release banner kimliği henüz girilmediyse
 /// ([AdService.bannerAdUnitId] boşsa) hiç reklam isteği atmaz.
 class BannerAdWidget extends StatefulWidget {
@@ -18,6 +19,9 @@ class BannerAdWidget extends StatefulWidget {
 
 class _BannerAdWidgetState extends State<BannerAdWidget> {
   BannerAd? _ad;
+
+  /// Ayrılan alanın boyutu — reklam yüklenmeden önce de geçerlidir.
+  AdSize? _size;
   bool _loaded      = false;
   bool _loadStarted = false;
 
@@ -43,6 +47,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     final width = MediaQuery.of(context).size.width.truncate();
     final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (!mounted || size == null) return;
+    if (_size != size) setState(() => _size = size);
 
     final ad = BannerAd(
       adUnitId: adUnitId,
@@ -85,15 +90,17 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   Widget build(BuildContext context) {
     // adsRemoved oturum ortasında true olabilir (satın alma tamamlandığında);
     // bir sonraki rebuild'de banner kendiliğinden gizlenir.
-    if (!_loaded || _ad == null || PurchaseService.instance.adsRemoved) {
+    final size = _size;
+    if (size == null || PurchaseService.instance.adsRemoved) {
       return const SizedBox.shrink();
     }
+    // Reklam gelene (ya da yeniden denenene) kadar alan boş tutulur.
     return SafeArea(
       top: false,
       child: SizedBox(
-        width:  _ad!.size.width.toDouble(),
-        height: _ad!.size.height.toDouble(),
-        child:  AdWidget(ad: _ad!),
+        width:  size.width.toDouble(),
+        height: size.height.toDouble(),
+        child:  _loaded && _ad != null ? AdWidget(ad: _ad!) : null,
       ),
     );
   }

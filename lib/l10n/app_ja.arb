@@ -3,7 +3,6 @@
   "appTitle": "Binarix",
   "navHome": "ホーム",
   "navTutorial": "チュートリアル",
-  "navStatsAchievements": "統計と実績",
   "tutorialChooseKind": "どのチュートリアルを見ますか？",
   "play": "プレイ",
   "settings": "設定",
@@ -46,7 +45,6 @@
   "playAgain": "新しいゲーム",
   "colorBlindMode": "色覚サポートモード",
   "colorBlindModeDescription": "青／オレンジの高コントラスト配色を使用",
-  "achievements": "実績",
   "dailyStreak": "連続プレイ",
   "profile": "プロフィール",
   "profileGuest": "ゲスト",
@@ -55,131 +53,6 @@
   "profileSyncNow": "クラウドに同期",
   "profileSyncSuccess": "同期完了",
   "profileSyncFailed": "同期に失敗しました",
-  "achievementUnlocked": "実績を解除しました！",
-  "achievementCategoryBasic": "基本",
-  "achievementCategoryPerfection": "完璧",
-  "achievementCategorySpeed": "スピード",
-  "achievementCategoryQuantity": "量",
-  "achievementCategoryBinaryPlus": "Binary+",
-  "achievementCategorySecret": "シークレット",
-  "achievement_1_title": "最初のビット",
-  "achievement_1_desc": "最初のパズルを解く",
-  "achievement_2_title": "グリッドマスター",
-  "achievement_2_desc": "6×6のパズルをクリアする",
-  "achievement_3_title": "八重の対称",
-  "achievement_3_desc": "8×8のパズルをクリアする",
-  "achievement_4_title": "テン・バイ・テン",
-  "achievement_4_desc": "10×10のパズルをクリアする",
-  "achievement_5_title": "ダースマスター",
-  "achievement_5_desc": "12×12のパズルをクリアする",
-  "achievement_8_title": "全サイズ制覇",
-  "achievement_8_desc": "各グリッドサイズのパズルを少なくとも1つクリアする",
-  "achievement_9_title": "難易度ハンター",
-  "achievement_9_desc": "すべての難易度を少なくとも一度ずつ試す",
-  "achievement_10_title": "バイナリの旅",
-  "achievement_10_desc": "最初の3つのパズルを連続で解く",
-  "achievement_11_title": "ノーミス",
-  "achievement_11_desc": "一度もミスせずにパズルを解く",
-  "achievement_12_title": "ヒントなし",
-  "achievement_12_desc": "ヒントを使わずにパズルを解く",
-  "achievement_13_title": "純粋な論理",
-  "achievement_13_desc": "ミスもヒントもなしで12×12を解く",
-  "achievement_14_title": "パーフェクト連続",
-  "achievement_14_desc": "5つのパズルを連続でノーミスで解く",
-  "achievement_15_title": "後戻りなし",
-  "achievement_15_desc": "元に戻すボタンを使わずにパズルを終える",
-  "achievement_16_title": "鋼の精神",
-  "achievement_16_desc": "ミスもヒントもなしでエキスパートパズルを解く",
-  "achievement_17_title": "クリスタルグリッド",
-  "achievement_17_desc": "10のパズルを連続でノーミスで解く",
-  "achievement_18_title": "影なし",
-  "achievement_18_desc": "1週間まるごとミスなしでプレイする",
-  "achievement_19_title": "純粋な連続",
-  "achievement_19_desc": "ヒントを使わずに25のパズルをクリアする",
-  "achievement_20_title": "レジェンド",
-  "achievement_20_desc": "ミスもヒントもなしで12×12のエキスパートパズルを解く",
-  "achievement_21_title": "嵐の速さ",
-  "achievement_21_desc": "6×6を2分未満で解く",
-  "achievement_22_title": "疾風",
-  "achievement_22_desc": "8×8を5分未満で解く",
-  "achievement_23_title": "クロノス",
-  "achievement_23_desc": "10×10を10分未満で解く",
-  "achievement_24_title": "稲妻の指",
-  "achievement_24_desc": "12×12を15分未満で解く",
-  "achievement_25_title": "時間泥棒",
-  "achievement_25_desc": "1日で10のパズルを解く",
-  "achievement_26_title": "止まらない",
-  "achievement_26_desc": "1時間以内に5つのパズルをクリアする",
-  "achievement_27_title": "クイッククリア",
-  "achievement_27_desc": "どのパズルでも5分未満で終える",
-  "achievement_28_title": "秒のハンター",
-  "achievement_28_desc": "あるグリッドサイズの自己記録を3回更新する",
-  "achievement_29_title": "ターボビット",
-  "achievement_29_desc": "かんたんパズルを20秒未満で終える",
-  "achievement_30_title": "光速",
-  "achievement_30_desc": "すべてのグリッドサイズで自己記録を出す",
-  "achievement_31_title": "最初の10",
-  "achievement_31_desc": "10のパズルを解く",
-  "achievement_32_title": "50回",
-  "achievement_32_desc": "50のパズルを解く",
-  "achievement_33_title": "センチュリー",
-  "achievement_33_desc": "100のパズルを解く",
-  "achievement_34_title": "500ビット",
-  "achievement_34_desc": "500のパズルを解く",
-  "achievement_35_title": "Binarixマスター",
-  "achievement_35_desc": "1000のパズルを解く",
-  "achievement_36_title": "難易度コレクター",
-  "achievement_36_desc": "各難易度を10回ずつクリアする",
-  "achievement_37_title": "今週のプレイヤー",
-  "achievement_37_desc": "7日連続でプレイする",
-  "achievement_38_title": "1か月続けて",
-  "achievement_38_desc": "30日連続でプレイする",
-  "achievement_39_title": "シーズン通し",
-  "achievement_39_desc": "90日連続でプレイする",
-  "achievement_40_title": "毎日のリズム",
-  "achievement_40_desc": "14日連続でパズルを解く",
-  "achievement_41_title": "プラス探検家",
-  "achievement_41_desc": "最初のBinary+パズルを解く",
-  "achievement_42_title": "同じか、違うか",
-  "achievement_42_desc": "5つのBinary+パズルをクリアする",
-  "achievement_43_title": "シンボルマスター",
-  "achievement_43_desc": "ミスなしでBinary+パズルをクリアする",
-  "achievement_44_title": "チェーンブレイカー",
-  "achievement_44_desc": "ヒントを使わずにBinary+パズルを終える",
-  "achievement_45_title": "制約を超えて",
-  "achievement_45_desc": "Binary+エキスパートパズルをクリアする",
-  "achievement_46_title": "×と=",
-  "achievement_46_desc": "25のBinary+パズルを解く",
-  "achievement_47_title": "記号の思考家",
-  "achievement_47_desc": "Binary+のすべての難易度をクリアする",
-  "achievement_48_title": "プラスチャンピオン",
-  "achievement_48_desc": "50のBinary+パズルを解く",
-  "achievement_49_title": "ルールブレイカー",
-  "achievement_49_desc": "Binary+エキスパートパズルを5分未満で終える",
-  "achievement_50_title": "フルパッケージ",
-  "achievement_50_desc": "ミス・ヒント・元に戻すなしで12×12のBinary+パズルを解く",
-  "achievement_51_title": "夜ふかし",
-  "achievement_51_desc": "深夜0時以降にパズルを解く",
-  "achievement_52_title": "早起き",
-  "achievement_52_desc": "午前6時より前にプレイする",
-  "achievement_53_title": "あきらめない",
-  "achievement_53_desc": "同じパズルを5回リセットする",
-  "achievement_54_title": "粘り強い",
-  "achievement_54_desc": "30分後にパズルをクリアする",
-  "achievement_55_title": "新年のパズル",
-  "achievement_55_desc": "1月1日にプレイする",
-  "achievement_56_title": "誕生日ビット",
-  "achievement_56_desc": "誕生日にパズルを解く",
-  "achievement_57_title": "クイック退出",
-  "achievement_57_desc": "10秒以内にパズルを退出する",
-  "achievement_58_title": "パーフェクトウィーク",
-  "achievement_58_desc": "1週間で7日間毎日パズルを解く",
-  "achievement_59_title": "無限ループ",
-  "achievement_59_desc": "同じグリッドサイズを50回プレイする",
-  "achievement_60_title": "Logikoの精神",
-  "achievement_60_desc": "他のすべての実績を解除する",
-  "achievement_61_title": "熱心な解答者",
-  "achievement_61_desc": "デイリーパズルを30日連続で解く",
   "infoPanelTitle": "パズル情報",
   "infoPanelSize": "サイズ",
   "infoPanelDifficulty": "難易度",
@@ -187,11 +60,19 @@
   "infoPanelModeStandard": "スタンダード",
   "infoPanelProgress": "{percent}% 完了",
   "@infoPanelProgress": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelMoves": "{count} 手",
   "@infoPanelMoves": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelRulesTitle": "ルール",
   "infoPanelRule1": "同じ記号を行や列に3つ以上連続させてはいけません。",
@@ -206,7 +87,6 @@
   "infoPanelHintConsecutive": "重要なヒント：同じ記号3つは隣接できません。ルールを思い出して！",
   "infoPanelHintEquality": "バランスチェック：各行は各記号を同じ数だけ持つ必要があります。",
   "infoPanelHintBinaryPlus": "'=' の記号に注目 — これらのマスは互いに一致する必要があります。",
-  "infoPanelAchievementEncouragement": "まだノーミス — 実績「ノーミス」まであと少し！",
   "infoPanelOk": "OK",
   "win_title_lightning": "電光石火の天才！ ⚡",
   "win_title_perfect": "完璧な論理！ 🧠",
@@ -218,10 +98,18 @@
   "shareMessageWithImage": "{title}！ 🏆 この手ごわい {gridSize} {mode} パズルをBinarixで {time} で解きました。これが証拠です！ #Binarix",
   "@shareMessageWithImage": {
     "placeholders": {
-      "title":    { "type": "String" },
-      "gridSize": { "type": "String" },
-      "mode":     { "type": "String" },
-      "time":     { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "shareSuccess": "シェアしました！",
@@ -240,28 +128,23 @@
   "settingsSectionNotifications": "通知",
   "settingsSectionPreferences": "設定とヘルプ",
   "settingsSectionAbout": "アプリについて",
-
   "dailyReminderToggleLabel": "デイリーパズルのリマインダー",
   "dailyReminderPermissionDenied": "通知の許可が拒否されました。システム設定で有効にできます。",
   "dailyReminderTimeLabel": "リマインダーの時刻",
   "dailyReminderTimePickerTitle": "何時にリマインダーを受け取りますか？",
   "dailyReminderBatteryWarning": "リマインダーを時間どおりに受け取るため、このアプリのバッテリー最適化をオフにすることをおすすめします。",
   "dailyReminderBatteryButton": "バッテリー設定を開く",
-
   "themeLight": "ライト",
   "themeDark": "ダーク",
   "themeSystem": "システム",
-
   "settingsShareApp": "友達にシェア",
   "settingsRateApp": "アプリを評価",
   "settingsPrivacyPolicy": "プライバシーポリシー",
   "settingsVersion": "バージョン",
-
   "settingsAppearance": "外観",
   "settingsGameplay": "ゲームプレイ",
   "settingsApp": "アプリ",
   "about": "アプリについて",
-
   "violationConsecutive": "違反：同じ値を3つ連続させることはできません！",
   "violationImbalance": "違反：各行・各列には0と1が同じ数だけ必要です！",
   "violationDuplicate": "違反：同じ行や列が2つあってはいけません！",
@@ -270,56 +153,78 @@
   "violationConsecutiveAt": "{lineType}{index}：{value} が3つ連続することはできません。",
   "@violationConsecutiveAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "value": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
     }
   },
   "violationImbalanceAt": "{lineType}{index}：0と1の数が同じではありません。",
   "@violationImbalanceAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
     }
   },
   "violationDuplicateAt": "{lineType}{index} は {lineType}{otherIndex} と同じです。",
   "@violationDuplicateAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "otherIndex": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "otherIndex": {
+        "type": "int"
+      }
     }
   },
   "violationMoreCount": "（他 +{count}）",
   "@violationMoreCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "showErrorsNoneFound": "ルール違反は見つかりませんでした。",
-
   "errorsFoundCount": "{count, plural, other{{count} 件のエラーが見つかりました}}",
   "@errorsFoundCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "timerSemanticLabel": "経過時間：{minutes} 分 {seconds} 秒",
   "@timerSemanticLabel": {
     "placeholders": {
-      "minutes": { "type": "String" },
-      "seconds": { "type": "String" }
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
-
   "streakDays": "{streak}日連続",
   "@streakDays": {
     "placeholders": {
-      "streak": { "type": "int" }
+      "streak": {
+        "type": "int"
+      }
     }
   },
-
   "continueGame": "続ける",
   "newGame": "新しいゲーム",
   "discardSavedGameTitle": "現在のゲームは削除されます",
@@ -328,32 +233,25 @@
   "notPlayed": "未プレイ",
   "consistency": "継続率",
   "puzzlesUnit": "パズル",
-
-  "profileLevel": "レベル",
-  "levelUpTitle": "レベルアップ！",
-  "nextLevelIn": "次のレベルまであと {count} パズル",
-  "@nextLevelIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "shareError": "エラー：シェアに失敗しました。",
   "strategyHint": "戦略のヒント...",
   "infoTooltip": "情報",
   "zenModeTooltip": "禅モード",
-
   "cellEmpty": "空のマス",
   "cellFixedLabel": "固定マス：{v}",
   "@cellFixedLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "cellValueLabel": "マス：{v}",
   "@cellValueLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "rewardedAdFailed": "広告を読み込めませんでした。もう一度お試しください。",
@@ -374,27 +272,23 @@
   "rewardedAdLoading": "広告を読み込み中...",
   "rewardedAdDialogCancel": "キャンセル",
   "allRightsReserved": "全著作権所有。",
-
   "dailyPuzzle": "デイリーパズル",
   "dailyPuzzlesTitle": "デイリーパズル",
   "dailyPuzzleMonthProgress": "{completed}/{total} 完了",
   "@dailyPuzzleMonthProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "dailyPuzzleMedalsSection": "メダル",
   "dailyPuzzleFutureLocked": "このパズルはまだ利用できません",
-
-  "dailyPuzzleStartStreak": "連続記録を始めよう！",
-  "dailyPuzzleKeepStreak": "今日のパズルを解こう！",
-  "dailyPuzzleComeBackTomorrow": "また明日来てね",
   "dailyPuzzleDayUnit": "日連続",
   "dailyPuzzleOpenWithId": "IDで開く",
-  "dailyPuzzleOpenWithIdSubtitle": "IDを入力してどのパズルでもプレイ",
-  "dailyPuzzleIdResumeSubtitle": "未完了のパズルに戻る",
-
   "dailyReminderDialogTitle": "リマインダーを送りますか？",
   "dailyReminderDialogMessage": "明日のパズルのリマインダーを受け取りますか？",
   "dailyReminderYes": "はい",
@@ -403,32 +297,49 @@
   "dailyReminderNotificationBody": "今日のパズルはもう解きましたか？ 🔥 連続記録を切らさないで！",
   "dailyReminderNotificationBodyStreak": "{days}日連続中です — 今日プレイしないと途切れてしまいます！ 🔥",
   "@dailyReminderNotificationBodyStreak": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dailyReminderNotificationBodyBroken": "連続記録は途切れましたが、心配いりません！今すぐ始めて、今日から新しい記録をスタート。 🔥",
-
   "streakMilestoneTitle": "おめでとう！ 🎉",
   "streakMilestone7Body": "デイリーパズルを {days} 日連続で解きました！報酬：ヒント +3。",
   "@streakMilestone7Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "streakMilestone30Body": "{days} 日達成！「熱心な解答者」バッジを獲得しました。",
+  "streakMilestone30Body": "{days}日連続！すばらしい継続力です。",
   "@streakMilestone30Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "streakMilestoneButton": "すごい！",
-
   "socialComparisonFasterThan": "今日のプレイヤーの {percent}% より速くクリアしました！",
   "@socialComparisonFasterThan": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
-
   "weeklyGoal": "週間目標",
   "weeklyGoalProgress": "{count} / {goal} パズル",
   "@weeklyGoalProgress": {
     "placeholders": {
-      "count": { "type": "int" },
-      "goal":  { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "weeklyGoalDone": "達成！",
@@ -462,8 +373,12 @@
   "tutorialRule1ErrorCount": "現在 {zeros}×0 と {ones}×1 です — 各値がちょうど2つ必要です。",
   "@tutorialRule1ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule1ErrorConsecutive": "同じ数字が3つ連続するとルール違反です — 別の組み合わせを試してください。",
@@ -475,8 +390,12 @@
   "tutorialRule3ErrorCount": "2行目は {zeros}×0 と {ones}×1 です — 各値が2つ必要です。",
   "@tutorialRule3ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule3ErrorConsecutive": "2行目に同じ数字が3つ連続しています — それは許されません。",
@@ -503,5 +422,52 @@
   "tutorialPlusFinishTitle": "Binarix+の準備完了！",
   "tutorialPlusFinishRule1": "'=' でつながったマスは同じ値でなければなりません。",
   "tutorialPlusFinishRule2": "'×' でつながったマスは異なる値でなければなりません。",
-  "tutorialPlusFinishRule3": "古典的なTakuzuのルールも引き続き適用されます。"
+  "tutorialPlusFinishRule3": "古典的なTakuzuのルールも引き続き適用されます。",
+  "navPlay": "プレイ",
+  "navArchive": "アーカイブ",
+  "todaysPuzzle": "今日のパズル",
+  "startPuzzle": "スタート",
+  "solvedToday": "解決済み",
+  "modeLabel": "モード",
+  "archiveSolvedCount": "{solved}/{total}日 解決",
+  "legendSolved": "解決",
+  "legendMissed": "未プレイ",
+  "legendToday": "今日",
+  "todayShort": "今日",
+  "archiveMissedBody": "この日は見逃しました。アーカイブのパズルはいつでも解けます。",
+  "archiveSolvedBody": "このパズルは解決済みです。いつでももう一度遊べます。",
+  "archiveTodayBody": "今日のパズルがあなたを待っています。",
+  "archiveFutureBody": "このパズルはまだ公開されていません。",
+  "solveNow": "今すぐ解く",
+  "statsSolved": "解決",
+  "statsDayStreak": "日連続",
+  "statsErrorFree": "ノーミス",
+  "statsLongestStreak": "最長連続記録は{n}日です。",
+  "statsKeepGoing": "デイリーパズルを解いて記録を伸ばしましょう。",
+  "statsLast7Days": "直近7日間 · 解答時間",
+  "minutesShort": "{n}分",
+  "statsLevelCol": "難易度",
+  "statsSolvedCol": "解決数",
+  "statsBestCol": "ベスト",
+  "statsAverageCol": "平均",
+  "sectionGame": "ゲーム",
+  "sectionAppearance": "外観",
+  "sectionReminder": "リマインダー",
+  "sectionMore": "その他",
+  "digitSize": "数字のサイズ",
+  "digitNormal": "標準",
+  "digitLarge": "大",
+  "showTimerSubtitle": "オフでも時間は記録されます",
+  "soundSubtitle": "タップ音と完成音",
+  "hapticSubtitle": "操作ごとに軽く振動",
+  "colorBlindSubtitle": "形と太さで0と1を区別",
+  "dailyReminderTitle": "毎日のリマインダー",
+  "dailyReminderSubtitle": "毎日 {time} · 新しいパズルの公開時",
+  "profileSubtitle": "アカウントと同期",
+  "howToPlaySubtitle": "BinarixとBinarix+のルール",
+  "filledCount": "{filled}/{total} 入力済み",
+  "stepOf": "ステップ {n}/{total}",
+  "nextStep": "次へ",
+  "prevStep": "戻る",
+  "unfinishedGame": "途中のゲーム"
 }

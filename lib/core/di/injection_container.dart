@@ -12,6 +12,7 @@ import 'package:path/path.dart' as path;
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/hint_wallet_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
+import 'package:binarix/core/services/play_stats_service.dart';
 import 'package:binarix/core/services/social_comparison_service.dart';
 import 'package:binarix/core/sync/sync_service.dart';
 import 'package:binarix/engine/takuzu_generator.dart';
@@ -29,7 +30,6 @@ import 'package:binarix/features/game/domain/usecases/get_hint.dart';
 import 'package:binarix/features/game/domain/usecases/load_saved_session.dart';
 import 'package:binarix/features/game/domain/usecases/validate_move.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
-import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/statistics/domain/usecases/get_scores.dart';
 import 'package:binarix/features/statistics/domain/usecases/get_all_scores.dart';
@@ -126,7 +126,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => DailyPuzzleService(sl<SharedPreferences>()));
   sl.registerLazySingleton(() => HintWalletService(sl<SharedPreferences>()));
   sl.registerLazySingleton(() => SocialComparisonService(sl<FirebaseFirestore>()));
-  sl.registerLazySingleton(() => AchievementCubit(sl<SharedPreferences>()));
+  sl.registerLazySingleton(() => PlayStatsService(sl<SharedPreferences>()));
   sl.registerFactory(() => StatisticsCubit(sl<GetAllScores>()));
 
   // ── Bildirimler ───────────────────────────────────────

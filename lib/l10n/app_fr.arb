@@ -3,7 +3,6 @@
   "appTitle": "Binarix",
   "navHome": "Accueil",
   "navTutorial": "Tuto",
-  "navStatsAchievements": "Statistiques et succès",
   "tutorialChooseKind": "Quel tutoriel souhaitez-vous voir ?",
   "play": "Jouer",
   "settings": "Paramètres",
@@ -46,7 +45,6 @@
   "playAgain": "Nouvelle partie",
   "colorBlindMode": "Mode daltonien",
   "colorBlindModeDescription": "Utiliser une palette contrastée bleu/orange",
-  "achievements": "Succès",
   "dailyStreak": "Série de jeu",
   "profile": "Profil",
   "profileGuest": "Invité",
@@ -55,131 +53,6 @@
   "profileSyncNow": "Synchroniser avec le cloud",
   "profileSyncSuccess": "Synchronisation terminée",
   "profileSyncFailed": "Échec de la synchronisation",
-  "achievementUnlocked": "Succès débloqué !",
-  "achievementCategoryBasic": "Bases",
-  "achievementCategoryPerfection": "Perfection",
-  "achievementCategorySpeed": "Vitesse",
-  "achievementCategoryQuantity": "Quantité",
-  "achievementCategoryBinaryPlus": "Binary+",
-  "achievementCategorySecret": "Secret",
-  "achievement_1_title": "Premier bit",
-  "achievement_1_desc": "Résolvez votre première grille",
-  "achievement_2_title": "Maître de la grille",
-  "achievement_2_desc": "Terminez une grille 6×6",
-  "achievement_3_title": "Symétrie octuple",
-  "achievement_3_desc": "Terminez une grille 8×8",
-  "achievement_4_title": "Dix par dix",
-  "achievement_4_desc": "Terminez une grille 10×10",
-  "achievement_5_title": "Maître de la douzaine",
-  "achievement_5_desc": "Terminez une grille 12×12",
-  "achievement_8_title": "Toutes les tailles",
-  "achievement_8_desc": "Terminez au moins une grille de chaque taille",
-  "achievement_9_title": "Chasseur de difficultés",
-  "achievement_9_desc": "Essayez chaque niveau de difficulté au moins une fois",
-  "achievement_10_title": "Voyage binaire",
-  "achievement_10_desc": "Résolvez vos 3 premières grilles d'affilée",
-  "achievement_11_title": "Sans faute",
-  "achievement_11_desc": "Résolvez une grille sans commettre d'erreur",
-  "achievement_12_title": "Sans indices",
-  "achievement_12_desc": "Résolvez une grille sans utiliser d'indice",
-  "achievement_13_title": "Logique pure",
-  "achievement_13_desc": "Résolvez une 12×12 sans erreur ni indice",
-  "achievement_14_title": "Série parfaite",
-  "achievement_14_desc": "Résolvez 5 grilles d'affilée sans aucune erreur",
-  "achievement_15_title": "Sans retour en arrière",
-  "achievement_15_desc": "Terminez une grille sans utiliser le bouton annuler",
-  "achievement_16_title": "Esprit d'acier",
-  "achievement_16_desc": "Résolvez une grille Expert sans erreur ni indice",
-  "achievement_17_title": "Grille de cristal",
-  "achievement_17_desc": "Résolvez 10 grilles d'affilée sans aucune erreur",
-  "achievement_18_title": "Sans ombre",
-  "achievement_18_desc": "Jouez une semaine entière sans commettre d'erreur",
-  "achievement_19_title": "Série pure",
-  "achievement_19_desc": "Terminez 25 grilles sans utiliser d'indice",
-  "achievement_20_title": "Légende",
-  "achievement_20_desc": "Résolvez une grille Expert 12×12 sans erreur ni indice",
-  "achievement_21_title": "Vitesse de la tempête",
-  "achievement_21_desc": "Résolvez une 6×6 en moins de 2 minutes",
-  "achievement_22_title": "Rafale de vent",
-  "achievement_22_desc": "Résolvez une 8×8 en moins de 5 minutes",
-  "achievement_23_title": "Kronos",
-  "achievement_23_desc": "Résolvez une 10×10 en moins de 10 minutes",
-  "achievement_24_title": "Doigts éclair",
-  "achievement_24_desc": "Résolvez une 12×12 en moins de 15 minutes",
-  "achievement_25_title": "Voleur de temps",
-  "achievement_25_desc": "Résolvez 10 grilles en une seule journée",
-  "achievement_26_title": "Implacable",
-  "achievement_26_desc": "Terminez 5 grilles en 1 heure",
-  "achievement_27_title": "Nettoyage rapide",
-  "achievement_27_desc": "Terminez n'importe quelle grille en moins de 5 minutes",
-  "achievement_28_title": "Chasseur de secondes",
-  "achievement_28_desc": "Battez votre record personnel pour une taille de grille 3 fois",
-  "achievement_29_title": "Turbo bit",
-  "achievement_29_desc": "Terminez une grille facile en moins de 20 secondes",
-  "achievement_30_title": "Vitesse de la lumière",
-  "achievement_30_desc": "Établissez un record personnel sur chaque taille de grille",
-  "achievement_31_title": "Premiers dix",
-  "achievement_31_desc": "Résolvez 10 grilles",
-  "achievement_32_title": "Cinquante fois",
-  "achievement_32_desc": "Résolvez 50 grilles",
-  "achievement_33_title": "Centaine",
-  "achievement_33_desc": "Résolvez 100 grilles",
-  "achievement_34_title": "Cinq cents bits",
-  "achievement_34_desc": "Résolvez 500 grilles",
-  "achievement_35_title": "Maître de Binarix",
-  "achievement_35_desc": "Résolvez 1000 grilles",
-  "achievement_36_title": "Collectionneur de difficultés",
-  "achievement_36_desc": "Terminez chaque niveau de difficulté 10 fois",
-  "achievement_37_title": "Joueur de la semaine",
-  "achievement_37_desc": "Jouez 7 jours d'affilée",
-  "achievement_38_title": "Tout un mois",
-  "achievement_38_desc": "Jouez 30 jours d'affilée",
-  "achievement_39_title": "Saisonnier",
-  "achievement_39_desc": "Jouez 90 jours d'affilée",
-  "achievement_40_title": "Rythme quotidien",
-  "achievement_40_desc": "Résolvez une grille 14 jours d'affilée",
-  "achievement_41_title": "Explorateur Plus",
-  "achievement_41_desc": "Résolvez votre première grille Binary+",
-  "achievement_42_title": "Égal ou différent",
-  "achievement_42_desc": "Terminez 5 grilles Binary+",
-  "achievement_43_title": "Maître des symboles",
-  "achievement_43_desc": "Terminez une grille Binary+ sans erreur",
-  "achievement_44_title": "Briseur de chaînes",
-  "achievement_44_desc": "Terminez une grille Binary+ sans utiliser d'indice",
-  "achievement_45_title": "Au-dessus des contraintes",
-  "achievement_45_desc": "Terminez une grille Expert Binary+",
-  "achievement_46_title": "× et =",
-  "achievement_46_desc": "Résolvez 25 grilles Binary+",
-  "achievement_47_title": "Penseur symbolique",
-  "achievement_47_desc": "Terminez tous les niveaux de difficulté en Binary+",
-  "achievement_48_title": "Champion Plus",
-  "achievement_48_desc": "Résolvez 50 grilles Binary+",
-  "achievement_49_title": "Briseur de règles",
-  "achievement_49_desc": "Terminez une grille Expert Binary+ en moins de 5 minutes",
-  "achievement_50_title": "Formule complète",
-  "achievement_50_desc": "Résolvez une grille Binary+ 12×12 sans erreur, indice ni annulation",
-  "achievement_51_title": "Oiseau de nuit",
-  "achievement_51_desc": "Résolvez une grille après minuit",
-  "achievement_52_title": "Lève-tôt",
-  "achievement_52_desc": "Jouez avant 6 h du matin",
-  "achievement_53_title": "Ne jamais abandonner",
-  "achievement_53_desc": "Réinitialisez la même grille 5 fois",
-  "achievement_54_title": "Persévérant",
-  "achievement_54_desc": "Terminez une grille après 30 minutes",
-  "achievement_55_title": "Grille du Nouvel An",
-  "achievement_55_desc": "Jouez le 1er janvier",
-  "achievement_56_title": "Bit d'anniversaire",
-  "achievement_56_desc": "Résolvez une grille le jour de votre anniversaire",
-  "achievement_57_title": "Sortie rapide",
-  "achievement_57_desc": "Quittez une grille en moins de 10 secondes",
-  "achievement_58_title": "Semaine parfaite",
-  "achievement_58_desc": "Résolvez une grille chaque jour pendant 7 jours en une semaine",
-  "achievement_59_title": "Boucle infinie",
-  "achievement_59_desc": "Jouez la même taille de grille 50 fois",
-  "achievement_60_title": "Esprit Logiko",
-  "achievement_60_desc": "Débloquez tous les autres succès",
-  "achievement_61_title": "Résolveur dévoué",
-  "achievement_61_desc": "Résolvez la grille du jour 30 jours d'affilée",
   "infoPanelTitle": "Infos sur la grille",
   "infoPanelSize": "Taille",
   "infoPanelDifficulty": "Difficulté",
@@ -187,11 +60,19 @@
   "infoPanelModeStandard": "Standard",
   "infoPanelProgress": "{percent}% terminé",
   "@infoPanelProgress": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelMoves": "{count} coups",
   "@infoPanelMoves": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelRulesTitle": "Règles",
   "infoPanelRule1": "Pas plus de 2 symboles identiques d'affilée dans une ligne ou une colonne.",
@@ -206,7 +87,6 @@
   "infoPanelHintConsecutive": "Astuce clé : 3 symboles identiques ne peuvent pas se suivre — rappelez-vous la règle !",
   "infoPanelHintEquality": "Contrôle d'équilibre : chaque ligne doit avoir autant de chaque symbole.",
   "infoPanelHintBinaryPlus": "Attention aux signes '=' — ces cases doivent se refléter.",
-  "infoPanelAchievementEncouragement": "Aucune erreur pour l'instant — vous approchez du succès « Sans faute » !",
   "infoPanelOk": "OK",
   "win_title_lightning": "Génie de l'éclair ! ⚡",
   "win_title_perfect": "Logique impeccable ! 🧠",
@@ -218,10 +98,18 @@
   "shareMessageWithImage": "{title} ! 🏆 J'ai résolu cette grille {gridSize} {mode} difficile en {time} sur Binarix. Voici ma preuve ! #Binarix",
   "@shareMessageWithImage": {
     "placeholders": {
-      "title":    { "type": "String" },
-      "gridSize": { "type": "String" },
-      "mode":     { "type": "String" },
-      "time":     { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "shareSuccess": "Partagé avec succès !",
@@ -240,28 +128,23 @@
   "settingsSectionNotifications": "NOTIFICATIONS",
   "settingsSectionPreferences": "PRÉFÉRENCES ET AIDE",
   "settingsSectionAbout": "À PROPOS",
-
   "dailyReminderToggleLabel": "Rappel de la grille du jour",
   "dailyReminderPermissionDenied": "Autorisation de notification refusée. Vous pouvez l'activer dans les paramètres du système.",
   "dailyReminderTimeLabel": "Heure du rappel",
   "dailyReminderTimePickerTitle": "À quelle heure voulez-vous le rappel ?",
   "dailyReminderBatteryWarning": "Pour que le rappel arrive à l'heure, il est recommandé de désactiver l'optimisation de la batterie pour cette application.",
   "dailyReminderBatteryButton": "Ouvrir les paramètres de batterie",
-
   "themeLight": "Clair",
   "themeDark": "Sombre",
   "themeSystem": "Système",
-
   "settingsShareApp": "Partager avec des amis",
   "settingsRateApp": "Noter l'application",
   "settingsPrivacyPolicy": "Politique de confidentialité",
   "settingsVersion": "Version",
-
   "settingsAppearance": "Apparence",
   "settingsGameplay": "Jouabilité",
   "settingsApp": "Application",
   "about": "À propos",
-
   "violationConsecutive": "Infraction : trois valeurs identiques consécutives ne sont pas autorisées !",
   "violationImbalance": "Infraction : chaque ligne/colonne doit avoir autant de 0 que de 1 !",
   "violationDuplicate": "Infraction : deux lignes ou colonnes identiques ne sont pas autorisées !",
@@ -270,56 +153,78 @@
   "violationConsecutiveAt": "{lineType} {index} : trois {value} d'affilée ne sont pas autorisés.",
   "@violationConsecutiveAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "value": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
     }
   },
   "violationImbalanceAt": "{lineType} {index} : le nombre de 0 et de 1 n'est pas égal.",
   "@violationImbalanceAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
     }
   },
   "violationDuplicateAt": "{lineType} {index} est identique à {lineType} {otherIndex}.",
   "@violationDuplicateAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "otherIndex": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "otherIndex": {
+        "type": "int"
+      }
     }
   },
   "violationMoreCount": "(+{count} de plus)",
   "@violationMoreCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "showErrorsNoneFound": "Aucune infraction aux règles trouvée.",
-
   "errorsFoundCount": "{count, plural, =1{1 erreur trouvée} other{{count} erreurs trouvées}}",
   "@errorsFoundCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "timerSemanticLabel": "Durée : {minutes} minutes {seconds} secondes",
   "@timerSemanticLabel": {
     "placeholders": {
-      "minutes": { "type": "String" },
-      "seconds": { "type": "String" }
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
-
   "streakDays": "série de {streak} jours",
   "@streakDays": {
     "placeholders": {
-      "streak": { "type": "int" }
+      "streak": {
+        "type": "int"
+      }
     }
   },
-
   "continueGame": "Continuer",
   "newGame": "Nouvelle partie",
   "discardSavedGameTitle": "Votre partie en cours sera supprimée",
@@ -328,32 +233,25 @@
   "notPlayed": "Non jouée",
   "consistency": "Régularité",
   "puzzlesUnit": "grilles",
-
-  "profileLevel": "Niveau",
-  "levelUpTitle": "Niveau supérieur !",
-  "nextLevelIn": "{count} grilles avant le niveau suivant",
-  "@nextLevelIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "shareError": "Erreur : échec du partage.",
   "strategyHint": "Astuce stratégique...",
   "infoTooltip": "Infos",
   "zenModeTooltip": "Mode zen",
-
   "cellEmpty": "Case vide",
   "cellFixedLabel": "Case fixe : {v}",
   "@cellFixedLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "cellValueLabel": "Case : {v}",
   "@cellValueLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "rewardedAdFailed": "Impossible de charger la publicité. Veuillez réessayer.",
@@ -374,27 +272,23 @@
   "rewardedAdLoading": "Chargement de la publicité...",
   "rewardedAdDialogCancel": "Annuler",
   "allRightsReserved": "Tous droits réservés.",
-
   "dailyPuzzle": "Grille du jour",
   "dailyPuzzlesTitle": "Grilles du jour",
   "dailyPuzzleMonthProgress": "{completed}/{total} terminées",
   "@dailyPuzzleMonthProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "dailyPuzzleMedalsSection": "Médailles",
   "dailyPuzzleFutureLocked": "Cette grille n'est pas encore disponible",
-
-  "dailyPuzzleStartStreak": "Lancez votre série !",
-  "dailyPuzzleKeepStreak": "Résolvez la grille du jour !",
-  "dailyPuzzleComeBackTomorrow": "Revenez demain",
   "dailyPuzzleDayUnit": "jours de série",
   "dailyPuzzleOpenWithId": "Ouvrir avec un ID",
-  "dailyPuzzleOpenWithIdSubtitle": "Jouez n'importe quelle grille en saisissant un ID",
-  "dailyPuzzleIdResumeSubtitle": "Revenez à votre grille inachevée",
-
   "dailyReminderDialogTitle": "Envoyer un rappel ?",
   "dailyReminderDialogMessage": "Voulez-vous un rappel pour la grille de demain ?",
   "dailyReminderYes": "Oui",
@@ -403,32 +297,49 @@
   "dailyReminderNotificationBody": "Avez-vous déjà résolu la grille du jour ? 🔥 Ne perdez pas votre série !",
   "dailyReminderNotificationBodyStreak": "Vous avez une série de {days} jours — jouez aujourd'hui ou vous la perdrez ! 🔥",
   "@dailyReminderNotificationBodyStreak": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dailyReminderNotificationBodyBroken": "Votre série est rompue, mais pas d'inquiétude ! Lancez-vous maintenant et commencez-en une nouvelle aujourd'hui. 🔥",
-
   "streakMilestoneTitle": "Félicitations ! 🎉",
   "streakMilestone7Body": "Vous avez résolu la grille du jour {days} jours d'affilée ! Récompense : +3 indices.",
   "@streakMilestone7Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "streakMilestone30Body": "{days} jours ! Vous avez gagné le badge « Résolveur dévoué ».",
+  "streakMilestone30Body": "{days} jours d'affilée ! Quelle persévérance.",
   "@streakMilestone30Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "streakMilestoneButton": "Génial !",
-
   "socialComparisonFasterThan": "Vous avez été plus rapide que {percent}% des joueurs d'aujourd'hui !",
   "@socialComparisonFasterThan": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
-
   "weeklyGoal": "Objectif hebdomadaire",
   "weeklyGoalProgress": "{count} / {goal} grilles",
   "@weeklyGoalProgress": {
     "placeholders": {
-      "count": { "type": "int" },
-      "goal":  { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "weeklyGoalDone": "Terminé !",
@@ -462,8 +373,12 @@
   "tutorialRule1ErrorCount": "Actuellement, il y a {zeros}×0 et {ones}×1 — chaque valeur a besoin d'exactement 2.",
   "@tutorialRule1ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule1ErrorConsecutive": "Trois chiffres identiques d'affilée enfreignent les règles — essayez une autre combinaison.",
@@ -475,8 +390,12 @@
   "tutorialRule3ErrorCount": "La deuxième ligne a {zeros}×0 et {ones}×1 — chaque valeur a besoin de 2.",
   "@tutorialRule3ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule3ErrorConsecutive": "La deuxième ligne a trois chiffres identiques d'affilée — ce n'est pas autorisé.",
@@ -503,5 +422,52 @@
   "tutorialPlusFinishTitle": "Vous êtes prêt pour Binarix+ !",
   "tutorialPlusFinishRule1": "Les cases reliées par '=' doivent avoir la même valeur.",
   "tutorialPlusFinishRule2": "Les cases reliées par '×' doivent avoir des valeurs différentes.",
-  "tutorialPlusFinishRule3": "Les règles classiques du Takuzu s'appliquent toujours."
+  "tutorialPlusFinishRule3": "Les règles classiques du Takuzu s'appliquent toujours.",
+  "navPlay": "Jouer",
+  "navArchive": "Archives",
+  "todaysPuzzle": "Grille du jour",
+  "startPuzzle": "Commencer",
+  "solvedToday": "Résolu",
+  "modeLabel": "Mode",
+  "archiveSolvedCount": "{solved}/{total} jours résolus",
+  "legendSolved": "Résolu",
+  "legendMissed": "Manqué",
+  "legendToday": "Aujourd'hui",
+  "todayShort": "auj.",
+  "archiveMissedBody": "Vous avez manqué ce jour, pas de souci. Les grilles des archives se résolvent à tout moment.",
+  "archiveSolvedBody": "Vous avez résolu cette grille. Vous pouvez la rejouer à tout moment.",
+  "archiveTodayBody": "La grille du jour vous attend.",
+  "archiveFutureBody": "Cette grille n'est pas encore parue.",
+  "solveNow": "Résoudre",
+  "statsSolved": "résolues",
+  "statsDayStreak": "jours de suite",
+  "statsErrorFree": "sans erreur",
+  "statsLongestStreak": "Votre plus longue série : {n} jours.",
+  "statsKeepGoing": "Résolvez la grille du jour pour la prolonger.",
+  "statsLast7Days": "7 derniers jours · temps de résolution",
+  "minutesShort": "{n} min",
+  "statsLevelCol": "Niveau",
+  "statsSolvedCol": "Résolues",
+  "statsBestCol": "Record",
+  "statsAverageCol": "Moyenne",
+  "sectionGame": "Jeu",
+  "sectionAppearance": "Apparence",
+  "sectionReminder": "Rappel",
+  "sectionMore": "Plus",
+  "digitSize": "Taille des chiffres",
+  "digitNormal": "Normale",
+  "digitLarge": "Grande",
+  "showTimerSubtitle": "Le temps reste enregistré même masqué",
+  "soundSubtitle": "Sons au toucher et à la fin",
+  "hapticSubtitle": "Légère vibration à chaque coup",
+  "colorBlindSubtitle": "Formes et graisses distinguent 0 et 1",
+  "dailyReminderTitle": "Rappel quotidien",
+  "dailyReminderSubtitle": "Chaque jour à {time} · quand une nouvelle grille sort",
+  "profileSubtitle": "Compte et synchronisation",
+  "howToPlaySubtitle": "Règles de Binarix et Binarix+",
+  "filledCount": "{filled}/{total} remplies",
+  "stepOf": "Étape {n}/{total}",
+  "nextStep": "Suivant",
+  "prevStep": "Retour",
+  "unfinishedGame": "Partie en cours"
 }

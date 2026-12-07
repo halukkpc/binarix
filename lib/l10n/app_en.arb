@@ -3,7 +3,6 @@
   "appTitle": "Binarix",
   "navHome": "Home",
   "navTutorial": "Tutor",
-  "navStatsAchievements": "Stats & Achievements",
   "tutorialChooseKind": "Which tutorial would you like to see?",
   "play": "Play",
   "settings": "Settings",
@@ -46,7 +45,6 @@
   "playAgain": "New Game",
   "colorBlindMode": "Color Blind Mode",
   "colorBlindModeDescription": "Use blue/orange high-contrast palette",
-  "achievements": "Achievements",
   "dailyStreak": "Play Streak",
   "profile": "Profile",
   "profileGuest": "Guest",
@@ -55,131 +53,6 @@
   "profileSyncNow": "Sync to Cloud",
   "profileSyncSuccess": "Sync complete",
   "profileSyncFailed": "Sync failed",
-  "achievementUnlocked": "Achievement Unlocked!",
-  "achievementCategoryBasic": "Basics",
-  "achievementCategoryPerfection": "Perfection",
-  "achievementCategorySpeed": "Speed",
-  "achievementCategoryQuantity": "Quantity",
-  "achievementCategoryBinaryPlus": "Binary+",
-  "achievementCategorySecret": "Secret",
-  "achievement_1_title": "First Bit",
-  "achievement_1_desc": "Solve your first puzzle",
-  "achievement_2_title": "Grid Master",
-  "achievement_2_desc": "Complete a 6×6 puzzle",
-  "achievement_3_title": "Eightfold Symmetry",
-  "achievement_3_desc": "Complete an 8×8 puzzle",
-  "achievement_4_title": "Ten by Ten",
-  "achievement_4_desc": "Complete a 10×10 puzzle",
-  "achievement_5_title": "Dozen Master",
-  "achievement_5_desc": "Complete a 12×12 puzzle",
-  "achievement_8_title": "All Sizes",
-  "achievement_8_desc": "Complete at least one puzzle of every grid size",
-  "achievement_9_title": "Difficulty Hunter",
-  "achievement_9_desc": "Try every difficulty level at least once",
-  "achievement_10_title": "Binary Journey",
-  "achievement_10_desc": "Solve your first 3 puzzles in a row",
-  "achievement_11_title": "Spotless",
-  "achievement_11_desc": "Solve a puzzle without making any mistakes",
-  "achievement_12_title": "No Hints",
-  "achievement_12_desc": "Solve a puzzle without using any hints",
-  "achievement_13_title": "Pure Logic",
-  "achievement_13_desc": "Solve a 12×12 without mistakes or hints",
-  "achievement_14_title": "Perfect Streak",
-  "achievement_14_desc": "Solve 5 puzzles in a row without any mistakes",
-  "achievement_15_title": "No Take-Backs",
-  "achievement_15_desc": "Finish a puzzle without using the undo button",
-  "achievement_16_title": "Steel Mind",
-  "achievement_16_desc": "Solve an Expert puzzle without mistakes or hints",
-  "achievement_17_title": "Crystal Grid",
-  "achievement_17_desc": "Solve 10 puzzles in a row without any mistakes",
-  "achievement_18_title": "Shadowless",
-  "achievement_18_desc": "Play for an entire week without making a mistake",
-  "achievement_19_title": "Pure Streak",
-  "achievement_19_desc": "Complete 25 puzzles without using any hints",
-  "achievement_20_title": "Legend",
-  "achievement_20_desc": "Solve a 12×12 Expert puzzle without mistakes or hints",
-  "achievement_21_title": "Storm Speed",
-  "achievement_21_desc": "Solve a 6×6 in under 2 minutes",
-  "achievement_22_title": "Wind Rush",
-  "achievement_22_desc": "Solve an 8×8 in under 5 minutes",
-  "achievement_23_title": "Kronos",
-  "achievement_23_desc": "Solve a 10×10 in under 10 minutes",
-  "achievement_24_title": "Lightning Fingers",
-  "achievement_24_desc": "Solve a 12×12 in under 15 minutes",
-  "achievement_25_title": "Time Thief",
-  "achievement_25_desc": "Solve 10 puzzles in a single day",
-  "achievement_26_title": "Relentless",
-  "achievement_26_desc": "Complete 5 puzzles within 1 hour",
-  "achievement_27_title": "Quick Clear",
-  "achievement_27_desc": "Finish any puzzle in under 5 minutes",
-  "achievement_28_title": "Second Hunter",
-  "achievement_28_desc": "Break your personal record for a grid size 3 times",
-  "achievement_29_title": "Turbo Bit",
-  "achievement_29_desc": "Finish an Easy puzzle in under 20 seconds",
-  "achievement_30_title": "Light Speed",
-  "achievement_30_desc": "Set a personal record on every grid size",
-  "achievement_31_title": "First Ten",
-  "achievement_31_desc": "Solve 10 puzzles",
-  "achievement_32_title": "Fifty Times",
-  "achievement_32_desc": "Solve 50 puzzles",
-  "achievement_33_title": "Century",
-  "achievement_33_desc": "Solve 100 puzzles",
-  "achievement_34_title": "Five Hundred Bits",
-  "achievement_34_desc": "Solve 500 puzzles",
-  "achievement_35_title": "Binarix Master",
-  "achievement_35_desc": "Solve 1000 puzzles",
-  "achievement_36_title": "Difficulty Collector",
-  "achievement_36_desc": "Complete each difficulty level 10 times",
-  "achievement_37_title": "Player of the Week",
-  "achievement_37_desc": "Play 7 days in a row",
-  "achievement_38_title": "Month-Long",
-  "achievement_38_desc": "Play 30 days in a row",
-  "achievement_39_title": "Seasonal",
-  "achievement_39_desc": "Play 90 days in a row",
-  "achievement_40_title": "Daily Rhythm",
-  "achievement_40_desc": "Solve a puzzle 14 days in a row",
-  "achievement_41_title": "Plus Explorer",
-  "achievement_41_desc": "Solve your first Binary+ puzzle",
-  "achievement_42_title": "Equal or Different",
-  "achievement_42_desc": "Complete 5 Binary+ puzzles",
-  "achievement_43_title": "Symbol Master",
-  "achievement_43_desc": "Complete a Binary+ puzzle without mistakes",
-  "achievement_44_title": "Chain Breaker",
-  "achievement_44_desc": "Finish a Binary+ puzzle without using hints",
-  "achievement_45_title": "Above Constraints",
-  "achievement_45_desc": "Complete a Binary+ Expert puzzle",
-  "achievement_46_title": "× and =",
-  "achievement_46_desc": "Solve 25 Binary+ puzzles",
-  "achievement_47_title": "Symbolic Thinker",
-  "achievement_47_desc": "Complete all difficulty levels in Binary+",
-  "achievement_48_title": "Plus Champion",
-  "achievement_48_desc": "Solve 50 Binary+ puzzles",
-  "achievement_49_title": "Rule Breaker",
-  "achievement_49_desc": "Finish a Binary+ Expert puzzle in under 5 minutes",
-  "achievement_50_title": "Full Package",
-  "achievement_50_desc": "Solve a 12×12 Binary+ puzzle with no mistakes, hints, or undos",
-  "achievement_51_title": "Night Owl",
-  "achievement_51_desc": "Solve a puzzle after midnight",
-  "achievement_52_title": "Early Bird",
-  "achievement_52_desc": "Play before 6 AM",
-  "achievement_53_title": "Never Give Up",
-  "achievement_53_desc": "Reset the same puzzle 5 times",
-  "achievement_54_title": "Persistent",
-  "achievement_54_desc": "Complete a puzzle after 30 minutes",
-  "achievement_55_title": "New Year Puzzle",
-  "achievement_55_desc": "Play on January 1st",
-  "achievement_56_title": "Birthday Bit",
-  "achievement_56_desc": "Solve a puzzle on your birthday",
-  "achievement_57_title": "Quick Exit",
-  "achievement_57_desc": "Exit a puzzle within 10 seconds",
-  "achievement_58_title": "Perfect Week",
-  "achievement_58_desc": "Solve a puzzle every day for 7 days in one week",
-  "achievement_59_title": "Infinite Loop",
-  "achievement_59_desc": "Play the same grid size 50 times",
-  "achievement_60_title": "Logiko Spirit",
-  "achievement_60_desc": "Unlock all other achievements",
-  "achievement_61_title": "Dedicated Solver",
-  "achievement_61_desc": "Solve the daily puzzle 30 days in a row",
   "infoPanelTitle": "Puzzle Info",
   "infoPanelSize": "Size",
   "infoPanelDifficulty": "Difficulty",
@@ -187,11 +60,19 @@
   "infoPanelModeStandard": "Standard",
   "infoPanelProgress": "{percent}% Completed",
   "@infoPanelProgress": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelMoves": "{count} Moves",
   "@infoPanelMoves": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelRulesTitle": "Rules",
   "infoPanelRule1": "No 3 or more identical symbols in a row or column.",
@@ -206,7 +87,6 @@
   "infoPanelHintConsecutive": "Critical Tip: 3 identical symbols can't be adjacent — remember the rule!",
   "infoPanelHintEquality": "Balance Check: Each row must have equal counts of each symbol.",
   "infoPanelHintBinaryPlus": "Watch the '=' signs — those cells must mirror each other.",
-  "infoPanelAchievementEncouragement": "No mistakes yet — you're close to the 'Spotless' achievement!",
   "infoPanelOk": "OK",
   "win_title_lightning": "Lightning Genius! ⚡",
   "win_title_perfect": "Flawless Logic! 🧠",
@@ -218,10 +98,18 @@
   "shareMessageWithImage": "{title}! 🏆 I solved this challenging {gridSize} {mode} puzzle in {time} on Binarix. Here is my proof! #Binarix",
   "@shareMessageWithImage": {
     "placeholders": {
-      "title":    { "type": "String" },
-      "gridSize": { "type": "String" },
-      "mode":     { "type": "String" },
-      "time":     { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "shareSuccess": "Shared successfully!",
@@ -240,28 +128,23 @@
   "settingsSectionNotifications": "NOTIFICATIONS",
   "settingsSectionPreferences": "PREFERENCES & HELP",
   "settingsSectionAbout": "ABOUT",
-
   "dailyReminderToggleLabel": "Daily Puzzle Reminder",
   "dailyReminderPermissionDenied": "Notification permission denied. You can enable it in system settings.",
   "dailyReminderTimeLabel": "Reminder Time",
   "dailyReminderTimePickerTitle": "What time would you like the reminder?",
   "dailyReminderBatteryWarning": "For the reminder to arrive on time, it's recommended to turn off battery optimization for this app.",
   "dailyReminderBatteryButton": "Open Battery Settings",
-
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "System",
-
   "settingsShareApp": "Share with Friends",
   "settingsRateApp": "Rate the App",
   "settingsPrivacyPolicy": "Privacy Policy",
   "settingsVersion": "Version",
-
   "settingsAppearance": "Appearance",
   "settingsGameplay": "Gameplay",
   "settingsApp": "App",
   "about": "About",
-
   "violationConsecutive": "Violation: Three consecutive identical values are not allowed!",
   "violationImbalance": "Violation: Each row/column must have equal numbers of 0 and 1!",
   "violationDuplicate": "Violation: No two identical rows or columns allowed!",
@@ -270,56 +153,78 @@
   "violationConsecutiveAt": "{lineType} {index}: three {value}s in a row are not allowed.",
   "@violationConsecutiveAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "value": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
     }
   },
   "violationImbalanceAt": "{lineType} {index}: the number of 0s and 1s is not equal.",
   "@violationImbalanceAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
     }
   },
   "violationDuplicateAt": "{lineType} {index} is identical to {lineType} {otherIndex}.",
   "@violationDuplicateAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "otherIndex": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "otherIndex": {
+        "type": "int"
+      }
     }
   },
   "violationMoreCount": "(+{count} more)",
   "@violationMoreCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "showErrorsNoneFound": "No rule violations found.",
-
   "errorsFoundCount": "{count, plural, =1{1 error found} other{{count} errors found}}",
   "@errorsFoundCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "timerSemanticLabel": "Duration: {minutes} minutes {seconds} seconds",
   "@timerSemanticLabel": {
     "placeholders": {
-      "minutes": { "type": "String" },
-      "seconds": { "type": "String" }
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
-
   "streakDays": "{streak}-day streak",
   "@streakDays": {
     "placeholders": {
-      "streak": { "type": "int" }
+      "streak": {
+        "type": "int"
+      }
     }
   },
-
   "continueGame": "Continue",
   "newGame": "New Game",
   "discardSavedGameTitle": "Your current game will be deleted",
@@ -328,32 +233,25 @@
   "notPlayed": "Not played",
   "consistency": "Consistency",
   "puzzlesUnit": "puzzles",
-
-  "profileLevel": "Level",
-  "levelUpTitle": "Level Up!",
-  "nextLevelIn": "{count} puzzles to next level",
-  "@nextLevelIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "shareError": "Error: Sharing failed.",
   "strategyHint": "Strategy hint...",
   "infoTooltip": "Info",
   "zenModeTooltip": "Zen mode",
-
   "cellEmpty": "Empty cell",
   "cellFixedLabel": "Fixed cell: {v}",
   "@cellFixedLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "cellValueLabel": "Cell: {v}",
   "@cellValueLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "rewardedAdFailed": "Ad could not be loaded. Please try again.",
@@ -374,27 +272,23 @@
   "rewardedAdLoading": "Loading ad...",
   "rewardedAdDialogCancel": "Cancel",
   "allRightsReserved": "All rights reserved.",
-
   "dailyPuzzle": "Daily Puzzle",
   "dailyPuzzlesTitle": "Daily Puzzles",
   "dailyPuzzleMonthProgress": "{completed}/{total} completed",
   "@dailyPuzzleMonthProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "dailyPuzzleMedalsSection": "Medals",
   "dailyPuzzleFutureLocked": "This puzzle isn't available yet",
-
-  "dailyPuzzleStartStreak": "Start your streak!",
-  "dailyPuzzleKeepStreak": "Solve today's puzzle!",
-  "dailyPuzzleComeBackTomorrow": "Come back tomorrow",
   "dailyPuzzleDayUnit": "day streak",
   "dailyPuzzleOpenWithId": "Open with ID",
-  "dailyPuzzleOpenWithIdSubtitle": "Play any puzzle by entering an ID",
-  "dailyPuzzleIdResumeSubtitle": "Return to your unfinished puzzle",
-
   "dailyReminderDialogTitle": "Send a reminder?",
   "dailyReminderDialogMessage": "Would you like a reminder for tomorrow's puzzle?",
   "dailyReminderYes": "Yes",
@@ -403,32 +297,49 @@
   "dailyReminderNotificationBody": "Did you solve today's puzzle yet? 🔥 Don't lose your streak!",
   "dailyReminderNotificationBodyStreak": "You have a {days}-day streak — play today or you'll lose it! 🔥",
   "@dailyReminderNotificationBodyStreak": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dailyReminderNotificationBodyBroken": "Your streak broke, but don't worry! Jump in now and start a new one today. 🔥",
-
   "streakMilestoneTitle": "Congratulations! 🎉",
   "streakMilestone7Body": "You solved the daily puzzle {days} days in a row! Reward: +3 hints.",
   "@streakMilestone7Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "streakMilestone30Body": "{days} days! You earned the \"Dedicated Solver\" badge.",
+  "streakMilestone30Body": "{days} days in a row! That is real dedication.",
   "@streakMilestone30Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "streakMilestoneButton": "Awesome!",
-
   "socialComparisonFasterThan": "You were faster than {percent}% of today's players!",
   "@socialComparisonFasterThan": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
-
   "weeklyGoal": "Weekly Goal",
   "weeklyGoalProgress": "{count} / {goal} puzzles",
   "@weeklyGoalProgress": {
     "placeholders": {
-      "count": { "type": "int" },
-      "goal":  { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "weeklyGoalDone": "Completed!",
@@ -462,8 +373,12 @@
   "tutorialRule1ErrorCount": "Right now there are {zeros}×0 and {ones}×1 — each value needs exactly 2.",
   "@tutorialRule1ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule1ErrorConsecutive": "Three identical digits in a row break the rules — try a different combination.",
@@ -475,8 +390,12 @@
   "tutorialRule3ErrorCount": "The second row has {zeros}×0 and {ones}×1 — each value needs 2.",
   "@tutorialRule3ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule3ErrorConsecutive": "The second row has three identical digits in a row — that's not allowed.",
@@ -503,5 +422,103 @@
   "tutorialPlusFinishTitle": "You're Ready for Binarix+!",
   "tutorialPlusFinishRule1": "Cells linked by '=' must share the same value.",
   "tutorialPlusFinishRule2": "Cells linked by '×' must have different values.",
-  "tutorialPlusFinishRule3": "The classic Takuzu rules still apply."
+  "tutorialPlusFinishRule3": "The classic Takuzu rules still apply.",
+  "navPlay": "Play",
+  "navArchive": "Archive",
+  "todaysPuzzle": "Today's puzzle",
+  "startPuzzle": "Start",
+  "solvedToday": "Solved",
+  "modeLabel": "Mode",
+  "archiveSolvedCount": "{solved}/{total} days solved",
+  "@archiveSolvedCount": {
+    "placeholders": {
+      "solved": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "legendSolved": "Solved",
+  "legendMissed": "Missed",
+  "legendToday": "Today",
+  "todayShort": "today",
+  "archiveMissedBody": "You missed this day — no problem. Archive puzzles can be solved any time.",
+  "archiveSolvedBody": "You solved this one. You can play it again any time.",
+  "archiveTodayBody": "Today's puzzle is waiting for you.",
+  "archiveFutureBody": "This puzzle is not out yet.",
+  "solveNow": "Solve now",
+  "statsSolved": "solved",
+  "statsDayStreak": "day streak",
+  "statsErrorFree": "error-free",
+  "statsLongestStreak": "Your longest streak is {n} days.",
+  "@statsLongestStreak": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsKeepGoing": "Solve the daily puzzle to keep it going.",
+  "statsLast7Days": "Last 7 days · solve time",
+  "minutesShort": "{n} min",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsLevelCol": "Level",
+  "statsSolvedCol": "Solved",
+  "statsBestCol": "Best",
+  "statsAverageCol": "Average",
+  "sectionGame": "Game",
+  "sectionAppearance": "Appearance",
+  "sectionReminder": "Reminder",
+  "sectionMore": "More",
+  "digitSize": "Digit size",
+  "digitNormal": "Normal",
+  "digitLarge": "Large",
+  "showTimerSubtitle": "Time is still recorded when off",
+  "soundSubtitle": "Taps and completion sounds",
+  "hapticSubtitle": "Light vibration on each move",
+  "colorBlindSubtitle": "Shapes and weights tell 0 and 1 apart",
+  "dailyReminderTitle": "Daily reminder",
+  "dailyReminderSubtitle": "Every day {time} · when a new puzzle is out",
+  "@dailyReminderSubtitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSubtitle": "Account and sync",
+  "howToPlaySubtitle": "Binarix and Binarix+ rules",
+  "filledCount": "{filled}/{total} filled",
+  "@filledCount": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepOf": "Step {n}/{total}",
+  "@stepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextStep": "Next",
+  "prevStep": "Back",
+  "unfinishedGame": "Unfinished game"
 }

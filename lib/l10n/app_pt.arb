@@ -3,7 +3,6 @@
   "appTitle": "Binarix",
   "navHome": "Início",
   "navTutorial": "Tutor",
-  "navStatsAchievements": "Estatísticas e conquistas",
   "tutorialChooseKind": "Qual tutorial você gostaria de ver?",
   "play": "Jogar",
   "settings": "Configurações",
@@ -46,7 +45,6 @@
   "playAgain": "Novo jogo",
   "colorBlindMode": "Modo daltônico",
   "colorBlindModeDescription": "Usar paleta de alto contraste azul/laranja",
-  "achievements": "Conquistas",
   "dailyStreak": "Sequência de jogo",
   "profile": "Perfil",
   "profileGuest": "Convidado",
@@ -55,131 +53,6 @@
   "profileSyncNow": "Sincronizar com a nuvem",
   "profileSyncSuccess": "Sincronização concluída",
   "profileSyncFailed": "Falha na sincronização",
-  "achievementUnlocked": "Conquista desbloqueada!",
-  "achievementCategoryBasic": "Básicas",
-  "achievementCategoryPerfection": "Perfeição",
-  "achievementCategorySpeed": "Velocidade",
-  "achievementCategoryQuantity": "Quantidade",
-  "achievementCategoryBinaryPlus": "Binary+",
-  "achievementCategorySecret": "Secreta",
-  "achievement_1_title": "Primeiro bit",
-  "achievement_1_desc": "Resolva seu primeiro quebra-cabeça",
-  "achievement_2_title": "Mestre da grade",
-  "achievement_2_desc": "Complete um quebra-cabeça 6×6",
-  "achievement_3_title": "Simetria óctupla",
-  "achievement_3_desc": "Complete um quebra-cabeça 8×8",
-  "achievement_4_title": "Dez por dez",
-  "achievement_4_desc": "Complete um quebra-cabeça 10×10",
-  "achievement_5_title": "Mestre da dúzia",
-  "achievement_5_desc": "Complete um quebra-cabeça 12×12",
-  "achievement_8_title": "Todos os tamanhos",
-  "achievement_8_desc": "Complete pelo menos um quebra-cabeça de cada tamanho de grade",
-  "achievement_9_title": "Caçador de dificuldades",
-  "achievement_9_desc": "Experimente cada nível de dificuldade pelo menos uma vez",
-  "achievement_10_title": "Jornada binária",
-  "achievement_10_desc": "Resolva seus 3 primeiros quebra-cabeças seguidos",
-  "achievement_11_title": "Impecável",
-  "achievement_11_desc": "Resolva um quebra-cabeça sem cometer nenhum erro",
-  "achievement_12_title": "Sem dicas",
-  "achievement_12_desc": "Resolva um quebra-cabeça sem usar nenhuma dica",
-  "achievement_13_title": "Lógica pura",
-  "achievement_13_desc": "Resolva um 12×12 sem erros nem dicas",
-  "achievement_14_title": "Sequência perfeita",
-  "achievement_14_desc": "Resolva 5 quebra-cabeças seguidos sem nenhum erro",
-  "achievement_15_title": "Sem voltar atrás",
-  "achievement_15_desc": "Termine um quebra-cabeça sem usar o botão desfazer",
-  "achievement_16_title": "Mente de aço",
-  "achievement_16_desc": "Resolva um quebra-cabeça especialista sem erros nem dicas",
-  "achievement_17_title": "Grade de cristal",
-  "achievement_17_desc": "Resolva 10 quebra-cabeças seguidos sem nenhum erro",
-  "achievement_18_title": "Sem sombras",
-  "achievement_18_desc": "Jogue uma semana inteira sem cometer um erro",
-  "achievement_19_title": "Sequência pura",
-  "achievement_19_desc": "Complete 25 quebra-cabeças sem usar nenhuma dica",
-  "achievement_20_title": "Lenda",
-  "achievement_20_desc": "Resolva um quebra-cabeça especialista 12×12 sem erros nem dicas",
-  "achievement_21_title": "Velocidade da tempestade",
-  "achievement_21_desc": "Resolva um 6×6 em menos de 2 minutos",
-  "achievement_22_title": "Rajada de vento",
-  "achievement_22_desc": "Resolva um 8×8 em menos de 5 minutos",
-  "achievement_23_title": "Kronos",
-  "achievement_23_desc": "Resolva um 10×10 em menos de 10 minutos",
-  "achievement_24_title": "Dedos relâmpago",
-  "achievement_24_desc": "Resolva um 12×12 em menos de 15 minutos",
-  "achievement_25_title": "Ladrão de tempo",
-  "achievement_25_desc": "Resolva 10 quebra-cabeças em um único dia",
-  "achievement_26_title": "Implacável",
-  "achievement_26_desc": "Complete 5 quebra-cabeças em 1 hora",
-  "achievement_27_title": "Limpeza rápida",
-  "achievement_27_desc": "Termine qualquer quebra-cabeça em menos de 5 minutos",
-  "achievement_28_title": "Caçador de segundos",
-  "achievement_28_desc": "Quebre seu recorde pessoal de um tamanho de grade 3 vezes",
-  "achievement_29_title": "Turbo bit",
-  "achievement_29_desc": "Termine um quebra-cabeça fácil em menos de 20 segundos",
-  "achievement_30_title": "Velocidade da luz",
-  "achievement_30_desc": "Estabeleça um recorde pessoal em cada tamanho de grade",
-  "achievement_31_title": "Primeiros dez",
-  "achievement_31_desc": "Resolva 10 quebra-cabeças",
-  "achievement_32_title": "Cinquenta vezes",
-  "achievement_32_desc": "Resolva 50 quebra-cabeças",
-  "achievement_33_title": "Centena",
-  "achievement_33_desc": "Resolva 100 quebra-cabeças",
-  "achievement_34_title": "Quinhentos bits",
-  "achievement_34_desc": "Resolva 500 quebra-cabeças",
-  "achievement_35_title": "Mestre do Binarix",
-  "achievement_35_desc": "Resolva 1000 quebra-cabeças",
-  "achievement_36_title": "Colecionador de dificuldades",
-  "achievement_36_desc": "Complete cada nível de dificuldade 10 vezes",
-  "achievement_37_title": "Jogador da semana",
-  "achievement_37_desc": "Jogue 7 dias seguidos",
-  "achievement_38_title": "Um mês inteiro",
-  "achievement_38_desc": "Jogue 30 dias seguidos",
-  "achievement_39_title": "Sazonal",
-  "achievement_39_desc": "Jogue 90 dias seguidos",
-  "achievement_40_title": "Ritmo diário",
-  "achievement_40_desc": "Resolva um quebra-cabeça 14 dias seguidos",
-  "achievement_41_title": "Explorador Plus",
-  "achievement_41_desc": "Resolva seu primeiro quebra-cabeça Binary+",
-  "achievement_42_title": "Igual ou diferente",
-  "achievement_42_desc": "Complete 5 quebra-cabeças Binary+",
-  "achievement_43_title": "Mestre dos símbolos",
-  "achievement_43_desc": "Complete um quebra-cabeça Binary+ sem erros",
-  "achievement_44_title": "Quebra-correntes",
-  "achievement_44_desc": "Termine um quebra-cabeça Binary+ sem usar dicas",
-  "achievement_45_title": "Acima das restrições",
-  "achievement_45_desc": "Complete um quebra-cabeça especialista Binary+",
-  "achievement_46_title": "× e =",
-  "achievement_46_desc": "Resolva 25 quebra-cabeças Binary+",
-  "achievement_47_title": "Pensador simbólico",
-  "achievement_47_desc": "Complete todos os níveis de dificuldade no Binary+",
-  "achievement_48_title": "Campeão Plus",
-  "achievement_48_desc": "Resolva 50 quebra-cabeças Binary+",
-  "achievement_49_title": "Quebrador de regras",
-  "achievement_49_desc": "Termine um quebra-cabeça especialista Binary+ em menos de 5 minutos",
-  "achievement_50_title": "Pacote completo",
-  "achievement_50_desc": "Resolva um quebra-cabeça Binary+ 12×12 sem erros, dicas ou desfazer",
-  "achievement_51_title": "Coruja da noite",
-  "achievement_51_desc": "Resolva um quebra-cabeça depois da meia-noite",
-  "achievement_52_title": "Madrugador",
-  "achievement_52_desc": "Jogue antes das 6 da manhã",
-  "achievement_53_title": "Nunca desista",
-  "achievement_53_desc": "Reinicie o mesmo quebra-cabeça 5 vezes",
-  "achievement_54_title": "Persistente",
-  "achievement_54_desc": "Complete um quebra-cabeça após 30 minutos",
-  "achievement_55_title": "Quebra-cabeça de Ano Novo",
-  "achievement_55_desc": "Jogue em 1º de janeiro",
-  "achievement_56_title": "Bit de aniversário",
-  "achievement_56_desc": "Resolva um quebra-cabeça no seu aniversário",
-  "achievement_57_title": "Saída rápida",
-  "achievement_57_desc": "Saia de um quebra-cabeça em 10 segundos",
-  "achievement_58_title": "Semana perfeita",
-  "achievement_58_desc": "Resolva um quebra-cabeça todos os dias por 7 dias em uma semana",
-  "achievement_59_title": "Laço infinito",
-  "achievement_59_desc": "Jogue o mesmo tamanho de grade 50 vezes",
-  "achievement_60_title": "Espírito Logiko",
-  "achievement_60_desc": "Desbloqueie todas as outras conquistas",
-  "achievement_61_title": "Solucionador dedicado",
-  "achievement_61_desc": "Resolva o quebra-cabeça diário 30 dias seguidos",
   "infoPanelTitle": "Informações do quebra-cabeça",
   "infoPanelSize": "Tamanho",
   "infoPanelDifficulty": "Dificuldade",
@@ -187,11 +60,19 @@
   "infoPanelModeStandard": "Padrão",
   "infoPanelProgress": "{percent}% concluído",
   "@infoPanelProgress": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelMoves": "{count} jogadas",
   "@infoPanelMoves": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelRulesTitle": "Regras",
   "infoPanelRule1": "Não pode haver 3 ou mais símbolos idênticos seguidos em uma linha ou coluna.",
@@ -206,7 +87,6 @@
   "infoPanelHintConsecutive": "Dica crucial: 3 símbolos idênticos não podem ficar juntos — lembre-se da regra!",
   "infoPanelHintEquality": "Verificação de equilíbrio: cada linha deve ter a mesma quantidade de cada símbolo.",
   "infoPanelHintBinaryPlus": "Observe os sinais '=' — essas células devem espelhar uma à outra.",
-  "infoPanelAchievementEncouragement": "Ainda sem erros — você está perto da conquista 'Impecável'!",
   "infoPanelOk": "OK",
   "win_title_lightning": "Gênio relâmpago! ⚡",
   "win_title_perfect": "Lógica impecável! 🧠",
@@ -218,10 +98,18 @@
   "shareMessageWithImage": "{title}! 🏆 Resolvi este desafiador quebra-cabeça {gridSize} {mode} em {time} no Binarix. Aqui está minha prova! #Binarix",
   "@shareMessageWithImage": {
     "placeholders": {
-      "title":    { "type": "String" },
-      "gridSize": { "type": "String" },
-      "mode":     { "type": "String" },
-      "time":     { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "shareSuccess": "Compartilhado com sucesso!",
@@ -240,28 +128,23 @@
   "settingsSectionNotifications": "NOTIFICAÇÕES",
   "settingsSectionPreferences": "PREFERÊNCIAS E AJUDA",
   "settingsSectionAbout": "SOBRE",
-
   "dailyReminderToggleLabel": "Lembrete do quebra-cabeça diário",
   "dailyReminderPermissionDenied": "Permissão de notificação negada. Você pode ativá-la nas configurações do sistema.",
   "dailyReminderTimeLabel": "Horário do lembrete",
   "dailyReminderTimePickerTitle": "A que horas você quer o lembrete?",
   "dailyReminderBatteryWarning": "Para que o lembrete chegue na hora certa, recomenda-se desativar a otimização de bateria para este app.",
   "dailyReminderBatteryButton": "Abrir configurações de bateria",
-
   "themeLight": "Claro",
   "themeDark": "Escuro",
   "themeSystem": "Sistema",
-
   "settingsShareApp": "Compartilhar com amigos",
   "settingsRateApp": "Avaliar o app",
   "settingsPrivacyPolicy": "Política de privacidade",
   "settingsVersion": "Versão",
-
   "settingsAppearance": "Aparência",
   "settingsGameplay": "Jogabilidade",
   "settingsApp": "App",
   "about": "Sobre",
-
   "violationConsecutive": "Violação: três valores idênticos consecutivos não são permitidos!",
   "violationImbalance": "Violação: cada linha/coluna deve ter o mesmo número de 0 e 1!",
   "violationDuplicate": "Violação: não são permitidas duas linhas ou colunas idênticas!",
@@ -270,56 +153,78 @@
   "violationConsecutiveAt": "{lineType} {index}: três {value} seguidos não são permitidos.",
   "@violationConsecutiveAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "value": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
     }
   },
   "violationImbalanceAt": "{lineType} {index}: a quantidade de 0 e 1 não é igual.",
   "@violationImbalanceAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
     }
   },
   "violationDuplicateAt": "{lineType} {index} é idêntica a {lineType} {otherIndex}.",
   "@violationDuplicateAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "otherIndex": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "otherIndex": {
+        "type": "int"
+      }
     }
   },
   "violationMoreCount": "(+{count} mais)",
   "@violationMoreCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "showErrorsNoneFound": "Nenhuma violação de regra encontrada.",
-
   "errorsFoundCount": "{count, plural, =1{1 erro encontrado} other{{count} erros encontrados}}",
   "@errorsFoundCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "timerSemanticLabel": "Duração: {minutes} minutos {seconds} segundos",
   "@timerSemanticLabel": {
     "placeholders": {
-      "minutes": { "type": "String" },
-      "seconds": { "type": "String" }
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
-
   "streakDays": "sequência de {streak} dias",
   "@streakDays": {
     "placeholders": {
-      "streak": { "type": "int" }
+      "streak": {
+        "type": "int"
+      }
     }
   },
-
   "continueGame": "Continuar",
   "newGame": "Novo jogo",
   "discardSavedGameTitle": "Seu jogo atual será excluído",
@@ -328,32 +233,25 @@
   "notPlayed": "Não jogado",
   "consistency": "Consistência",
   "puzzlesUnit": "quebra-cabeças",
-
-  "profileLevel": "Nível",
-  "levelUpTitle": "Subiu de nível!",
-  "nextLevelIn": "{count} quebra-cabeças para o próximo nível",
-  "@nextLevelIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "shareError": "Erro: falha ao compartilhar.",
   "strategyHint": "Dica de estratégia...",
   "infoTooltip": "Informações",
   "zenModeTooltip": "Modo zen",
-
   "cellEmpty": "Célula vazia",
   "cellFixedLabel": "Célula fixa: {v}",
   "@cellFixedLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "cellValueLabel": "Célula: {v}",
   "@cellValueLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "rewardedAdFailed": "Não foi possível carregar o anúncio. Tente novamente.",
@@ -374,27 +272,23 @@
   "rewardedAdLoading": "Carregando anúncio...",
   "rewardedAdDialogCancel": "Cancelar",
   "allRightsReserved": "Todos os direitos reservados.",
-
   "dailyPuzzle": "Quebra-cabeça diário",
   "dailyPuzzlesTitle": "Quebra-cabeças diários",
   "dailyPuzzleMonthProgress": "{completed}/{total} concluídos",
   "@dailyPuzzleMonthProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "dailyPuzzleMedalsSection": "Medalhas",
   "dailyPuzzleFutureLocked": "Este quebra-cabeça ainda não está disponível",
-
-  "dailyPuzzleStartStreak": "Comece sua sequência!",
-  "dailyPuzzleKeepStreak": "Resolva o quebra-cabeça de hoje!",
-  "dailyPuzzleComeBackTomorrow": "Volte amanhã",
   "dailyPuzzleDayUnit": "dias de sequência",
   "dailyPuzzleOpenWithId": "Abrir com ID",
-  "dailyPuzzleOpenWithIdSubtitle": "Jogue qualquer quebra-cabeça inserindo um ID",
-  "dailyPuzzleIdResumeSubtitle": "Volte ao seu quebra-cabeça inacabado",
-
   "dailyReminderDialogTitle": "Enviar um lembrete?",
   "dailyReminderDialogMessage": "Deseja um lembrete para o quebra-cabeça de amanhã?",
   "dailyReminderYes": "Sim",
@@ -403,32 +297,49 @@
   "dailyReminderNotificationBody": "Já resolveu o quebra-cabeça de hoje? 🔥 Não perca sua sequência!",
   "dailyReminderNotificationBodyStreak": "Você tem uma sequência de {days} dias — jogue hoje ou vai perdê-la! 🔥",
   "@dailyReminderNotificationBodyStreak": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dailyReminderNotificationBodyBroken": "Sua sequência foi interrompida, mas não se preocupe! Comece agora e inicie uma nova hoje. 🔥",
-
   "streakMilestoneTitle": "Parabéns! 🎉",
   "streakMilestone7Body": "Você resolveu o quebra-cabeça diário {days} dias seguidos! Recompensa: +3 dicas.",
   "@streakMilestone7Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "streakMilestone30Body": "{days} dias! Você ganhou o emblema \"Solucionador dedicado\".",
+  "streakMilestone30Body": "{days} dias seguidos! Isso é dedicação de verdade.",
   "@streakMilestone30Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "streakMilestoneButton": "Incrível!",
-
   "socialComparisonFasterThan": "Você foi mais rápido que {percent}% dos jogadores de hoje!",
   "@socialComparisonFasterThan": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
-
   "weeklyGoal": "Meta semanal",
   "weeklyGoalProgress": "{count} / {goal} quebra-cabeças",
   "@weeklyGoalProgress": {
     "placeholders": {
-      "count": { "type": "int" },
-      "goal":  { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "weeklyGoalDone": "Concluída!",
@@ -462,8 +373,12 @@
   "tutorialRule1ErrorCount": "Agora há {zeros}×0 e {ones}×1 — cada valor precisa de exatamente 2.",
   "@tutorialRule1ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule1ErrorConsecutive": "Três dígitos idênticos seguidos violam as regras — tente outra combinação.",
@@ -475,8 +390,12 @@
   "tutorialRule3ErrorCount": "A segunda linha tem {zeros}×0 e {ones}×1 — cada valor precisa de 2.",
   "@tutorialRule3ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule3ErrorConsecutive": "A segunda linha tem três dígitos idênticos seguidos — isso não é permitido.",
@@ -503,5 +422,52 @@
   "tutorialPlusFinishTitle": "Você está pronto para o Binarix+!",
   "tutorialPlusFinishRule1": "As células ligadas por '=' devem ter o mesmo valor.",
   "tutorialPlusFinishRule2": "As células ligadas por '×' devem ter valores diferentes.",
-  "tutorialPlusFinishRule3": "As regras clássicas do Takuzu continuam valendo."
+  "tutorialPlusFinishRule3": "As regras clássicas do Takuzu continuam valendo.",
+  "navPlay": "Jogar",
+  "navArchive": "Arquivo",
+  "todaysPuzzle": "Quebra-cabeça do dia",
+  "startPuzzle": "Começar",
+  "solvedToday": "Resolvido",
+  "modeLabel": "Modo",
+  "archiveSolvedCount": "{solved}/{total} dias resolvidos",
+  "legendSolved": "Resolvido",
+  "legendMissed": "Perdido",
+  "legendToday": "Hoje",
+  "todayShort": "hoje",
+  "archiveMissedBody": "Você perdeu este dia, sem problema. Os quebra-cabeças do arquivo podem ser resolvidos a qualquer hora.",
+  "archiveSolvedBody": "Você já resolveu este. Pode jogá-lo de novo quando quiser.",
+  "archiveTodayBody": "O quebra-cabeça de hoje está esperando por você.",
+  "archiveFutureBody": "Este quebra-cabeça ainda não foi publicado.",
+  "solveNow": "Resolver agora",
+  "statsSolved": "resolvidos",
+  "statsDayStreak": "dias seguidos",
+  "statsErrorFree": "sem erros",
+  "statsLongestStreak": "Sua maior sequência é de {n} dias.",
+  "statsKeepGoing": "Resolva o quebra-cabeça diário para mantê-la.",
+  "statsLast7Days": "Últimos 7 dias · tempo de resolução",
+  "minutesShort": "{n} min",
+  "statsLevelCol": "Nível",
+  "statsSolvedCol": "Resolvidos",
+  "statsBestCol": "Melhor",
+  "statsAverageCol": "Média",
+  "sectionGame": "Jogo",
+  "sectionAppearance": "Aparência",
+  "sectionReminder": "Lembrete",
+  "sectionMore": "Mais",
+  "digitSize": "Tamanho dos dígitos",
+  "digitNormal": "Normal",
+  "digitLarge": "Grande",
+  "showTimerSubtitle": "O tempo continua sendo registrado mesmo desligado",
+  "soundSubtitle": "Sons de toque e de conclusão",
+  "hapticSubtitle": "Vibração leve a cada jogada",
+  "colorBlindSubtitle": "Formas e espessuras distinguem 0 e 1",
+  "dailyReminderTitle": "Lembrete diário",
+  "dailyReminderSubtitle": "Todo dia às {time} · quando sai um novo quebra-cabeça",
+  "profileSubtitle": "Conta e sincronização",
+  "howToPlaySubtitle": "Regras do Binarix e do Binarix+",
+  "filledCount": "{filled}/{total} preenchidas",
+  "stepOf": "Passo {n}/{total}",
+  "nextStep": "Próximo",
+  "prevStep": "Voltar",
+  "unfinishedGame": "Jogo inacabado"
 }

@@ -9,16 +9,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 
 import 'package:binarix/core/ads/ad_service.dart';
 import 'package:binarix/core/ads/purchase_service.dart';
 import 'package:binarix/core/constants/app_constants.dart';
-import 'package:binarix/core/services/audio_service.dart';
-import 'package:binarix/core/services/haptic_service.dart';
-import 'package:binarix/core/services/player_level_service.dart';
 import 'package:binarix/core/theme/color_tokens.dart';
 import 'package:binarix/core/theme/spacing.dart';
 import 'package:binarix/core/theme/text_styles.dart';
@@ -34,7 +30,6 @@ import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
 import 'package:binarix/features/game/presentation/bloc/game_event.dart';
 import 'package:binarix/features/game/presentation/bloc/game_state.dart';
 import 'package:binarix/features/game/presentation/widgets/board_widget.dart';
-import 'package:binarix/features/daily_puzzle/presentation/widgets/daily_puzzle_card.dart';
 
 /// Oyun kazanma ekranı — tamamlanan oturumun istatistiklerini ve
 /// performansa göre dinamik başlık gösterir.
@@ -354,11 +349,6 @@ class _GameWinPageState extends State<GameWinPage>
     final ss      = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
     final title   = _resolveTitle(l10n);
 
-    final totalSolved   = di.sl<SharedPreferences>().getInt('ach_total_solved') ?? 0;
-    final levelInfo      = PlayerLevelService.levelFor(totalSolved);
-    final levelProgress  = levelInfo.progressFor(totalSolved);
-    final levelLabel     = '${l10n.profileLevel} ${levelInfo.level} · ${levelInfo.name}';
-
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -380,12 +370,9 @@ class _GameWinPageState extends State<GameWinPage>
 
                   const SizedBox(height: AppConstants.spacingM),
 
-              // ── Yeni Oyun Butonu — içinde seviye ilerleme çizgisi ──────
-              _NewGameButton(
-                label:         l10n.playAgain,
-                levelLabel:    levelLabel,
-                levelProgress: levelProgress,
-                level:         levelInfo.level,
+              // ── Yeni Oyun Butonu ──────
+              ChunkyButton(
+                label: l10n.playAgain,
                 onTap: () {
                   final bloc = context.read<GameBloc>();
                   Navigator.pop(context);
@@ -615,121 +602,6 @@ class _GameWinPageState extends State<GameWinPage>
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// "Yeni Oyun" butonu — [ChunkyButton] ile aynı tactile/3D basma hissi,
-/// ancak etiketin altında seviye ilerleme çizgisini barındırabilmek için
-/// özel bir içerik düzenine sahip.
-class _NewGameButton extends StatefulWidget {
-  final String       label;
-  final String       levelLabel;
-  final double       levelProgress;
-  final int          level;
-  final VoidCallback onTap;
-
-  const _NewGameButton({
-    required this.label,
-    required this.levelLabel,
-    required this.levelProgress,
-    required this.level,
-    required this.onTap,
-  });
-
-  @override
-  State<_NewGameButton> createState() => _NewGameButtonState();
-}
-
-class _NewGameButtonState extends State<_NewGameButton> {
-  static const double _edgeDepth = 3;
-
-  bool _pressed = false;
-
-  void _setPressed(bool value) => setState(() => _pressed = value);
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface   = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
-    final edge      = isDark ? ColorTokens.primaryDarkDk : ColorTokens.primaryDark;
-    final onSurface = isDark ? ColorTokens.onPrimaryDk : ColorTokens.onPrimary;
-
-    // Ana ekrandaki "İD ile aç" kartının seviye çubuğuyla aynı renk
-    // mantığı — her seviye için sabit, ardışık seviyeler arasında belirgin
-    // farklılık garantili bir ton; çubuk dolarken açıktan koyuya akar.
-    final levelBarColor      = DailyPuzzleCard.levelColor(widget.level, isDark: isDark);
-    final levelBarColorLight = DailyPuzzleCard.levelColorLight(widget.level, isDark: isDark);
-
-    return GestureDetector(
-      onTapDown: (_) => _setPressed(true),
-      onTapCancel: () => _setPressed(false),
-      onTapUp: (_) {
-        _setPressed(false);
-        HapticService.instance.selectionClick();
-        AudioService.instance.playButtonClick();
-        widget.onTap();
-      },
-      child: Container(
-        decoration: BoxDecoration(color: edge, borderRadius: Spacing.brXl),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          curve: Curves.easeOut,
-          margin: EdgeInsets.only(bottom: _pressed ? 0 : _edgeDepth),
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: 14),
-          decoration: BoxDecoration(color: surface, borderRadius: Spacing.brXl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                widget.label,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.buttonLabel.copyWith(color: onSurface, fontSize: 22),
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: Spacing.brPill,
-                child: Container(
-                  height: 5,
-                  width:  double.infinity,
-                  color:  onSurface.withValues(alpha: 0.30),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final progress  = widget.levelProgress.clamp(0.0, 1.0);
-                      final fullWidth = constraints.maxWidth;
-                      return ClipRect(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: SizedBox(
-                            width: fullWidth * progress,
-                            child: OverflowBox(
-                              alignment: Alignment.centerLeft,
-                              minWidth: fullWidth,
-                              maxWidth: fullWidth,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [levelBarColorLight, levelBarColor],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                widget.levelLabel,
-                style: AppTextStyles.bodySmall.copyWith(color: onSurface.withValues(alpha: 0.85), fontSize: 11),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

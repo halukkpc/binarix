@@ -8,7 +8,7 @@ class AppTextStyle {
     double? letterSpacing,
   }) {
     return TextStyle(
-      fontFamily: 'Nunito',
+      fontFamily: 'Archivo',
       fontWeight: FontWeight.w400,
       fontSize: fontSize,
       color: color,
@@ -23,7 +23,7 @@ class AppTextStyle {
     TextDecoration? decoration,
   }) {
     return TextStyle(
-      fontFamily: 'Nunito',
+      fontFamily: 'Archivo',
       fontWeight: FontWeight.w600,
       fontSize: fontSize,
       color: color,
@@ -38,7 +38,7 @@ class AppTextStyle {
     double? letterSpacing,
   }) {
     return TextStyle(
-      fontFamily: 'Nunito',
+      fontFamily: 'Archivo',
       fontWeight: FontWeight.w700,
       fontSize: fontSize,
       color: color,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Tüm sayfalarda tutarlı scaffold iskelet sağlar.
-/// AppBar, body padding ve arka plan rengini merkezi olarak yönetir.
+import 'package:binarix/core/theme/paper.dart';
+
+/// Push edilen alt sayfalar için ortak iskelet: geri oku + dar, kalın
+/// başlık + altında kalın çizgi.
 class BinarixScaffold extends StatelessWidget {
   final String              title;
   final Widget?             titleWidget;
@@ -18,18 +20,35 @@ class BinarixScaffold extends StatelessWidget {
     required this.body,
     this.actions,
     this.floatingActionButton,
-    this.centerTitle = true,
+    this.centerTitle = false,
     this.bottom,
   });
 
   @override
   Widget build(BuildContext context) {
+    final p = PaperPalette.of(context);
+    final canPop = Navigator.of(context).canPop();
     return Scaffold(
       appBar: AppBar(
-        title:       titleWidget ?? Text(title),
+        automaticallyImplyLeading: false,
+        leading: canPop
+            ? IconButton(
+                icon: Icon(Icons.arrow_back, color: p.ink),
+                onPressed: () => Navigator.of(context).maybePop(),
+              )
+            : null,
+        titleSpacing: canPop ? 0 : PaperMetrics.gutter,
+        title: titleWidget ?? Text(title, style: PaperText.headline(p.ink, size: 24)),
         centerTitle: centerTitle,
-        actions:     actions,
-        bottom:      bottom,
+        actions: actions,
+        bottom: bottom ??
+            PreferredSize(
+              preferredSize: const Size.fromHeight(PaperMetrics.rule),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: PaperMetrics.gutter),
+                child: Container(height: PaperMetrics.rule, color: p.ink),
+              ),
+            ),
       ),
       body: SafeArea(child: body),
       floatingActionButton: floatingActionButton,

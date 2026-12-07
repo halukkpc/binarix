@@ -9,9 +9,10 @@ import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/constants/app_constants.dart';
-import 'package:binarix/core/theme/color_tokens.dart';
-import 'package:binarix/core/theme/spacing.dart';
-import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/theme/paper.dart';
+import 'package:binarix/core/widgets/paper/paper_widgets.dart';
+import 'package:binarix/core/extensions/difficulty_extensions.dart';
+import 'package:intl/intl.dart';
 import 'package:binarix/core/ads/ad_service.dart';
 import 'package:binarix/core/ads/banner_ad_widget.dart';
 import 'package:binarix/core/ads/purchase_service.dart';
@@ -22,11 +23,8 @@ import 'package:binarix/core/services/haptic_service.dart';
 import 'package:binarix/core/services/hint_wallet_service.dart';
 import 'package:binarix/core/services/notification_service.dart';
 import 'package:binarix/core/services/social_comparison_service.dart';
-import 'package:binarix/features/achievements/presentation/cubit/achievement_cubit.dart';
-import 'package:binarix/features/achievements/presentation/widgets/achievement_toast.dart';
-import 'package:binarix/features/achievements/presentation/widgets/level_up_toast.dart';
+import 'package:binarix/core/services/play_stats_service.dart';
 import 'package:binarix/core/widgets/atoms/app_button.dart';
-import 'package:binarix/core/widgets/binarix_scaffold.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:binarix/features/settings/presentation/cubit/settings_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -96,88 +94,36 @@ class GamePage extends StatelessWidget {
   }
 }
 
-class _GameActionButton extends StatelessWidget {
+/// Araç satırı düğmesi (Geri al · Hataları göster · İpucu).
+class _ToolButton extends StatelessWidget {
   final IconData      icon;
   final String        label;
   final VoidCallback? onTap;
-  final int?          count;
 
-  const _GameActionButton({
-    required this.icon,
-    required this.label,
-    this.onTap,
-    this.count,
-  });
+  const _ToolButton({required this.icon, required this.label, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final isDark   = Theme.of(context).brightness == Brightness.dark;
-    final isActive = onTap != null;
-
-    final activeColor   = isDark ? ColorTokens.primaryDk : ColorTokens.primary;
-    final inactiveColor = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
-    final color         = isActive ? activeColor : inactiveColor.withValues(alpha: 0.38);
-    final badgeBg       = isDark ? ColorTokens.surfaceDk : ColorTokens.surface;
-    final onPrimaryColor = isDark ? ColorTokens.onPrimaryDk : ColorTokens.onPrimary;
-
-    return InkWell(
-      onTap: onTap == null
-          ? null
-          : () {
-              HapticService.instance.selectionClick();
-              onTap!();
-            },
-      borderRadius: Spacing.brPill,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width:  52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  shape: BoxShape.circle,
-                  boxShadow: isActive ? Spacing.chipShadow : null,
-                ),
-                child: Icon(icon, color: color, size: 24),
-              ),
-              if (count != null && count! > 0)
-                Positioned(
-                  top: -2,
-                  right: -4,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: activeColor,
-                      borderRadius: Spacing.brPill,
-                      boxShadow: Spacing.chipShadow,
-                    ),
-                    child: Text(
-                      '$count',
-                      style: TextStyle(
-                        color: onPrimaryColor,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: Spacing.xs),
-          Text(
-            label,
-            style: AppTextStyles.labelSmall.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
+    final p = PaperPalette.of(context);
+    final c = onTap != null ? p.ink : p.faint;
+    return PaperTap(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: c, size: 22),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: PaperText.strong(c, size: 12.5),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -224,6 +170,12 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   /// görünce kazanma ekranını açmaz; aksi halde reklam ekranın üstündeyken
   /// ikinci bir akış başlar ve pop hedefi şaşar.
   bool _popExitInProgress = false;
+
+  /// Tuş takımı için seçili hücre — `row * 100 + col`.
+
+  /// Günlük bulmacanın tarihi (başlık için) — tamamlanınca aktif seed
+  /// silindiğinden ilk açılışta yakalanır.
+  DateTime? _dailyDate;
 
   // dispose() sırasında context.read güvensiz olduğundan bloc referansını
   // initState/didChangeDependencies'te saklıyoruz.
@@ -302,7 +254,7 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
           // (satır/sütun tamamlama sesinin ardından, üst üste binmeden).
           AudioService.instance.playPuzzleComplete();
           _logWinAnalytics(state);
-          _triggerAchievements(context, state);
+          _recordGameStats(context, state);
           // Günlük bulmacayı tamamlandı olarak işaretle —
           // _dailyPending ile yalnızca ilk tamamlanmada çalışır.
           // markAndClearSession: mark bittikten SONRA clear çalışır (sıra garantisi).
@@ -360,8 +312,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
         return true;
       },
       builder: (context, state) {
-        final l10n = AppLocalizations.of(context)!;
-
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) async {
@@ -386,45 +336,16 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
             }
             if (context.mounted) Navigator.of(context).pop();
           },
-          child: BinarixScaffold(
-          title: l10n.appTitle,
-          actions: [
-            if (state is GameInProgress) ...[
-              IconButton(
-                icon: Icon(_zenMode
-                    ? Icons.self_improvement_rounded
-                    : Icons.self_improvement_outlined),
-                tooltip: l10n.zenModeTooltip,
-                color: _zenMode
-                    ? (Theme.of(context).brightness == Brightness.dark
-                        ? ColorTokens.primaryDk
-                        : ColorTokens.primary)
-                    : null,
-                onPressed: _toggleZenMode,
-              ),
-              // Zen modunda info tuşu gizlenir; yerine aynı genişlikte
-              // görünmez bir yer tutucu konur ki zen tuşunun konumu kaymasın.
-              if (!_zenMode)
-                IconButton(
-                  icon:    const Icon(Icons.info_outline_rounded),
-                  tooltip: l10n.infoTooltip,
-                  onPressed: () {
-                    HapticService.instance.selectionClick();
-                    _showInfoDialog(context, state.session);
-                  },
-                )
-              else
-                const SizedBox(width: kMinInteractiveDimension),
-            ],
-          ],
-          body: _buildBody(context, state),
-        ),
+          child: Scaffold(
+            body: SafeArea(
+              bottom: false,
+              child: _buildBody(context, state),
+            ),
+          ),
         );
       },
     );
   }
-
-
 
   Widget _buildBody(BuildContext context, GameState state) {
     return switch (state) {
@@ -448,6 +369,89 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     };
   }
 
+  /// Her dokunuş değeri hemen değiştirir: boş → 0 → 1 → boş.
+  void _onCellTap(int r, int c, GameSession session) {
+    if (session.board.cellAt(r, c).isGiven) return;
+    context.read<GameBloc>().add(CellTapped(row: r, col: c));
+  }
+
+  Widget _buildHeader(BuildContext context, GameSession session, bool showTimer) {
+    final l10n   = AppLocalizations.of(context)!;
+    final p      = PaperPalette.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final n      = session.gridSize;
+    final mode   = session.gameMode == GameMode.plus ? 'Binarix+' : 'Binarix';
+    final diff   = session.difficulty.localizedLabel(l10n);
+
+    final String title;
+    final String subtitle;
+    if (widget.isDaily) {
+      final date  = _dailyDate ?? DateTime.now();
+      final today = DateUtils.dateOnly(DateTime.now());
+      title    = DateUtils.isSameDay(date, today) ? l10n.todaysPuzzle : l10n.dailyPuzzle;
+      subtitle = '$diff · ${DateFormat('d MMMM', locale).format(date)}';
+    } else {
+      title    = mode;
+      subtitle = '$diff · $n×$n';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 18, PaperMetrics.gutter, 0),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 92,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                icon: Icon(Icons.arrow_back, color: p.ink, size: 26),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(title, maxLines: 1, style: PaperText.headline(p.ink, size: 21)),
+                ),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PaperText.monoStyle(p.muted, size: 11.5)),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 84,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (showTimer) TimerWidget(elapsed: session.elapsed),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _showPauseMenu(context, session),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+                    child: Icon(
+                      _zenMode ? Icons.self_improvement : Icons.pause,
+                      color: p.ink,
+                      size: 22,
+                      semanticLabel: l10n.infoTooltip,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGame(BuildContext context, GameState state) {
     final session = switch (state) {
       GameInProgress(:final session) => session,
@@ -456,93 +460,226 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     };
 
     if (session == null) return const SizedBox.shrink();
+    if (widget.isDaily) {
+      _dailyDate ??= di.sl<DailyPuzzleService>().activeDailyDate ?? DateTime.now();
+    }
     final board = session.board;
     final l10n  = AppLocalizations.of(context)!;
+    final p     = PaperPalette.of(context);
+    final n     = session.gridSize;
+    final playing = state is GameInProgress;
+
+    var zeros = 0, ones = 0;
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        final v = board.cellAt(r, c).value;
+        if (v == 0) zeros++;
+        if (v == 1) ones++;
+      }
+    }
+
+    final freeHints  = PurchaseService.instance.adsRemoved
+        ? null
+        : (3 - session.hintsUsed).clamp(0, 3) + di.sl<HintWalletService>().balance;
 
     return BlocBuilder<SettingsCubit, SettingsState>(
       buildWhen: (prev, curr) =>
           prev.colorBlindMode != curr.colorBlindMode ||
           prev.showTimer      != curr.showTimer      ||
-          prev.hapticEnabled  != curr.hapticEnabled,
-      builder: (context, settings) => SafeArea(
-        child: Column(
-          children: [
-            // 1. SAYAÇ (Timer): En üstte ve tam ortalanmış
-            const SizedBox(height: Spacing.md),
-            if (settings.showTimer && !_zenMode)
-              Center(child: TimerWidget(elapsed: session.elapsed)),
-
-            // 2. OYUN TAHTASI: Ortada, esnek alan kaplar (overflow'u önler)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.md),
-                child: Center(
-                  child: BoardWidget(
-                    board:          board,
-                    interactive:    state is GameInProgress,
-                    constraints:    session.constraints,
-                    colorBlindMode: settings.colorBlindMode,
-                    // Zen modunda hata vurgusu gösterilmez.
-                    violatingRows:  _zenMode ? const {} : session.violatingRows,
-                    violatingCols:  _zenMode ? const {} : session.violatingCols,
-                    violationNonce: _showErrorsNonce,
-                    hapticEnabled:  settings.hapticEnabled && !_zenMode,
-                    zenMode:        _zenMode,
-                    hintCell:       session.lastHintCell,
-                    hintNonce:      session.hintNonce,
-                    celebrate:      _celebrating,
+          prev.hapticEnabled  != curr.hapticEnabled  ||
+          prev.largeDigits    != curr.largeDigits,
+      builder: (context, settings) => Column(
+        children: [
+          _buildHeader(context, session, settings.showTimer && !_zenMode),
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: PaperMetrics.gutter),
+            child: PaperRule(color: p.ink),
+          ),
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: PaperMetrics.gutter),
+            child: Row(
+              children: [
+                Text(l10n.filledCount(zeros + ones, n * n),
+                    style: PaperText.monoStyle(p.ink, size: 12.5)),
+                const Spacer(),
+                Flexible(
+                  child: Text(
+                    session.gameMode == GameMode.plus ? 'Binarix+ · $n×$n' : '$n×$n',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PaperText.monoStyle(p.ink, size: 12.5),
                   ),
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // Tahta + araç satırı tek blok: kalan alanda dikey ortalanır, böylece
+          // boşluk tahtayla araçların arasında değil, bloğun üst ve altında kalır.
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: PaperMetrics.gutter - 2),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: BoardWidget(
+                          board:          board,
+                          interactive:    playing,
+                          constraints:    session.constraints,
+                          colorBlindMode: settings.colorBlindMode,
+                          // Zen modunda hata vurgusu gösterilmez.
+                          violatingRows:  _zenMode ? const {} : session.violatingRows,
+                          violatingCols:  _zenMode ? const {} : session.violatingCols,
+                          violationNonce: _showErrorsNonce,
+                          hapticEnabled:  settings.hapticEnabled && !_zenMode,
+                          zenMode:        _zenMode,
+                          hintCell:       session.lastHintCell,
+                          hintNonce:      session.hintNonce,
+                          celebrate:      _celebrating,
+                          largeDigits:    settings.largeDigits,
+                          onCellTap:      (r, c) => _onCellTap(r, c, session),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (!_zenMode && playing && _errorFoundCount != null)
+                    _ErrorCountPanel(count: _errorFoundCount!),
+                  if (playing) ...[
+                    const SizedBox(height: 12),
+                    if (!_zenMode)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: PaperMetrics.gutter),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.symmetric(horizontal: BorderSide(color: p.ink, width: 1)),
+                          ),
+                          child: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _ToolButton(
+                                    icon: Icons.undo,
+                                    label: l10n.undo,
+                                    onTap: session.canUndo
+                                        ? () => context.read<GameBloc>().add(const UndoRequested())
+                                        : null,
+                                  ),
+                                ),
+                                Container(width: 1, color: p.ink),
+                                Expanded(
+                                  child: _ToolButton(
+                                    icon: Icons.error_outline,
+                                    label: l10n.showErrors,
+                                    onTap: () => _onShowErrorsTapped(context, session),
+                                  ),
+                                ),
+                                Container(width: 1, color: p.ink),
+                                Expanded(
+                                  child: _ToolButton(
+                                    icon: Icons.lightbulb_outline,
+                                    label: freeHints == null ? l10n.hint : '${l10n.hint} ($freeHints)',
+                                    onTap: () => _onHintTapped(context, session.hintsUsed),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
 
-            // 3. MESAJ PANELİ: İpucu ya da hata taraması sonucu (Butonların üzerinde)
-            // Zen modunda gösterilmez.
-            if (!_zenMode && state is GameInProgress && _errorFoundCount != null)
-              _ErrorCountPanel(count: _errorFoundCount!),
+          // Banner — oyun süresi boyunca pasif envanter. Zen modu dahil her
+          // modda görünür; aksi halde reklamsız oynama yolu açılmış olurdu.
+          const SafeArea(top: false, child: BannerAdWidget()),
+        ],
+      ),
+    );
+  }
 
-            // 4. BUTONLAR: Alt kısımda yatay sıra — zen modunda gizlenir.
-            if (!_zenMode && state is GameInProgress)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.lg),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _GameActionButton(
-                      icon: Icons.lightbulb_outline,
-                      label: l10n.hint,
-                      onTap: () => _onHintTapped(context, session.hintsUsed),
-                      count: session.hintsUsed,
-                    ),
-                    _GameActionButton(
-                      icon: Icons.undo_rounded,
-                      label: l10n.undo,
-                      onTap: session.canUndo
-                          ? () => context.read<GameBloc>().add(const UndoRequested())
-                          : null,
-                    ),
-                    _GameActionButton(
-                      icon: Icons.refresh_rounded,
-                      label: l10n.reset,
-                      onTap: () => _confirmReset(context),
-                    ),
-                    _GameActionButton(
-                      icon: Icons.error_outline_rounded,
-                      label: l10n.showErrors,
-                      onTap: () => _onShowErrorsTapped(context, session),
-                    ),
-                  ],
-                ),
+  /// Duraklatma menüsü — sayaç durur; devam, bilgi, zen modu, sıfırla.
+  Future<void> _showPauseMenu(BuildContext context, GameSession session) async {
+    final bloc = context.read<GameBloc>();
+    if (bloc.state is! GameInProgress) return;
+    bloc.add(const GamePaused());
+    final l10n = AppLocalizations.of(context)!;
+    final p    = PaperPalette.of(context);
+
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(PaperMetrics.gutter, 24, PaperMetrics.gutter, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('II', style: PaperText.masthead(p.ink, size: 34)),
+                  ),
+                  TimerWidget(elapsed: session.elapsed, fontSize: 20),
+                ],
               ),
-
-            // 5. BANNER: En altta — oyun süresi boyunca pasif envanter.
-            // Zen modu dahil her modda görünür; aksi halde tek dokunuşla
-            // reklamsız oynama yolu açılmış olurdu.
-            const BannerAdWidget(),
-          ],
+              const SizedBox(height: 10),
+              PaperRule(color: p.ink),
+              const SizedBox(height: 16),
+              PaperButton(
+                label: l10n.continueGame,
+                height: 54,
+                trailingIcon: Icons.play_arrow,
+                onTap: () => Navigator.pop(sheetCtx),
+              ),
+              const SizedBox(height: 6),
+              PaperSettingRow(
+                title: l10n.infoPanelTitle,
+                trailing: Icon(Icons.info_outline, color: p.ink, size: 22),
+                onTap: () => Navigator.pop(sheetCtx, 'info'),
+              ),
+              PaperSettingRow(
+                title: l10n.zenModeTooltip,
+                trailing: PaperSwitch(
+                  value: _zenMode,
+                  onChanged: (_) => Navigator.pop(sheetCtx, 'zen'),
+                ),
+                onTap: () => Navigator.pop(sheetCtx, 'zen'),
+              ),
+              PaperSettingRow(
+                title: l10n.reset,
+                trailing: Icon(Icons.refresh, color: p.ink, size: 22),
+                onTap: () => Navigator.pop(sheetCtx, 'reset'),
+                divider: false,
+              ),
+            ],
+          ),
         ),
       ),
     );
+
+    if (!context.mounted) return;
+    if (!bloc.isClosed) bloc.add(const GameResumed());
+    switch (action) {
+      case 'info':
+        await _showInfoDialog(context, session);
+      case 'zen':
+        _toggleZenMode();
+      case 'reset':
+        await _confirmReset(context);
+    }
   }
 
   Future<void> _showInfoDialog(BuildContext context, GameSession session) async {
@@ -679,49 +816,18 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
     );
     if (confirmed == true && context.mounted) {
       context.read<GameBloc>().add(const BoardReset());
-      context.read<AchievementCubit>().recordReset();
     }
   }
 
-  Future<void> _triggerAchievements(
+  Future<void> _recordGameStats(
       BuildContext context, GameCompleted state) async {
-    // context.read'i async öncesinde al
-    final cubit = context.read<AchievementCubit>();
     // Bulmaca tamamlandı — yalnızca bu slotun kaydını temizle
     final slot = widget.isDaily  ? SessionSlot.daily
                : widget.isFromId ? SessionSlot.id
                : SessionSlot.difficulty;
     await di.sl<GameRepository>().clearSavedSession(slot: slot);
     final s = state.session;
-    final result = await cubit.checkAfterGame(
-      gridSize:   s.gridSize,
-      difficulty: s.difficulty,
-      elapsed:    s.elapsed,
-      hintsUsed:  s.hintsUsed,
-      errorCount: s.errorCount,
-      undoCount:  s.undoCount,
-      gameMode:   s.gameMode,
-    );
-    final unlocked    = result.unlocked;
-    final leveledUpTo = result.leveledUpTo;
-    if (!context.mounted || (unlocked.isEmpty && leveledUpTo == null)) {
-      return;
-    }
-    // Kazanma ekranı açılıp giriş animasyonu (başlık + buton fade-in)
-    // yerleşsin diye yeterince bekle — aksi halde başarım banner'ı kartın
-    // üstüyle aynı anda belirip çakışıyordu.
-    await Future<void>.delayed(const Duration(milliseconds: 1800));
-    if (!context.mounted) return;
-    // Seviye atlama, genel ilerlemeyi gösterdiği için önce gösterilir.
-    if (leveledUpTo != null) {
-      LevelUpToast.show(context, leveledUpTo);
-      await Future<void>.delayed(const Duration(milliseconds: 3200));
-    }
-    for (final achievement in unlocked) {
-      if (!context.mounted) break;
-      AchievementToast.show(context, achievement);
-      await Future<void>.delayed(const Duration(milliseconds: 3200));
-    }
+    await di.sl<PlayStatsService>().recordGame(errorCount: s.errorCount);
   }
 
   /// Streak tam olarak 7 veya 30'a ulaştıysa (önceki değer eşiğin altında,
@@ -731,7 +837,6 @@ class _GameViewState extends State<_GameView> with WidgetsBindingObserver {
   Future<int?> _handleStreakMilestone(int previous, int current) async {
     int? reachedDays;
     if (previous < 30 && current >= 30) {
-      await di.sl<AchievementCubit>().unlockByTitleKey('achievement_61_title');
       reachedDays = 30;
     } else if (previous < 7 && current >= 7) {
       await di.sl<HintWalletService>().addCredits(3);
@@ -1000,44 +1105,22 @@ class _ErrorCountPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n    = AppLocalizations.of(context)!;
-    final isDark  = Theme.of(context).brightness == Brightness.dark;
-
-    final bgColor   = isDark ? ColorTokens.errorContainerDk : ColorTokens.errorContainer;
-    final iconColor = isDark ? ColorTokens.errorDk : ColorTokens.error;
-    final textColor = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
-
-    final message = l10n.errorsFoundCount(count);
-
+    final l10n = AppLocalizations.of(context)!;
+    final p    = PaperPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.sm),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: Spacing.brLg,
-          boxShadow: Spacing.cardShadow,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.error_outline_rounded, size: 18, color: iconColor),
-            const SizedBox(width: Spacing.sm),
-            Expanded(
-              child: Text(
-                message,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color:      textColor,
-                  fontWeight: FontWeight.w600,
-                  height:     1.4,
-                ),
-              ),
+      padding: const EdgeInsets.fromLTRB(PaperMetrics.gutter, 6, PaperMetrics.gutter, 0),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline, size: 16, color: p.red),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              l10n.errorsFoundCount(count),
+              style: PaperText.monoStyle(p.red, size: 12.5, weight: FontWeight.w700),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-

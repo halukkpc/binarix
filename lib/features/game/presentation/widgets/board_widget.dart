@@ -8,7 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:binarix/core/constants/app_constants.dart';
 import 'package:binarix/core/services/audio_service.dart';
+import 'package:binarix/core/theme/paper.dart';
 import 'package:binarix/core/theme/spacing.dart';
+import 'package:binarix/core/widgets/paper/paper_mini_board.dart';
 import 'package:binarix/engine/plus_constraints.dart';
 import 'package:binarix/features/game/domain/entities/board.dart';
 import 'package:binarix/features/game/presentation/bloc/game_bloc.dart';
@@ -60,6 +62,13 @@ class BoardWidget extends StatefulWidget {
   /// amaçlı, etkileşimsiz tahtalarda kullanılır).
   final bool              celebrate;
 
+  /// Verilirse hücre dokunuşu bloğa gitmek yerine buraya iletilir
+  /// (tuş takımlı giriş için hücre seçimi).
+  final void Function(int row, int col)? onCellTap;
+
+  /// Ayarlar > Rakam boyutu: Büyük.
+  final bool              largeDigits;
+
   const BoardWidget({
     super.key,
     required this.board,
@@ -75,6 +84,8 @@ class BoardWidget extends StatefulWidget {
     this.hintCell,
     this.hintNonce       = 0,
     this.celebrate       = false,
+    this.onCellTap,
+    this.largeDigits     = false,
   });
 
   bool get _isPlus => constraints != null && !constraints!.isEmpty;
@@ -425,16 +436,17 @@ class _BoardWidgetState extends State<BoardWidget>
     return LayoutBuilder(
       builder: (context, box) {
         final n   = widget.board.size;
-        const gap = AppConstants.spacingXS;
+        const gap = 0.0;
+        const frame = PaperMetrics.rule;
 
         // Binarix+ modunda kısıt rozetleri hücreler arası boşluğa taşar;
         // kenardaki rozetlerin kırpılmaması için ızgaraya pay ayır.
         final badgeOverflow = widget._isPlus ? 14.0 : 0.0;
 
-        final maxW = box.maxWidth - badgeOverflow * 2;
+        final maxW = box.maxWidth - badgeOverflow * 2 - frame * 2;
         // Izgaranın her zaman kare kalması için yüksekliği genişliğe göre kısıtla (clamp)
         double maxH = box.maxHeight.isFinite ? box.maxHeight : maxW;
-        maxH = math.min(maxW, maxH - badgeOverflow * 2);
+        maxH = math.min(maxW, maxH - badgeOverflow * 2 - frame * 2);
 
         final rawW = (maxW - gap * (n - 1)) / n;
         final rawH = (maxH - gap * (n - 1)) / n;
@@ -449,20 +461,41 @@ class _BoardWidgetState extends State<BoardWidget>
 
         final gridSide = cellSize * n + gap * (n - 1);
 
+        final p = PaperPalette.of(context);
         return Center(
           child: Padding(
             padding: EdgeInsets.all(badgeOverflow),
-            child: SizedBox(
-              width:  gridSide,
-              height: gridSide,
-              child: RepaintBoundary(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    _buildGrid(context, n, cellSize, gap),
-                    if (widget._isPlus)
-                      ..._buildSymbolOverlays(context, n, cellSize, gap),
-                  ],
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: PaperMetrics.br,
+                border: Border.all(color: p.ink, width: frame),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(frame),
+                child: SizedBox(
+                  width:  gridSide,
+                  height: gridSide,
+                  child: RepaintBoundary(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        ColoredBox(
+                          color: p.cell,
+                          child: CustomPaint(
+                            foregroundPainter: PaperGridPainter(
+                              n: n,
+                              line: p.line,
+                              thin: 1,
+                            ),
+                            child: _buildGrid(context, n, cellSize, gap),
+                          ),
+                        ),
+                        if (widget._isPlus)
+                          ..._buildSymbolOverlays(context, n, cellSize, gap),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -522,7 +555,7 @@ class _BoardWidgetState extends State<BoardWidget>
             Positioned.fill(
               child: IgnorePointer(
                 child: ColoredBox(
-                  color: Colors.red.withValues(alpha: _rowFlashAnim.value),
+                  color: PaperPalette.of(context).red.withValues(alpha: _rowFlashAnim.value),
                 ),
               ),
             ),
@@ -568,6 +601,7 @@ class _BoardWidgetState extends State<BoardWidget>
     final cellWidget = CellWidget(
       cell:           cell,
       size:           cellSize,
+      largeDigits:    widget.largeDigits,
       isHintGlow:     false,
       isHintTarget:   isHintTarget,
       isCompleted:    isCompleted,
@@ -577,7 +611,12 @@ class _BoardWidgetState extends State<BoardWidget>
       celebrateHue:    celebrateHue,
       celebrateScale:  celebrateScale,
       onTap: widget.interactive
-          ? () => context.read<GameBloc>().add(CellTapped(row: r, col: c))
+          ? () => widget.onCellTap != null
+              ? widget.onCellTap!(r, c)
+              : context.read<GameBloc>().add(CellTapped(row: r, col: c))
+          : null,
+      onGivenTap: widget.interactive && widget.onCellTap != null
+          ? () => widget.onCellTap!(r, c)
           : null,
     );
 
@@ -630,7 +669,7 @@ class _BoardWidgetState extends State<BoardWidget>
                     child: IgnorePointer(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.green.withValues(alpha: glow),
+                          color: PaperPalette.of(context).blue.withValues(alpha: glow * 0.6),
                           borderRadius: BorderRadius.circular(popGlowRadius),
                         ),
                       ),
@@ -640,7 +679,7 @@ class _BoardWidgetState extends State<BoardWidget>
                   Positioned.fill(
                     child: IgnorePointer(
                       child: ColoredBox(
-                        color: Colors.red.withValues(alpha: flash),
+                        color: PaperPalette.of(context).red.withValues(alpha: flash),
                       ),
                     ),
                   ),
@@ -729,25 +768,18 @@ class _ConstraintBadge extends StatelessWidget {
     final double borderAlpha = colorBlindMode ? 0.55 : 0.32;
     final double textAlpha   = colorBlindMode ? 1.0  : 1.0;
     final double fontRatio   = colorBlindMode ? 0.68 : 0.66;
-    final double shadowAlpha = colorBlindMode ? 0.14 : 0.10;
 
     return SizedBox(
       width:  size,
       height: size,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: cs.surface,
+          color: PaperPalette.of(context).bg,
           shape: BoxShape.circle,
           border: Border.all(
-            color: cs.onSurface.withValues(alpha: borderAlpha),
+            color: cs.onSurface.withValues(alpha: colorBlindMode ? borderAlpha : 1),
             width: borderWidth,
           ),
-          boxShadow: [
-            BoxShadow(
-              color:      cs.shadow.withValues(alpha: shadowAlpha),
-              blurRadius: colorBlindMode ? 3 : 2,
-            ),
-          ],
         ),
         child: Center(
           child: Transform.scale(

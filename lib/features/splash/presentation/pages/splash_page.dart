@@ -91,7 +91,7 @@ class _SplashPageState extends State<SplashPage>
                   child: Text(
                     'Binarix',
                     style: TextStyle(
-                      fontFamily:   'Nunito',
+                      fontFamily:   'Archivo',
                       fontSize:     56,
                       fontWeight:   FontWeight.w700,
                       color:        title,
@@ -106,7 +106,7 @@ class _SplashPageState extends State<SplashPage>
                 child: Text(
                   'Binary Puzzle',
                   style: TextStyle(
-                    fontFamily:   'Nunito',
+                    fontFamily:   'Archivo',
                     fontSize:     14,
                     fontWeight:   FontWeight.w400,
                     color:        sub,

@@ -1,146 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:binarix/generated/l10n/app_localizations.dart';
 
 import 'package:binarix/app/routes.dart';
 import 'package:binarix/core/di/injection_container.dart' as di;
+import 'package:binarix/core/extensions/difficulty_extensions.dart';
 import 'package:binarix/core/services/daily_puzzle_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
-import 'package:binarix/core/theme/color_tokens.dart';
-import 'package:binarix/core/theme/spacing.dart';
-import 'package:binarix/core/theme/text_styles.dart';
-import 'package:binarix/core/widgets/binarix_scaffold.dart';
+import 'package:binarix/core/theme/paper.dart';
+import 'package:binarix/core/widgets/paper/paper_widgets.dart';
 import 'package:binarix/engine/game_mode.dart';
 import 'package:binarix/engine/takuzu_difficulty.dart';
-
-const _kMonthNamesTr = [
-  '', 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
-];
-const _kMonthNamesEn = [
-  '', 'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-const _kMonthNamesDe = [
-  '', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
-  'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
-];
-const _kMonthNamesEs = [
-  '', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
-const _kMonthNamesJa = [
-  '', '1月', '2月', '3月', '4月', '5月', '6月',
-  '7月', '8月', '9月', '10月', '11月', '12月',
-];
-const _kMonthNamesPt = [
-  '', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-];
-const _kMonthNamesFr = [
-  '', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
-];
-const _kMonthNamesRu = [
-  '', 'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
-];
-const _kMonthAbbrevTr = [
-  '', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
-  'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara',
-];
-const _kMonthAbbrevEn = [
-  '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-const _kMonthAbbrevDe = [
-  '', 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez',
-];
-const _kMonthAbbrevEs = [
-  '', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-  'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic',
-];
-const _kMonthAbbrevJa = [
-  '', '1月', '2月', '3月', '4月', '5月', '6月',
-  '7月', '8月', '9月', '10月', '11月', '12月',
-];
-const _kMonthAbbrevPt = [
-  '', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-  'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
-];
-const _kMonthAbbrevFr = [
-  '', 'Janv', 'Févr', 'Mars', 'Avr', 'Mai', 'Juin',
-  'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc',
-];
-const _kMonthAbbrevRu = [
-  '', 'Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн',
-  'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек',
-];
-const _kWeekdaysTr = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-const _kWeekdaysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _kWeekdaysDe = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-const _kWeekdaysEs = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-const _kWeekdaysJa = ['月', '火', '水', '木', '金', '土', '日'];
-const _kWeekdaysPt = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-const _kWeekdaysFr = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const _kWeekdaysRu = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-
-String _monthName(int month, String languageCode) => switch (languageCode) {
-      'tr' => _kMonthNamesTr,
-      'de' => _kMonthNamesDe,
-      'es' => _kMonthNamesEs,
-      'ja' => _kMonthNamesJa,
-      'pt' => _kMonthNamesPt,
-      'fr' => _kMonthNamesFr,
-      'ru' => _kMonthNamesRu,
-      _ => _kMonthNamesEn,
-    }[month];
-
-String _monthAbbrev(int month, String languageCode) => switch (languageCode) {
-      'tr' => _kMonthAbbrevTr,
-      'de' => _kMonthAbbrevDe,
-      'es' => _kMonthAbbrevEs,
-      'ja' => _kMonthAbbrevJa,
-      'pt' => _kMonthAbbrevPt,
-      'fr' => _kMonthAbbrevFr,
-      'ru' => _kMonthAbbrevRu,
-      _ => _kMonthAbbrevEn,
-    }[month];
-
-List<String> _weekdayLabels(String languageCode) => switch (languageCode) {
-      'tr' => _kWeekdaysTr,
-      'de' => _kWeekdaysDe,
-      'es' => _kWeekdaysEs,
-      'ja' => _kWeekdaysJa,
-      'pt' => _kWeekdaysPt,
-      'fr' => _kWeekdaysFr,
-      'ru' => _kWeekdaysRu,
-      _ => _kWeekdaysEn,
-    };
+import 'package:binarix/features/game/domain/repositories/game_repository.dart';
+import 'package:binarix/features/game/domain/entities/session_slot.dart';
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// Günlük Bulmacalar takvimi — ay bazlı ilerleme, arşiv oynama ve madalyalar.
+/// Arşiv — günlük bulmacaların aylık takvimi.
+///
+/// [embedded] true ise alt menünün bir sekmesi olarak çizilir (geri tuşu
+/// yok); false ise ayrı bir rota olarak açılır.
 class DailyPuzzleCalendarPage extends StatefulWidget {
-  const DailyPuzzleCalendarPage({super.key});
+  final bool embedded;
+
+  /// Değiştiğinde (sekmeye her dönüşte) takvim tazelenir.
+  final int refreshToken;
+
+  const DailyPuzzleCalendarPage({super.key, this.embedded = false, this.refreshToken = 0});
 
   @override
   State<DailyPuzzleCalendarPage> createState() => _DailyPuzzleCalendarPageState();
 }
 
 class _DailyPuzzleCalendarPageState extends State<DailyPuzzleCalendarPage> {
+  static const _dailyGridSize = 6;
+  static const _dailyDifficulty = TakuzuDifficulty.medium;
+
   late DateTime _displayedMonth;
+  late DateTime _selected;
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _displayedMonth = DateTime(now.year, now.month, 1);
-    // Geçmiş tam-dolu ayların madalyalarını geriye dönük ver (ay bitiminden
-    // sonra hiç günlük oynanmadıysa verilmemiş olabilir), sonra ekranı tazele.
+    final today = _dateOnly(DateTime.now());
+    _displayedMonth = DateTime(today.year, today.month, 1);
+    _selected = today;
+    // Geçmiş tam-dolu ayların madalyalarını geriye dönük ver, sonra tazele.
     di.sl<DailyPuzzleService>().reconcileMedals().then((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  @override
+  void didUpdateWidget(DailyPuzzleCalendarPage old) {
+    super.didUpdateWidget(old);
+    if (old.refreshToken != widget.refreshToken) setState(() {});
   }
 
   bool get _canGoNext {
@@ -152,29 +66,42 @@ class _DailyPuzzleCalendarPageState extends State<DailyPuzzleCalendarPage> {
   void _changeMonth(int delta) {
     setState(() {
       _displayedMonth = DateTime(_displayedMonth.year, _displayedMonth.month + delta, 1);
+      final today = _dateOnly(DateTime.now());
+      // Seçimi yeni aya taşı: bugünün ayıysa bugün, değilse ayın son günü.
+      _selected = (_displayedMonth.year == today.year && _displayedMonth.month == today.month)
+          ? today
+          : DateTime(_displayedMonth.year, _displayedMonth.month + 1, 0);
     });
   }
 
-  Future<void> _onDayTap(DateTime date) async {
+  Future<void> _play(DateTime date) async {
     final today = _dateOnly(DateTime.now());
-    if (date.isAfter(today)) {
-      final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.dailyPuzzleFutureLocked),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ));
+    if (date.isAfter(today)) return;
+
+    final daily = di.sl<DailyPuzzleService>();
+
+    // Bugünün bulmacası yarıda kaldıysa sıfırdan başlatmak yerine devam et.
+    final hasTodaySession = await di.sl<GameRepository>().loadSavedSession(slot: SessionSlot.daily) != null;
+    if (!mounted) return;
+    if (date == today && hasTodaySession && daily.isTodaySessionSaved) {
+      await daily.saveActiveDailySession(daily.todaySeed);
+      if (!mounted) return;
+      await Navigator.pushNamed(context, AppRoutes.game, arguments: {
+        'resume':     true,
+        'resumeSlot': SessionSlot.daily.name,
+        'isDaily':    true,
+      });
+      if (mounted) setState(() {});
       return;
     }
 
-    final daily = di.sl<DailyPuzzleService>();
-    final seed  = daily.seedForDate(date);
+    final seed = daily.seedForDate(date);
     await daily.saveActiveDailySession(seed);
 
     if (!mounted) return;
     await Navigator.pushNamed(context, AppRoutes.game, arguments: {
-      'gridSize':   6,
-      'difficulty': TakuzuDifficulty.medium.name,
+      'gridSize':   _dailyGridSize,
+      'difficulty': _dailyDifficulty.name,
       'gameMode':   GameMode.classic.name,
       'seed':       seed,
       'isDaily':    true,
@@ -185,336 +112,408 @@ class _DailyPuzzleCalendarPageState extends State<DailyPuzzleCalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n         = AppLocalizations.of(context)!;
-    final languageCode = Localizations.localeOf(context).languageCode;
-    final daily        = di.sl<DailyPuzzleService>();
-    final progress     = daily.monthProgress(_displayedMonth.year, _displayedMonth.month);
+    final l10n   = AppLocalizations.of(context)!;
+    final p      = PaperPalette.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final daily  = di.sl<DailyPuzzleService>();
+    final today  = _dateOnly(DateTime.now());
 
-    return BinarixScaffold(
-      title: l10n.dailyPuzzlesTitle,
-      body: ListView(
-        padding: const EdgeInsets.all(Spacing.lg),
-        children: [
-          _MonthHeader(
-            month:        _displayedMonth,
-            languageCode: languageCode,
-            onPrev:       () => _changeMonth(-1),
-            onNext:       _canGoNext ? () => _changeMonth(1) : null,
-          ),
-          const SizedBox(height: Spacing.md),
-          _MonthProgress(progress: progress, l10n: l10n),
-          const SizedBox(height: Spacing.lg),
-          _CalendarGrid(
-            month:        _displayedMonth,
-            daily:        daily,
-            languageCode: languageCode,
-            onDayTap:     _onDayTap,
-          ),
-          const SizedBox(height: Spacing.xl),
+    // Başlıktaki sayaç: bu ay geçmiş günlerden kaçı çözüldü.
+    final daysInMonth = DateTime(_displayedMonth.year, _displayedMonth.month + 1, 0).day;
+    var counted = 0, solved = 0;
+    for (var d = 1; d <= daysInMonth; d++) {
+      final date = DateTime(_displayedMonth.year, _displayedMonth.month, d);
+      final done = daily.isCompletedOn(date);
+      if (done) solved++;
+      if (date.isBefore(today) || done) counted++;
+    }
+
+    final monthTitle = toBeginningOfSentenceCase(
+      DateFormat('MMMM y', locale).format(_displayedMonth),
+      locale,
+    );
+    final medal = daily.isMedalEarned(_displayedMonth.year, _displayedMonth.month);
+
+    final body = ListView(
+      padding: const EdgeInsets.fromLTRB(PaperMetrics.gutter, 0, PaperMetrics.gutter, 28),
+      children: [
+        SizedBox(height: widget.embedded ? 40 : 8),
+        PaperMasthead(
+          title: l10n.navArchive,
+          meta: [l10n.archiveSolvedCount(solved, counted)],
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            PaperSquareButton(
+              icon: Icons.chevron_left,
+              onTap: () => _changeMonth(-1),
+            ),
+            Expanded(
+              child: Center(
+                child: Text(
+                  medal ? '$monthTitle ★' : monthTitle,
+                  style: PaperText.headline(p.ink, size: 22),
+                ),
+              ),
+            ),
+            PaperSquareButton(
+              icon: Icons.chevron_right,
+              onTap: _canGoNext ? () => _changeMonth(1) : null,
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        _CalendarGrid(
+          month: _displayedMonth,
+          selected: _selected,
+          today: today,
+          daily: daily,
+          locale: locale,
+          onSelect: (d) {
+            HapticService.instance.selectionClick();
+            setState(() => _selected = d);
+          },
+        ),
+        const SizedBox(height: 16),
+        const _Legend(),
+        const SizedBox(height: 22),
+        PaperRule(color: p.ink),
+        const SizedBox(height: 16),
+        _DayDetail(
+          date: _selected,
+          today: today,
+          solved: daily.isCompletedOn(_selected),
+          locale: locale,
+          onPlay: () => _play(_selected),
+        ),
+        if (daily.earnedMedals.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          PaperSectionLabel(l10n.dailyPuzzleMedalsSection),
+          const SizedBox(height: 10),
           Text(
-            l10n.dailyPuzzleMedalsSection.toUpperCase(),
-            style: AppTextStyles.labelSmall.copyWith(
-              letterSpacing: 1.0,
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? ColorTokens.onSurfaceVariantDk
-                  : ColorTokens.onSurfaceVariant,
-            ),
+            (daily.earnedMedals.toList()..sort())
+                .map((m) {
+                  final parts = m.split('-');
+                  return '★ ${DateFormat('MMMM y', locale).format(DateTime(int.parse(parts[0]), int.parse(parts[1])))}';
+                })
+                .join('\n'),
+            style: PaperText.monoStyle(p.ink, size: 13),
           ),
-          const SizedBox(height: Spacing.sm),
-          _MedalsGrid(daily: daily, languageCode: languageCode),
         ],
-      ),
+      ],
     );
-  }
-}
 
-// ── Ay başlığı (önceki/sonraki ay navigasyonu) ───────────────────────────────
-
-class _MonthHeader extends StatelessWidget {
-  final DateTime      month;
-  final String        languageCode;
-  final VoidCallback  onPrev;
-  final VoidCallback? onNext;
-
-  const _MonthHeader({
-    required this.month,
-    required this.languageCode,
-    required this.onPrev,
-    required this.onNext,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark    = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface;
-    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
-
-    return Row(
-      children: [
-        IconButton(
-          onPressed: () { HapticService.instance.selectionClick(); onPrev(); },
-          icon: Icon(Icons.chevron_left_rounded, color: onSurface),
-        ),
-        Expanded(
-          child: Center(
-            child: Text(
-              '${_monthName(month.month, languageCode)} ${month.year}',
-              style: AppTextStyles.titleMedium.copyWith(color: onSurface, fontWeight: FontWeight.w800),
+    return Scaffold(
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: false,
+              leading: IconButton(
+                icon: Icon(Icons.arrow_back, color: p.ink),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
-          ),
-        ),
-        IconButton(
-          onPressed: onNext == null ? null : () { HapticService.instance.selectionClick(); onNext!(); },
-          icon: Icon(
-            Icons.chevron_right_rounded,
-            color: onNext == null ? onVariant.withValues(alpha: 0.3) : onSurface,
-          ),
-        ),
-      ],
+      body: SafeArea(bottom: false, top: widget.embedded, child: body),
     );
   }
 }
-
-// ── Aylık ilerleme metni + bar ────────────────────────────────────────────────
-
-class _MonthProgress extends StatelessWidget {
-  final ({int completed, int total}) progress;
-  final AppLocalizations             l10n;
-
-  const _MonthProgress({required this.progress, required this.l10n});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark    = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
-    final sunken    = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
-    final primary   = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
-    final ratio     = progress.total == 0 ? 0.0 : progress.completed / progress.total;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.dailyPuzzleMonthProgress(progress.completed, progress.total),
-          style: AppTextStyles.bodyMedium.copyWith(color: onSurface, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: Spacing.sm),
-        ClipRRect(
-          borderRadius: Spacing.brXs,
-          child: LinearProgressIndicator(
-            value: ratio.clamp(0.0, 1.0),
-            minHeight: 8,
-            backgroundColor: sunken,
-            valueColor: AlwaysStoppedAnimation<Color>(primary),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Takvim ızgarası ────────────────────────────────────────────────────────────
 
 class _CalendarGrid extends StatelessWidget {
-  final DateTime              month;
-  final DailyPuzzleService    daily;
-  final String                languageCode;
-  final ValueChanged<DateTime> onDayTap;
+  final DateTime month;
+  final DateTime selected;
+  final DateTime today;
+  final DailyPuzzleService daily;
+  final String locale;
+  final ValueChanged<DateTime> onSelect;
 
   const _CalendarGrid({
     required this.month,
+    required this.selected,
+    required this.today,
     required this.daily,
-    required this.languageCode,
-    required this.onDayTap,
+    required this.locale,
+    required this.onSelect,
   });
 
   @override
   Widget build(BuildContext context) {
-    final firstDay     = DateTime(month.year, month.month, 1);
-    final daysInMonth  = DateTime(month.year, month.month + 1, 0).day;
-    final leadingEmpty = (firstDay.weekday - DateTime.monday) % 7;
-    final totalCells   = leadingEmpty + daysInMonth;
-    final cellCount    = totalCells + ((7 - totalCells % 7) % 7);
-
-    final today = _dateOnly(DateTime.now());
+    final p = PaperPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    // Pazartesi ile başlayan hafta başlıkları (2024-01-01 bir Pazartesi).
+    final weekdays = [
+      for (var i = 0; i < 7; i++)
+        toBeginningOfSentenceCase(DateFormat('E', locale).format(DateTime(2024, 1, 1 + i)), locale),
+    ];
+    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    final leading = month.weekday - 1; // Pazartesi = 0
+    final cells = leading + daysInMonth;
+    final rows = (cells / 7).ceil();
+    const gap = 6.0;
 
     return Column(
       children: [
         Row(
-          children: _weekdayLabels(languageCode)
-              .map((w) => Expanded(
-                    child: Center(
-                      child: Builder(builder: (ctx) {
-                        final dk = Theme.of(ctx).brightness == Brightness.dark;
-                        return Text(
-                          w,
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: dk ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
+          children: [
+            for (final w in weekdays)
+              Expanded(
+                child: Center(
+                  child: Text(w, style: PaperText.monoStyle(p.ink, size: 11)),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        for (var r = 0; r < rows; r++)
+          Padding(
+            padding: EdgeInsets.only(bottom: r == rows - 1 ? 0 : gap),
+            child: Row(
+              children: [
+                for (var c = 0; c < 7; c++) ...[
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Builder(builder: (context) {
+                        final day = r * 7 + c - leading + 1;
+                        if (day < 1 || day > daysInMonth) return const SizedBox.shrink();
+                        final date = DateTime(month.year, month.month, day);
+                        return _DayCell(
+                          day: day,
+                          solved: daily.isCompletedOn(date),
+                          isToday: date == today,
+                          isFuture: date.isAfter(today),
+                          isSelected: date == selected,
+                          todayLabel: l10n.todayShort,
+                          onTap: () => onSelect(date),
                         );
                       }),
                     ),
-                  ))
-              .toList(),
-        ),
-        const SizedBox(height: Spacing.sm),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: cellCount,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount:  7,
-            mainAxisSpacing: Spacing.xs,
-            crossAxisSpacing: Spacing.xs,
+                  ),
+                  if (c < 6) const SizedBox(width: gap),
+                ],
+              ],
+            ),
           ),
-          itemBuilder: (context, index) {
-            final dayNum = index - leadingEmpty + 1;
-            if (dayNum < 1 || dayNum > daysInMonth) {
-              return const SizedBox.shrink();
-            }
-            final date = DateTime(month.year, month.month, dayNum);
-            return _DayCell(
-              day:         dayNum,
-              isFuture:    date.isAfter(today),
-              isToday:     date == today,
-              isCompleted: daily.isCompletedOn(date),
-              onTap:       () => onDayTap(date),
-            );
-          },
-        ),
       ],
     );
   }
 }
 
 class _DayCell extends StatelessWidget {
-  final int    day;
-  final bool   isFuture;
-  final bool   isToday;
-  final bool   isCompleted;
+  final int day;
+  final bool solved;
+  final bool isToday;
+  final bool isFuture;
+  final bool isSelected;
+  final String todayLabel;
   final VoidCallback onTap;
 
   const _DayCell({
     required this.day,
-    required this.isFuture,
+    required this.solved,
     required this.isToday,
-    required this.isCompleted,
+    required this.isFuture,
+    required this.isSelected,
+    required this.todayLabel,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark    = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
-    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
-    final sunken    = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
-    final primary   = isDark ? ColorTokens.primaryDk    : ColorTokens.primary;
-    final success   = isDark ? ColorTokens.successColorDk : ColorTokens.successColor;
+    final p = PaperPalette.of(context);
+    final missed = !solved && !isToday && !isFuture;
 
-    final Color bg;
-    final Color fg;
-    if (isCompleted) {
-      bg = success.withValues(alpha: 0.45);
-      fg = onSurface;
-    } else if (isFuture) {
-      bg = sunken.withValues(alpha: 0.4);
-      fg = onVariant.withValues(alpha: 0.4);
+    final Color fg = solved ? p.onInk : (isFuture ? p.muted : p.ink);
+    final Widget label = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text('$day', style: PaperText.monoStyle(fg, size: 14, weight: FontWeight.w700).copyWith(height: 1.1)),
+        if (solved)
+          Text('✓', style: PaperText.monoStyle(fg, size: 11).copyWith(height: 1.1))
+        else if (isToday)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(todayLabel, style: PaperText.monoStyle(p.ink, size: 9, weight: FontWeight.w500)),
+          ),
+      ],
+    );
+
+    Widget inner;
+    if (solved) {
+      inner = DecoratedBox(
+        decoration: BoxDecoration(color: p.ink, borderRadius: PaperMetrics.br),
+        child: Center(child: label),
+      );
+    } else if (missed) {
+      inner = CustomPaint(
+        painter: _DashedRectPainter(color: p.ink, radius: 3),
+        child: Center(child: label),
+      );
     } else {
-      bg = sunken;
-      fg = onSurface;
+      inner = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: PaperMetrics.br,
+          border: Border.all(
+            color: isToday ? p.red : p.faint,
+            width: isToday ? PaperMetrics.border : 1.2,
+          ),
+        ),
+        child: Center(child: label),
+      );
+    }
+
+    if (isSelected && !isToday) {
+      inner = Container(
+        padding: const EdgeInsets.all(2.5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(PaperMetrics.radius + 1),
+          border: Border.all(color: p.ink, width: PaperMetrics.border),
+        ),
+        child: inner,
+      );
     }
 
     return GestureDetector(
-      onTap: isFuture ? null : () { HapticService.instance.selectionClick(); onTap(); },
-      child: Container(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: Spacing.brSm,
-          border: isToday ? Border.all(color: primary, width: 2) : null,
-        ),
-        alignment: Alignment.center,
-        child: isCompleted
-            ? Icon(Icons.check_rounded, size: 18, color: onSurface)
-            : Text('$day', style: AppTextStyles.labelMedium.copyWith(color: fg, fontWeight: isToday ? FontWeight.w800 : FontWeight.w600)),
-      ),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: inner,
     );
   }
 }
 
-// ── Madalyalar ─────────────────────────────────────────────────────────────────
-
-class _MedalsGrid extends StatelessWidget {
-  final DailyPuzzleService daily;
-  final String             languageCode;
-
-  const _MedalsGrid({required this.daily, required this.languageCode});
+class _Legend extends StatelessWidget {
+  const _Legend();
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final months = List.generate(12, (i) => DateTime(now.year, now.month - i, 1));
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: months.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount:   4,
-        mainAxisSpacing:  Spacing.md,
-        crossAxisSpacing: Spacing.sm,
-        childAspectRatio: 0.85,
-      ),
-      itemBuilder: (context, index) {
-        final m      = months[index];
-        final earned = daily.isMedalEarned(m.year, m.month);
-        return _MedalTile(month: m, earned: earned, languageCode: languageCode);
-      },
+    final p = PaperPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    Widget item(Widget swatch, String text) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(width: 12, height: 12, child: swatch),
+            const SizedBox(width: 6),
+            Text(text, style: PaperText.text(p.ink, size: 12.5, height: 1.2)),
+          ],
+        );
+    return Wrap(
+      spacing: 14,
+      runSpacing: 8,
+      children: [
+        item(DecoratedBox(decoration: BoxDecoration(color: p.ink, borderRadius: BorderRadius.circular(2))),
+            l10n.legendSolved),
+        item(CustomPaint(painter: _DashedRectPainter(color: p.ink, radius: 2, dash: 2.5, stroke: 1)),
+            l10n.legendMissed),
+        item(DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: p.red, width: 1.6),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            l10n.legendToday),
+      ],
     );
   }
 }
 
-class _MedalTile extends StatelessWidget {
-  final DateTime month;
-  final bool     earned;
-  final String   languageCode;
+class _DayDetail extends StatelessWidget {
+  final DateTime date;
+  final DateTime today;
+  final bool solved;
+  final String locale;
+  final VoidCallback onPlay;
 
-  const _MedalTile({
-    required this.month,
-    required this.earned,
-    required this.languageCode,
+  const _DayDetail({
+    required this.date,
+    required this.today,
+    required this.solved,
+    required this.locale,
+    required this.onPlay,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark    = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = isDark ? ColorTokens.onSurfaceDk  : ColorTokens.onSurface;
-    final onVariant = isDark ? ColorTokens.onSurfaceVariantDk : ColorTokens.onSurfaceVariant;
-    final sunken    = isDark ? ColorTokens.surfaceSunkenDk : ColorTokens.surfaceSunken;
-    final outline   = isDark ? ColorTokens.outlineDk    : ColorTokens.outline;
-    const gold = Color(0xFFFFC107);
+    final p = PaperPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final isFuture = date.isAfter(today);
+    final isToday = date == today;
+    final title = DateFormat('d MMMM EEEE', locale).format(date);
+
+    final String body;
+    final String cta;
+    if (isFuture) {
+      body = l10n.archiveFutureBody;
+      cta = l10n.solveNow;
+    } else if (solved) {
+      body = l10n.archiveSolvedBody;
+      cta = l10n.playAgain;
+    } else if (isToday) {
+      body = l10n.archiveTodayBody;
+      cta = l10n.solveNow;
+    } else {
+      body = l10n.archiveMissedBody;
+      cta = l10n.solveNow;
+    }
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: 48, height: 48,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: earned ? gold.withValues(alpha: 0.18) : sunken,
-            border: Border.all(color: earned ? gold : outline, width: earned ? 2 : 1),
-          ),
-          child: Icon(Icons.military_tech_rounded, size: 26, color: earned ? gold : onSurface.withValues(alpha: 0.18)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: Text(title, style: PaperText.headline(p.ink, size: 20))),
+            Text(TakuzuDifficulty.medium.localizedLabel(l10n),
+                style: PaperText.monoStyle(p.ink, size: 12)),
+          ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          '${_monthAbbrev(month.month, languageCode)} ${month.year}',
-          style: AppTextStyles.labelSmall.copyWith(
-            color: earned ? onSurface : onVariant.withValues(alpha: 0.6),
-            fontWeight: earned ? FontWeight.w700 : FontWeight.w500,
-          ),
+        const SizedBox(height: 8),
+        Text(body, style: PaperText.text(p.ink, size: 14)),
+        const SizedBox(height: 16),
+        PaperButton(
+          label: cta,
+          height: 54,
+          onTap: isFuture ? null : onPlay,
         ),
       ],
     );
   }
+}
+
+/// Kesikli çizgili yuvarlatılmış dikdörtgen ("kaçırıldı" günleri).
+class _DashedRectPainter extends CustomPainter {
+  final Color color;
+  final double radius;
+  final double dash;
+  final double stroke;
+
+  const _DashedRectPainter({
+    required this.color,
+    this.radius = 3,
+    this.dash = 3.5,
+    this.stroke = 1.4,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    final rect = RRect.fromRectAndRadius(
+      Offset(stroke / 2, stroke / 2) & Size(size.width - stroke, size.height - stroke),
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rect);
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        canvas.drawPath(metric.extractPath(d, d + dash), paint);
+        d += dash * 2;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedRectPainter old) =>
+      old.color != color || old.radius != radius || old.dash != dash || old.stroke != stroke;
 }

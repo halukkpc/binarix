@@ -84,8 +84,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -93,9 +92,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -127,12 +124,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tutor'**
   String get navTutorial;
-
-  /// No description provided for @navStatsAchievements.
-  ///
-  /// In en, this message translates to:
-  /// **'Stats & Achievements'**
-  String get navStatsAchievements;
 
   /// No description provided for @tutorialChooseKind.
   ///
@@ -386,12 +377,6 @@ abstract class AppLocalizations {
   /// **'Use blue/orange high-contrast palette'**
   String get colorBlindModeDescription;
 
-  /// No description provided for @achievements.
-  ///
-  /// In en, this message translates to:
-  /// **'Achievements'**
-  String get achievements;
-
   /// No description provided for @dailyStreak.
   ///
   /// In en, this message translates to:
@@ -439,756 +424,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync failed'**
   String get profileSyncFailed;
-
-  /// No description provided for @achievementUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Achievement Unlocked!'**
-  String get achievementUnlocked;
-
-  /// No description provided for @achievementCategoryBasic.
-  ///
-  /// In en, this message translates to:
-  /// **'Basics'**
-  String get achievementCategoryBasic;
-
-  /// No description provided for @achievementCategoryPerfection.
-  ///
-  /// In en, this message translates to:
-  /// **'Perfection'**
-  String get achievementCategoryPerfection;
-
-  /// No description provided for @achievementCategorySpeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Speed'**
-  String get achievementCategorySpeed;
-
-  /// No description provided for @achievementCategoryQuantity.
-  ///
-  /// In en, this message translates to:
-  /// **'Quantity'**
-  String get achievementCategoryQuantity;
-
-  /// No description provided for @achievementCategoryBinaryPlus.
-  ///
-  /// In en, this message translates to:
-  /// **'Binary+'**
-  String get achievementCategoryBinaryPlus;
-
-  /// No description provided for @achievementCategorySecret.
-  ///
-  /// In en, this message translates to:
-  /// **'Secret'**
-  String get achievementCategorySecret;
-
-  /// No description provided for @achievement_1_title.
-  ///
-  /// In en, this message translates to:
-  /// **'First Bit'**
-  String get achievement_1_title;
-
-  /// No description provided for @achievement_1_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve your first puzzle'**
-  String get achievement_1_desc;
-
-  /// No description provided for @achievement_2_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Grid Master'**
-  String get achievement_2_title;
-
-  /// No description provided for @achievement_2_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a 6×6 puzzle'**
-  String get achievement_2_desc;
-
-  /// No description provided for @achievement_3_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Eightfold Symmetry'**
-  String get achievement_3_title;
-
-  /// No description provided for @achievement_3_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete an 8×8 puzzle'**
-  String get achievement_3_desc;
-
-  /// No description provided for @achievement_4_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Ten by Ten'**
-  String get achievement_4_title;
-
-  /// No description provided for @achievement_4_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a 10×10 puzzle'**
-  String get achievement_4_desc;
-
-  /// No description provided for @achievement_5_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Dozen Master'**
-  String get achievement_5_title;
-
-  /// No description provided for @achievement_5_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a 12×12 puzzle'**
-  String get achievement_5_desc;
-
-  /// No description provided for @achievement_8_title.
-  ///
-  /// In en, this message translates to:
-  /// **'All Sizes'**
-  String get achievement_8_title;
-
-  /// No description provided for @achievement_8_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete at least one puzzle of every grid size'**
-  String get achievement_8_desc;
-
-  /// No description provided for @achievement_9_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Difficulty Hunter'**
-  String get achievement_9_title;
-
-  /// No description provided for @achievement_9_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Try every difficulty level at least once'**
-  String get achievement_9_desc;
-
-  /// No description provided for @achievement_10_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Binary Journey'**
-  String get achievement_10_title;
-
-  /// No description provided for @achievement_10_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve your first 3 puzzles in a row'**
-  String get achievement_10_desc;
-
-  /// No description provided for @achievement_11_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Spotless'**
-  String get achievement_11_title;
-
-  /// No description provided for @achievement_11_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a puzzle without making any mistakes'**
-  String get achievement_11_desc;
-
-  /// No description provided for @achievement_12_title.
-  ///
-  /// In en, this message translates to:
-  /// **'No Hints'**
-  String get achievement_12_title;
-
-  /// No description provided for @achievement_12_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a puzzle without using any hints'**
-  String get achievement_12_desc;
-
-  /// No description provided for @achievement_13_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Pure Logic'**
-  String get achievement_13_title;
-
-  /// No description provided for @achievement_13_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a 12×12 without mistakes or hints'**
-  String get achievement_13_desc;
-
-  /// No description provided for @achievement_14_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Perfect Streak'**
-  String get achievement_14_title;
-
-  /// No description provided for @achievement_14_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 5 puzzles in a row without any mistakes'**
-  String get achievement_14_desc;
-
-  /// No description provided for @achievement_15_title.
-  ///
-  /// In en, this message translates to:
-  /// **'No Take-Backs'**
-  String get achievement_15_title;
-
-  /// No description provided for @achievement_15_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish a puzzle without using the undo button'**
-  String get achievement_15_desc;
-
-  /// No description provided for @achievement_16_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Steel Mind'**
-  String get achievement_16_title;
-
-  /// No description provided for @achievement_16_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve an Expert puzzle without mistakes or hints'**
-  String get achievement_16_desc;
-
-  /// No description provided for @achievement_17_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Crystal Grid'**
-  String get achievement_17_title;
-
-  /// No description provided for @achievement_17_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 10 puzzles in a row without any mistakes'**
-  String get achievement_17_desc;
-
-  /// No description provided for @achievement_18_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Shadowless'**
-  String get achievement_18_title;
-
-  /// No description provided for @achievement_18_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Play for an entire week without making a mistake'**
-  String get achievement_18_desc;
-
-  /// No description provided for @achievement_19_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Pure Streak'**
-  String get achievement_19_title;
-
-  /// No description provided for @achievement_19_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete 25 puzzles without using any hints'**
-  String get achievement_19_desc;
-
-  /// No description provided for @achievement_20_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Legend'**
-  String get achievement_20_title;
-
-  /// No description provided for @achievement_20_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a 12×12 Expert puzzle without mistakes or hints'**
-  String get achievement_20_desc;
-
-  /// No description provided for @achievement_21_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Storm Speed'**
-  String get achievement_21_title;
-
-  /// No description provided for @achievement_21_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a 6×6 in under 2 minutes'**
-  String get achievement_21_desc;
-
-  /// No description provided for @achievement_22_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Wind Rush'**
-  String get achievement_22_title;
-
-  /// No description provided for @achievement_22_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve an 8×8 in under 5 minutes'**
-  String get achievement_22_desc;
-
-  /// No description provided for @achievement_23_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Kronos'**
-  String get achievement_23_title;
-
-  /// No description provided for @achievement_23_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a 10×10 in under 10 minutes'**
-  String get achievement_23_desc;
-
-  /// No description provided for @achievement_24_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Lightning Fingers'**
-  String get achievement_24_title;
-
-  /// No description provided for @achievement_24_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a 12×12 in under 15 minutes'**
-  String get achievement_24_desc;
-
-  /// No description provided for @achievement_25_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Time Thief'**
-  String get achievement_25_title;
-
-  /// No description provided for @achievement_25_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 10 puzzles in a single day'**
-  String get achievement_25_desc;
-
-  /// No description provided for @achievement_26_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Relentless'**
-  String get achievement_26_title;
-
-  /// No description provided for @achievement_26_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete 5 puzzles within 1 hour'**
-  String get achievement_26_desc;
-
-  /// No description provided for @achievement_27_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Clear'**
-  String get achievement_27_title;
-
-  /// No description provided for @achievement_27_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish any puzzle in under 5 minutes'**
-  String get achievement_27_desc;
-
-  /// No description provided for @achievement_28_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Second Hunter'**
-  String get achievement_28_title;
-
-  /// No description provided for @achievement_28_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Break your personal record for a grid size 3 times'**
-  String get achievement_28_desc;
-
-  /// No description provided for @achievement_29_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Turbo Bit'**
-  String get achievement_29_title;
-
-  /// No description provided for @achievement_29_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish an Easy puzzle in under 20 seconds'**
-  String get achievement_29_desc;
-
-  /// No description provided for @achievement_30_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Light Speed'**
-  String get achievement_30_title;
-
-  /// No description provided for @achievement_30_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a personal record on every grid size'**
-  String get achievement_30_desc;
-
-  /// No description provided for @achievement_31_title.
-  ///
-  /// In en, this message translates to:
-  /// **'First Ten'**
-  String get achievement_31_title;
-
-  /// No description provided for @achievement_31_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 10 puzzles'**
-  String get achievement_31_desc;
-
-  /// No description provided for @achievement_32_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Fifty Times'**
-  String get achievement_32_title;
-
-  /// No description provided for @achievement_32_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 50 puzzles'**
-  String get achievement_32_desc;
-
-  /// No description provided for @achievement_33_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Century'**
-  String get achievement_33_title;
-
-  /// No description provided for @achievement_33_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 100 puzzles'**
-  String get achievement_33_desc;
-
-  /// No description provided for @achievement_34_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Five Hundred Bits'**
-  String get achievement_34_title;
-
-  /// No description provided for @achievement_34_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 500 puzzles'**
-  String get achievement_34_desc;
-
-  /// No description provided for @achievement_35_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Binarix Master'**
-  String get achievement_35_title;
-
-  /// No description provided for @achievement_35_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 1000 puzzles'**
-  String get achievement_35_desc;
-
-  /// No description provided for @achievement_36_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Difficulty Collector'**
-  String get achievement_36_title;
-
-  /// No description provided for @achievement_36_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete each difficulty level 10 times'**
-  String get achievement_36_desc;
-
-  /// No description provided for @achievement_37_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Player of the Week'**
-  String get achievement_37_title;
-
-  /// No description provided for @achievement_37_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Play 7 days in a row'**
-  String get achievement_37_desc;
-
-  /// No description provided for @achievement_38_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Month-Long'**
-  String get achievement_38_title;
-
-  /// No description provided for @achievement_38_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Play 30 days in a row'**
-  String get achievement_38_desc;
-
-  /// No description provided for @achievement_39_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Seasonal'**
-  String get achievement_39_title;
-
-  /// No description provided for @achievement_39_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Play 90 days in a row'**
-  String get achievement_39_desc;
-
-  /// No description provided for @achievement_40_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Rhythm'**
-  String get achievement_40_title;
-
-  /// No description provided for @achievement_40_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a puzzle 14 days in a row'**
-  String get achievement_40_desc;
-
-  /// No description provided for @achievement_41_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Plus Explorer'**
-  String get achievement_41_title;
-
-  /// No description provided for @achievement_41_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve your first Binary+ puzzle'**
-  String get achievement_41_desc;
-
-  /// No description provided for @achievement_42_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Equal or Different'**
-  String get achievement_42_title;
-
-  /// No description provided for @achievement_42_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete 5 Binary+ puzzles'**
-  String get achievement_42_desc;
-
-  /// No description provided for @achievement_43_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Symbol Master'**
-  String get achievement_43_title;
-
-  /// No description provided for @achievement_43_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a Binary+ puzzle without mistakes'**
-  String get achievement_43_desc;
-
-  /// No description provided for @achievement_44_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Chain Breaker'**
-  String get achievement_44_title;
-
-  /// No description provided for @achievement_44_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish a Binary+ puzzle without using hints'**
-  String get achievement_44_desc;
-
-  /// No description provided for @achievement_45_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Above Constraints'**
-  String get achievement_45_title;
-
-  /// No description provided for @achievement_45_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a Binary+ Expert puzzle'**
-  String get achievement_45_desc;
-
-  /// No description provided for @achievement_46_title.
-  ///
-  /// In en, this message translates to:
-  /// **'× and ='**
-  String get achievement_46_title;
-
-  /// No description provided for @achievement_46_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 25 Binary+ puzzles'**
-  String get achievement_46_desc;
-
-  /// No description provided for @achievement_47_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Symbolic Thinker'**
-  String get achievement_47_title;
-
-  /// No description provided for @achievement_47_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete all difficulty levels in Binary+'**
-  String get achievement_47_desc;
-
-  /// No description provided for @achievement_48_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Plus Champion'**
-  String get achievement_48_title;
-
-  /// No description provided for @achievement_48_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve 50 Binary+ puzzles'**
-  String get achievement_48_desc;
-
-  /// No description provided for @achievement_49_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Rule Breaker'**
-  String get achievement_49_title;
-
-  /// No description provided for @achievement_49_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish a Binary+ Expert puzzle in under 5 minutes'**
-  String get achievement_49_desc;
-
-  /// No description provided for @achievement_50_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Full Package'**
-  String get achievement_50_title;
-
-  /// No description provided for @achievement_50_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a 12×12 Binary+ puzzle with no mistakes, hints, or undos'**
-  String get achievement_50_desc;
-
-  /// No description provided for @achievement_51_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Night Owl'**
-  String get achievement_51_title;
-
-  /// No description provided for @achievement_51_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a puzzle after midnight'**
-  String get achievement_51_desc;
-
-  /// No description provided for @achievement_52_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Early Bird'**
-  String get achievement_52_title;
-
-  /// No description provided for @achievement_52_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Play before 6 AM'**
-  String get achievement_52_desc;
-
-  /// No description provided for @achievement_53_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Never Give Up'**
-  String get achievement_53_title;
-
-  /// No description provided for @achievement_53_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset the same puzzle 5 times'**
-  String get achievement_53_desc;
-
-  /// No description provided for @achievement_54_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Persistent'**
-  String get achievement_54_title;
-
-  /// No description provided for @achievement_54_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a puzzle after 30 minutes'**
-  String get achievement_54_desc;
-
-  /// No description provided for @achievement_55_title.
-  ///
-  /// In en, this message translates to:
-  /// **'New Year Puzzle'**
-  String get achievement_55_title;
-
-  /// No description provided for @achievement_55_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Play on January 1st'**
-  String get achievement_55_desc;
-
-  /// No description provided for @achievement_56_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Birthday Bit'**
-  String get achievement_56_title;
-
-  /// No description provided for @achievement_56_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a puzzle on your birthday'**
-  String get achievement_56_desc;
-
-  /// No description provided for @achievement_57_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Exit'**
-  String get achievement_57_title;
-
-  /// No description provided for @achievement_57_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Exit a puzzle within 10 seconds'**
-  String get achievement_57_desc;
-
-  /// No description provided for @achievement_58_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Perfect Week'**
-  String get achievement_58_title;
-
-  /// No description provided for @achievement_58_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve a puzzle every day for 7 days in one week'**
-  String get achievement_58_desc;
-
-  /// No description provided for @achievement_59_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Infinite Loop'**
-  String get achievement_59_title;
-
-  /// No description provided for @achievement_59_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Play the same grid size 50 times'**
-  String get achievement_59_desc;
-
-  /// No description provided for @achievement_60_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Logiko Spirit'**
-  String get achievement_60_title;
-
-  /// No description provided for @achievement_60_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock all other achievements'**
-  String get achievement_60_desc;
-
-  /// No description provided for @achievement_61_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Dedicated Solver'**
-  String get achievement_61_title;
-
-  /// No description provided for @achievement_61_desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve the daily puzzle 30 days in a row'**
-  String get achievement_61_desc;
 
   /// No description provided for @infoPanelTitle.
   ///
@@ -1309,12 +544,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch the \'=\' signs — those cells must mirror each other.'**
   String get infoPanelHintBinaryPlus;
-
-  /// No description provided for @infoPanelAchievementEncouragement.
-  ///
-  /// In en, this message translates to:
-  /// **'No mistakes yet — you\'re close to the \'Spotless\' achievement!'**
-  String get infoPanelAchievementEncouragement;
 
   /// No description provided for @infoPanelOk.
   ///
@@ -1699,24 +928,6 @@ abstract class AppLocalizations {
   /// **'puzzles'**
   String get puzzlesUnit;
 
-  /// No description provided for @profileLevel.
-  ///
-  /// In en, this message translates to:
-  /// **'Level'**
-  String get profileLevel;
-
-  /// No description provided for @levelUpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Level Up!'**
-  String get levelUpTitle;
-
-  /// No description provided for @nextLevelIn.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} puzzles to next level'**
-  String nextLevelIn(int count);
-
   /// No description provided for @shareError.
   ///
   /// In en, this message translates to:
@@ -1897,24 +1108,6 @@ abstract class AppLocalizations {
   /// **'This puzzle isn\'t available yet'**
   String get dailyPuzzleFutureLocked;
 
-  /// No description provided for @dailyPuzzleStartStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Start your streak!'**
-  String get dailyPuzzleStartStreak;
-
-  /// No description provided for @dailyPuzzleKeepStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Solve today\'s puzzle!'**
-  String get dailyPuzzleKeepStreak;
-
-  /// No description provided for @dailyPuzzleComeBackTomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Come back tomorrow'**
-  String get dailyPuzzleComeBackTomorrow;
-
   /// No description provided for @dailyPuzzleDayUnit.
   ///
   /// In en, this message translates to:
@@ -1926,18 +1119,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open with ID'**
   String get dailyPuzzleOpenWithId;
-
-  /// No description provided for @dailyPuzzleOpenWithIdSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Play any puzzle by entering an ID'**
-  String get dailyPuzzleOpenWithIdSubtitle;
-
-  /// No description provided for @dailyPuzzleIdResumeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Return to your unfinished puzzle'**
-  String get dailyPuzzleIdResumeSubtitle;
 
   /// No description provided for @dailyReminderDialogTitle.
   ///
@@ -2002,7 +1183,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakMilestone30Body.
   ///
   /// In en, this message translates to:
-  /// **'{days} days! You earned the \"Dedicated Solver\" badge.'**
+  /// **'{days} days in a row! That is real dedication.'**
   String streakMilestone30Body(int days);
 
   /// No description provided for @streakMilestoneButton.
@@ -2394,6 +1575,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The classic Takuzu rules still apply.'**
   String get tutorialPlusFinishRule3;
+
+  /// No description provided for @navPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get navPlay;
+
+  /// No description provided for @navArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get navArchive;
+
+  /// No description provided for @todaysPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s puzzle'**
+  String get todaysPuzzle;
+
+  /// No description provided for @startPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startPuzzle;
+
+  /// No description provided for @solvedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get solvedToday;
+
+  /// No description provided for @modeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get modeLabel;
+
+  /// No description provided for @archiveSolvedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{solved}/{total} days solved'**
+  String archiveSolvedCount(int solved, int total);
+
+  /// No description provided for @legendSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get legendSolved;
+
+  /// No description provided for @legendMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get legendMissed;
+
+  /// No description provided for @legendToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get legendToday;
+
+  /// No description provided for @todayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get todayShort;
+
+  /// No description provided for @archiveMissedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed this day — no problem. Archive puzzles can be solved any time.'**
+  String get archiveMissedBody;
+
+  /// No description provided for @archiveSolvedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You solved this one. You can play it again any time.'**
+  String get archiveSolvedBody;
+
+  /// No description provided for @archiveTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s puzzle is waiting for you.'**
+  String get archiveTodayBody;
+
+  /// No description provided for @archiveFutureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This puzzle is not out yet.'**
+  String get archiveFutureBody;
+
+  /// No description provided for @solveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve now'**
+  String get solveNow;
+
+  /// No description provided for @statsSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'solved'**
+  String get statsSolved;
+
+  /// No description provided for @statsDayStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'day streak'**
+  String get statsDayStreak;
+
+  /// No description provided for @statsErrorFree.
+  ///
+  /// In en, this message translates to:
+  /// **'error-free'**
+  String get statsErrorFree;
+
+  /// No description provided for @statsLongestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Your longest streak is {n} days.'**
+  String statsLongestStreak(int n);
+
+  /// No description provided for @statsKeepGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve the daily puzzle to keep it going.'**
+  String get statsKeepGoing;
+
+  /// No description provided for @statsLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days · solve time'**
+  String get statsLast7Days;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String minutesShort(int n);
+
+  /// No description provided for @statsLevelCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get statsLevelCol;
+
+  /// No description provided for @statsSolvedCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved'**
+  String get statsSolvedCol;
+
+  /// No description provided for @statsBestCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get statsBestCol;
+
+  /// No description provided for @statsAverageCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get statsAverageCol;
+
+  /// No description provided for @sectionGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get sectionGame;
+
+  /// No description provided for @sectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get sectionAppearance;
+
+  /// No description provided for @sectionReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get sectionReminder;
+
+  /// No description provided for @sectionMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get sectionMore;
+
+  /// No description provided for @digitSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Digit size'**
+  String get digitSize;
+
+  /// No description provided for @digitNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get digitNormal;
+
+  /// No description provided for @digitLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get digitLarge;
+
+  /// No description provided for @showTimerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is still recorded when off'**
+  String get showTimerSubtitle;
+
+  /// No description provided for @soundSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Taps and completion sounds'**
+  String get soundSubtitle;
+
+  /// No description provided for @hapticSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light vibration on each move'**
+  String get hapticSubtitle;
+
+  /// No description provided for @colorBlindSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shapes and weights tell 0 and 1 apart'**
+  String get colorBlindSubtitle;
+
+  /// No description provided for @dailyReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get dailyReminderTitle;
+
+  /// No description provided for @dailyReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day {time} · when a new puzzle is out'**
+  String dailyReminderSubtitle(String time);
+
+  /// No description provided for @profileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and sync'**
+  String get profileSubtitle;
+
+  /// No description provided for @howToPlaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Binarix and Binarix+ rules'**
+  String get howToPlaySubtitle;
+
+  /// No description provided for @filledCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{filled}/{total} filled'**
+  String filledCount(int filled, int total);
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n}/{total}'**
+  String stepOf(int n, int total);
+
+  /// No description provided for @nextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextStep;
+
+  /// No description provided for @prevStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get prevStep;
+
+  /// No description provided for @unfinishedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished game'**
+  String get unfinishedGame;
 }
 
 class _AppLocalizationsDelegate

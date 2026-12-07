@@ -18,9 +18,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navTutorial => 'Tutor';
 
   @override
-  String get navStatsAchievements => 'Statistik & Erfolge';
-
-  @override
   String get tutorialChooseKind => 'Welches Tutorial möchtest du sehen?';
 
   @override
@@ -148,9 +145,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Blau/Orange-Kontrastpalette verwenden';
 
   @override
-  String get achievements => 'Erfolge';
-
-  @override
   String get dailyStreak => 'Spielserie';
 
   @override
@@ -173,399 +167,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileSyncFailed => 'Synchronisierung fehlgeschlagen';
-
-  @override
-  String get achievementUnlocked => 'Erfolg freigeschaltet!';
-
-  @override
-  String get achievementCategoryBasic => 'Grundlagen';
-
-  @override
-  String get achievementCategoryPerfection => 'Perfektion';
-
-  @override
-  String get achievementCategorySpeed => 'Geschwindigkeit';
-
-  @override
-  String get achievementCategoryQuantity => 'Menge';
-
-  @override
-  String get achievementCategoryBinaryPlus => 'Binary+';
-
-  @override
-  String get achievementCategorySecret => 'Geheim';
-
-  @override
-  String get achievement_1_title => 'Erstes Bit';
-
-  @override
-  String get achievement_1_desc => 'Löse dein erstes Rätsel';
-
-  @override
-  String get achievement_2_title => 'Raster-Meister';
-
-  @override
-  String get achievement_2_desc => 'Schließe ein 6×6-Rätsel ab';
-
-  @override
-  String get achievement_3_title => 'Achtfache Symmetrie';
-
-  @override
-  String get achievement_3_desc => 'Schließe ein 8×8-Rätsel ab';
-
-  @override
-  String get achievement_4_title => 'Zehn mal Zehn';
-
-  @override
-  String get achievement_4_desc => 'Schließe ein 10×10-Rätsel ab';
-
-  @override
-  String get achievement_5_title => 'Dutzend-Meister';
-
-  @override
-  String get achievement_5_desc => 'Schließe ein 12×12-Rätsel ab';
-
-  @override
-  String get achievement_8_title => 'Alle Größen';
-
-  @override
-  String get achievement_8_desc =>
-      'Schließe mindestens ein Rätsel jeder Rastergröße ab';
-
-  @override
-  String get achievement_9_title => 'Schwierigkeitsjäger';
-
-  @override
-  String get achievement_9_desc =>
-      'Probiere jeden Schwierigkeitsgrad mindestens einmal';
-
-  @override
-  String get achievement_10_title => 'Binäre Reise';
-
-  @override
-  String get achievement_10_desc => 'Löse deine ersten 3 Rätsel in Folge';
-
-  @override
-  String get achievement_11_title => 'Makellos';
-
-  @override
-  String get achievement_11_desc => 'Löse ein Rätsel ohne einen Fehler';
-
-  @override
-  String get achievement_12_title => 'Ohne Tipps';
-
-  @override
-  String get achievement_12_desc => 'Löse ein Rätsel, ohne Tipps zu benutzen';
-
-  @override
-  String get achievement_13_title => 'Reine Logik';
-
-  @override
-  String get achievement_13_desc => 'Löse ein 12×12 ohne Fehler oder Tipps';
-
-  @override
-  String get achievement_14_title => 'Perfekte Serie';
-
-  @override
-  String get achievement_14_desc => 'Löse 5 Rätsel in Folge ohne einen Fehler';
-
-  @override
-  String get achievement_15_title => 'Ohne Rückzieher';
-
-  @override
-  String get achievement_15_desc =>
-      'Beende ein Rätsel ohne die Rückgängig-Taste';
-
-  @override
-  String get achievement_16_title => 'Stählerner Geist';
-
-  @override
-  String get achievement_16_desc =>
-      'Löse ein Experten-Rätsel ohne Fehler oder Tipps';
-
-  @override
-  String get achievement_17_title => 'Kristallraster';
-
-  @override
-  String get achievement_17_desc => 'Löse 10 Rätsel in Folge ohne einen Fehler';
-
-  @override
-  String get achievement_18_title => 'Schattenlos';
-
-  @override
-  String get achievement_18_desc =>
-      'Spiele eine ganze Woche, ohne einen Fehler zu machen';
-
-  @override
-  String get achievement_19_title => 'Reine Serie';
-
-  @override
-  String get achievement_19_desc => 'Schließe 25 Rätsel ohne Tipps ab';
-
-  @override
-  String get achievement_20_title => 'Legende';
-
-  @override
-  String get achievement_20_desc =>
-      'Löse ein 12×12-Experten-Rätsel ohne Fehler oder Tipps';
-
-  @override
-  String get achievement_21_title => 'Sturmgeschwindigkeit';
-
-  @override
-  String get achievement_21_desc => 'Löse ein 6×6 in unter 2 Minuten';
-
-  @override
-  String get achievement_22_title => 'Windstoß';
-
-  @override
-  String get achievement_22_desc => 'Löse ein 8×8 in unter 5 Minuten';
-
-  @override
-  String get achievement_23_title => 'Kronos';
-
-  @override
-  String get achievement_23_desc => 'Löse ein 10×10 in unter 10 Minuten';
-
-  @override
-  String get achievement_24_title => 'Blitzfinger';
-
-  @override
-  String get achievement_24_desc => 'Löse ein 12×12 in unter 15 Minuten';
-
-  @override
-  String get achievement_25_title => 'Zeitdieb';
-
-  @override
-  String get achievement_25_desc => 'Löse 10 Rätsel an einem einzigen Tag';
-
-  @override
-  String get achievement_26_title => 'Unerbittlich';
-
-  @override
-  String get achievement_26_desc =>
-      'Schließe 5 Rätsel innerhalb von 1 Stunde ab';
-
-  @override
-  String get achievement_27_title => 'Schnelle Lösung';
-
-  @override
-  String get achievement_27_desc =>
-      'Beende ein beliebiges Rätsel in unter 5 Minuten';
-
-  @override
-  String get achievement_28_title => 'Sekundenjäger';
-
-  @override
-  String get achievement_28_desc =>
-      'Brich deinen persönlichen Rekord für eine Rastergröße 3-mal';
-
-  @override
-  String get achievement_29_title => 'Turbo-Bit';
-
-  @override
-  String get achievement_29_desc =>
-      'Beende ein leichtes Rätsel in unter 20 Sekunden';
-
-  @override
-  String get achievement_30_title => 'Lichtgeschwindigkeit';
-
-  @override
-  String get achievement_30_desc =>
-      'Stelle auf jeder Rastergröße einen persönlichen Rekord auf';
-
-  @override
-  String get achievement_31_title => 'Erste Zehn';
-
-  @override
-  String get achievement_31_desc => 'Löse 10 Rätsel';
-
-  @override
-  String get achievement_32_title => 'Fünfzig Mal';
-
-  @override
-  String get achievement_32_desc => 'Löse 50 Rätsel';
-
-  @override
-  String get achievement_33_title => 'Jahrhundert';
-
-  @override
-  String get achievement_33_desc => 'Löse 100 Rätsel';
-
-  @override
-  String get achievement_34_title => 'Fünfhundert Bits';
-
-  @override
-  String get achievement_34_desc => 'Löse 500 Rätsel';
-
-  @override
-  String get achievement_35_title => 'Binarix-Meister';
-
-  @override
-  String get achievement_35_desc => 'Löse 1000 Rätsel';
-
-  @override
-  String get achievement_36_title => 'Schwierigkeitssammler';
-
-  @override
-  String get achievement_36_desc =>
-      'Schließe jeden Schwierigkeitsgrad 10-mal ab';
-
-  @override
-  String get achievement_37_title => 'Spieler der Woche';
-
-  @override
-  String get achievement_37_desc => 'Spiele 7 Tage in Folge';
-
-  @override
-  String get achievement_38_title => 'Monatelang';
-
-  @override
-  String get achievement_38_desc => 'Spiele 30 Tage in Folge';
-
-  @override
-  String get achievement_39_title => 'Saisonal';
-
-  @override
-  String get achievement_39_desc => 'Spiele 90 Tage in Folge';
-
-  @override
-  String get achievement_40_title => 'Täglicher Rhythmus';
-
-  @override
-  String get achievement_40_desc => 'Löse an 14 Tagen in Folge ein Rätsel';
-
-  @override
-  String get achievement_41_title => 'Plus-Entdecker';
-
-  @override
-  String get achievement_41_desc => 'Löse dein erstes Binary+-Rätsel';
-
-  @override
-  String get achievement_42_title => 'Gleich oder Anders';
-
-  @override
-  String get achievement_42_desc => 'Schließe 5 Binary+-Rätsel ab';
-
-  @override
-  String get achievement_43_title => 'Symbolmeister';
-
-  @override
-  String get achievement_43_desc =>
-      'Schließe ein Binary+-Rätsel ohne Fehler ab';
-
-  @override
-  String get achievement_44_title => 'Kettenbrecher';
-
-  @override
-  String get achievement_44_desc => 'Beende ein Binary+-Rätsel ohne Tipps';
-
-  @override
-  String get achievement_45_title => 'Über den Grenzen';
-
-  @override
-  String get achievement_45_desc => 'Schließe ein Binary+-Experten-Rätsel ab';
-
-  @override
-  String get achievement_46_title => '× und =';
-
-  @override
-  String get achievement_46_desc => 'Löse 25 Binary+-Rätsel';
-
-  @override
-  String get achievement_47_title => 'Symbolischer Denker';
-
-  @override
-  String get achievement_47_desc =>
-      'Schließe alle Schwierigkeitsgrade in Binary+ ab';
-
-  @override
-  String get achievement_48_title => 'Plus-Champion';
-
-  @override
-  String get achievement_48_desc => 'Löse 50 Binary+-Rätsel';
-
-  @override
-  String get achievement_49_title => 'Regelbrecher';
-
-  @override
-  String get achievement_49_desc =>
-      'Beende ein Binary+-Experten-Rätsel in unter 5 Minuten';
-
-  @override
-  String get achievement_50_title => 'Komplettpaket';
-
-  @override
-  String get achievement_50_desc =>
-      'Löse ein 12×12-Binary+-Rätsel ohne Fehler, Tipps oder Rückgängig';
-
-  @override
-  String get achievement_51_title => 'Nachteule';
-
-  @override
-  String get achievement_51_desc => 'Löse ein Rätsel nach Mitternacht';
-
-  @override
-  String get achievement_52_title => 'Frühaufsteher';
-
-  @override
-  String get achievement_52_desc => 'Spiele vor 6 Uhr morgens';
-
-  @override
-  String get achievement_53_title => 'Niemals aufgeben';
-
-  @override
-  String get achievement_53_desc => 'Setze dasselbe Rätsel 5-mal zurück';
-
-  @override
-  String get achievement_54_title => 'Beharrlich';
-
-  @override
-  String get achievement_54_desc => 'Schließe ein Rätsel nach 30 Minuten ab';
-
-  @override
-  String get achievement_55_title => 'Neujahrsrätsel';
-
-  @override
-  String get achievement_55_desc => 'Spiele am 1. Januar';
-
-  @override
-  String get achievement_56_title => 'Geburtstags-Bit';
-
-  @override
-  String get achievement_56_desc => 'Löse ein Rätsel an deinem Geburtstag';
-
-  @override
-  String get achievement_57_title => 'Schneller Ausstieg';
-
-  @override
-  String get achievement_57_desc =>
-      'Verlasse ein Rätsel innerhalb von 10 Sekunden';
-
-  @override
-  String get achievement_58_title => 'Perfekte Woche';
-
-  @override
-  String get achievement_58_desc =>
-      'Löse an 7 Tagen einer Woche jeden Tag ein Rätsel';
-
-  @override
-  String get achievement_59_title => 'Endlosschleife';
-
-  @override
-  String get achievement_59_desc => 'Spiele dieselbe Rastergröße 50-mal';
-
-  @override
-  String get achievement_60_title => 'Logiko-Geist';
-
-  @override
-  String get achievement_60_desc => 'Schalte alle anderen Erfolge frei';
-
-  @override
-  String get achievement_61_title => 'Hingebungsvoller Löser';
-
-  @override
-  String get achievement_61_desc => 'Löse das Tagesrätsel 30 Tage in Folge';
 
   @override
   String get infoPanelTitle => 'Rätsel-Info';
@@ -640,10 +241,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get infoPanelHintBinaryPlus =>
       'Achte auf die \'=\'-Zeichen — diese Zellen müssen sich spiegeln.';
-
-  @override
-  String get infoPanelAchievementEncouragement =>
-      'Noch keine Fehler — du bist nah am Erfolg \'Makellos\'!';
 
   @override
   String get infoPanelOk => 'OK';
@@ -870,17 +467,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get puzzlesUnit => 'Rätsel';
 
   @override
-  String get profileLevel => 'Level';
-
-  @override
-  String get levelUpTitle => 'Level aufgestiegen!';
-
-  @override
-  String nextLevelIn(int count) {
-    return '$count Rätsel bis zum nächsten Level';
-  }
-
-  @override
   String get shareError => 'Fehler: Teilen fehlgeschlagen.';
 
   @override
@@ -983,27 +569,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Rätsel ist noch nicht verfügbar';
 
   @override
-  String get dailyPuzzleStartStreak => 'Starte deine Serie!';
-
-  @override
-  String get dailyPuzzleKeepStreak => 'Löse das heutige Rätsel!';
-
-  @override
-  String get dailyPuzzleComeBackTomorrow => 'Komm morgen wieder';
-
-  @override
   String get dailyPuzzleDayUnit => 'Tage-Serie';
 
   @override
   String get dailyPuzzleOpenWithId => 'Mit ID öffnen';
-
-  @override
-  String get dailyPuzzleOpenWithIdSubtitle =>
-      'Spiele ein beliebiges Rätsel durch Eingabe einer ID';
-
-  @override
-  String get dailyPuzzleIdResumeSubtitle =>
-      'Kehre zu deinem unvollendeten Rätsel zurück';
 
   @override
   String get dailyReminderDialogTitle => 'Erinnerung senden?';
@@ -1044,7 +613,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String streakMilestone30Body(int days) {
-    return '$days Tage! Du hast das Abzeichen \"Hingebungsvoller Löser\" verdient.';
+    return '$days Tage in Folge! Das ist echte Ausdauer.';
   }
 
   @override
@@ -1274,4 +843,160 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tutorialPlusFinishRule3 =>
       'Die klassischen Takuzu-Regeln gelten weiterhin.';
+
+  @override
+  String get navPlay => 'Spielen';
+
+  @override
+  String get navArchive => 'Archiv';
+
+  @override
+  String get todaysPuzzle => 'Rätsel des Tages';
+
+  @override
+  String get startPuzzle => 'Starten';
+
+  @override
+  String get solvedToday => 'Gelöst';
+
+  @override
+  String get modeLabel => 'Modus';
+
+  @override
+  String archiveSolvedCount(int solved, int total) {
+    return '$solved/$total Tage gelöst';
+  }
+
+  @override
+  String get legendSolved => 'Gelöst';
+
+  @override
+  String get legendMissed => 'Verpasst';
+
+  @override
+  String get legendToday => 'Heute';
+
+  @override
+  String get todayShort => 'heute';
+
+  @override
+  String get archiveMissedBody =>
+      'Diesen Tag hast du verpasst – kein Problem. Archivrätsel kannst du jederzeit lösen.';
+
+  @override
+  String get archiveSolvedBody =>
+      'Dieses Rätsel hast du gelöst. Du kannst es jederzeit erneut spielen.';
+
+  @override
+  String get archiveTodayBody => 'Das heutige Rätsel wartet auf dich.';
+
+  @override
+  String get archiveFutureBody => 'Dieses Rätsel ist noch nicht erschienen.';
+
+  @override
+  String get solveNow => 'Jetzt lösen';
+
+  @override
+  String get statsSolved => 'gelöst';
+
+  @override
+  String get statsDayStreak => 'Tage in Folge';
+
+  @override
+  String get statsErrorFree => 'fehlerfrei';
+
+  @override
+  String statsLongestStreak(int n) {
+    return 'Deine längste Serie: $n Tage.';
+  }
+
+  @override
+  String get statsKeepGoing => 'Löse das Tagesrätsel, um sie fortzusetzen.';
+
+  @override
+  String get statsLast7Days => 'Letzte 7 Tage · Lösungszeit';
+
+  @override
+  String minutesShort(int n) {
+    return '$n Min.';
+  }
+
+  @override
+  String get statsLevelCol => 'Stufe';
+
+  @override
+  String get statsSolvedCol => 'Gelöst';
+
+  @override
+  String get statsBestCol => 'Bestzeit';
+
+  @override
+  String get statsAverageCol => 'Schnitt';
+
+  @override
+  String get sectionGame => 'Spiel';
+
+  @override
+  String get sectionAppearance => 'Darstellung';
+
+  @override
+  String get sectionReminder => 'Erinnerung';
+
+  @override
+  String get sectionMore => 'Mehr';
+
+  @override
+  String get digitSize => 'Ziffergröße';
+
+  @override
+  String get digitNormal => 'Normal';
+
+  @override
+  String get digitLarge => 'Groß';
+
+  @override
+  String get showTimerSubtitle => 'Die Zeit wird auch ausgeschaltet erfasst';
+
+  @override
+  String get soundSubtitle => 'Tipp- und Abschlussgeräusche';
+
+  @override
+  String get hapticSubtitle => 'Leichte Vibration bei jedem Zug';
+
+  @override
+  String get colorBlindSubtitle =>
+      'Formen und Strichstärken unterscheiden 0 und 1';
+
+  @override
+  String get dailyReminderTitle => 'Tägliche Erinnerung';
+
+  @override
+  String dailyReminderSubtitle(String time) {
+    return 'Täglich $time · wenn ein neues Rätsel erscheint';
+  }
+
+  @override
+  String get profileSubtitle => 'Konto und Synchronisierung';
+
+  @override
+  String get howToPlaySubtitle => 'Regeln für Binarix und Binarix+';
+
+  @override
+  String filledCount(int filled, int total) {
+    return '$filled/$total ausgefüllt';
+  }
+
+  @override
+  String stepOf(int n, int total) {
+    return 'Schritt $n/$total';
+  }
+
+  @override
+  String get nextStep => 'Weiter';
+
+  @override
+  String get prevStep => 'Zurück';
+
+  @override
+  String get unfinishedGame => 'Angefangenes Spiel';
 }

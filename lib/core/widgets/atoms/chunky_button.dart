@@ -2,50 +2,44 @@ import 'package:flutter/material.dart';
 
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
-import 'package:binarix/core/theme/color_tokens.dart';
-import 'package:binarix/core/theme/spacing.dart';
-import 'package:binarix/core/theme/text_styles.dart';
+import 'package:binarix/core/theme/paper.dart';
 
-/// [ChunkyButton] renk varyantı — yüzey ve "edge" (alt kenar) rengini belirler.
+/// Buton varyantları — "gazete kâğıdı" tasarımında yalnızca iki görünüm
+/// vardır: dolu (mürekkep zemin) ve çerçeveli (kâğıt zemin + kalın kenar).
 enum ChunkyButtonVariant {
-  /// Mavi — örn. "Resume" / ikincil aksiyon.
+  /// Dolu mürekkep.
   primary,
 
-  /// Turuncu — ana CTA.
+  /// Dolu mürekkep (eski turuncu vurgu).
   accent,
 
-  /// Yeşil — "Check" / onay.
+  /// Dolu mürekkep.
   success,
 
-  /// Kırmızı — "Give up" / yıkıcı aksiyon.
+  /// Dolu kırmızı.
   danger,
 
-  /// Yüzey rengi + nötr kenarlık — düşük vurgulu aksiyon.
+  /// Çerçeveli.
   neutral,
 
-  /// Açık lavanta — seçili olmayan seçenek kartları (örn. zorluk seçici).
+  /// Çerçeveli.
   soft,
 }
 
-/// Duolingo tarzı "chunky/tactile" 3D buton.
+/// Uygulama genelindeki birincil buton.
 ///
-/// Düz renkli yüzey + altında daha koyu bir "edge" şeridi bulunur. Basılı
-/// haldeyken yüzey aşağı kayar ve edge'i kapatır — fiziksel bir tuşa basma
-/// hissi verir.
+/// Adı geçmişten kalma ("chunky" 3B kenar); artık düz, köşeleri hafif
+/// yuvarlatılmış, kalın çerçeveli bir kâğıt butonudur. API korunmuştur.
 class ChunkyButton extends StatefulWidget {
   final String label;
   final VoidCallback? onTap;
   final ChunkyButtonVariant variant;
   final IconData? icon;
-  /// Optional widget to show at the end (trailing) of the button, e.g. a
-  /// chevron for dropdowns.
   final Widget? trailing;
-  /// İkon için özel renk. Verilmezse varyantın `onSurface` rengi kullanılır.
   final Color? iconColor;
   final bool fullWidth;
   final bool isLoading;
   final double height;
-  /// Etiketin altında küçük bir ikinci satır (örn. ızgara boyutu).
   final String? subtitle;
 
   const ChunkyButton({
@@ -58,7 +52,7 @@ class ChunkyButton extends StatefulWidget {
     this.iconColor,
     this.fullWidth = true,
     this.isLoading = false,
-    this.height = 56,
+    this.height = 54,
     this.subtitle,
   });
 
@@ -67,50 +61,12 @@ class ChunkyButton extends StatefulWidget {
 }
 
 class _ChunkyButtonState extends State<ChunkyButton> {
-  static const double _edgeDepth = 4;
-
   bool _pressed = false;
 
-  ({Color surface, Color edge, Color onSurface}) _colors(bool isDark) {
-    switch (widget.variant) {
-      case ChunkyButtonVariant.primary:
-        return (
-          surface: isDark ? ColorTokens.primaryDk : ColorTokens.primary,
-          edge: isDark ? ColorTokens.primaryDarkDk : ColorTokens.primaryDark,
-          onSurface: isDark ? ColorTokens.onPrimaryDk : ColorTokens.onPrimary,
-        );
-      case ChunkyButtonVariant.accent:
-        return (
-          surface: isDark ? ColorTokens.accentDk : ColorTokens.accent,
-          edge: isDark ? ColorTokens.accentDarkDk : ColorTokens.accentDark,
-          onSurface: isDark ? ColorTokens.onAccentDk : ColorTokens.onAccent,
-        );
-      case ChunkyButtonVariant.success:
-        return (
-          surface: isDark ? ColorTokens.successColorDk : ColorTokens.successColor,
-          edge: isDark ? ColorTokens.successDarkDk : ColorTokens.successDark,
-          onSurface: Colors.white,
-        );
-      case ChunkyButtonVariant.danger:
-        return (
-          surface: isDark ? ColorTokens.errorDk : ColorTokens.error,
-          edge: isDark ? ColorTokens.errorDarkDk : ColorTokens.errorDark,
-          onSurface: Colors.white,
-        );
-      case ChunkyButtonVariant.neutral:
-        return (
-          surface: isDark ? ColorTokens.surfaceDk : ColorTokens.surface,
-          edge: isDark ? ColorTokens.outlineDk : ColorTokens.outline,
-          onSurface: isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface,
-        );
-      case ChunkyButtonVariant.soft:
-        return (
-          surface: isDark ? ColorTokens.primaryLightDk : ColorTokens.primaryLight,
-          edge: isDark ? ColorTokens.outlineDk : ColorTokens.outline,
-          onSurface: isDark ? ColorTokens.onSurfaceDk : ColorTokens.onSurface,
-        );
-    }
-  }
+  bool get _filled => switch (widget.variant) {
+        ChunkyButtonVariant.neutral || ChunkyButtonVariant.soft => false,
+        _ => true,
+      };
 
   void _setPressed(bool value) {
     if (widget.onTap == null) return;
@@ -119,94 +75,86 @@ class _ChunkyButtonState extends State<ChunkyButton> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark  = Theme.of(context).brightness == Brightness.dark;
+    final p       = PaperPalette.of(context);
     final enabled = widget.onTap != null && !widget.isLoading;
 
-    // Devre dışı / yükleniyor — düz dolgu, edge yok, basma yok.
+    final Color bg;
+    final Color fg;
+    final Color edge;
     if (!enabled) {
-      final bg = isDark ? ColorTokens.buttonInactiveDk : ColorTokens.buttonInactive;
-      final fg = isDark ? ColorTokens.buttonTextInactiveDk : ColorTokens.buttonTextInactive;
-
-      return Container(
-        width: widget.fullWidth ? double.infinity : null,
-        height: widget.height,
-        decoration: BoxDecoration(color: bg, borderRadius: Spacing.brPill),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.isLoading) ...[
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: fg),
-                  ),
-                  const SizedBox(width: Spacing.sm),
-                ] else if (widget.icon != null) ...[
-                  Icon(widget.icon, color: fg, size: 22),
-                  const SizedBox(width: Spacing.sm),
-                ],
-                Text(widget.label, style: AppTextStyles.buttonLabel.copyWith(color: fg)),
-              ],
-            ),
-          ),
-        ),
-      );
+      bg = Colors.transparent;
+      fg = p.faint;
+      edge = p.faint;
+    } else if (_filled) {
+      bg = widget.variant == ChunkyButtonVariant.danger ? p.red : p.ink;
+      fg = p.onInk;
+      edge = bg;
+    } else {
+      bg = Colors.transparent;
+      fg = p.ink;
+      edge = p.ink;
     }
 
-    final colors = _colors(isDark);
-
-    return GestureDetector(
-      onTapDown: (_) => _setPressed(true),
-      onTapCancel: () => _setPressed(false),
-      onTapUp: (_) {
-        _setPressed(false);
-        HapticService.instance.selectionClick();
-        AudioService.instance.playButtonClick();
-        widget.onTap?.call();
-      },
-      child: Container(
-        width: widget.fullWidth ? double.infinity : null,
-        height: widget.height,
-        decoration: BoxDecoration(color: colors.edge, borderRadius: Spacing.brPill),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.isLoading) ...[
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+          ),
+          const SizedBox(width: 8),
+        ] else if (widget.icon != null) ...[
+          Icon(widget.icon, color: enabled ? (widget.iconColor ?? fg) : fg, size: 20),
+          const SizedBox(width: 8),
+        ],
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 80),
-                curve: Curves.easeOut,
-                margin: EdgeInsets.only(bottom: _pressed ? 0 : _edgeDepth),
-                decoration: BoxDecoration(color: colors.surface, borderRadius: Spacing.brPill),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.icon != null) ...[
-                          Icon(widget.icon, color: widget.iconColor ?? colors.onSurface, size: 22),
-                          const SizedBox(width: Spacing.xs),
-                        ],
-                        Text(
-                          widget.label,
-                          style: AppTextStyles.buttonLabel.copyWith(color: colors.onSurface),
-                        ),
-                        if (widget.trailing != null) ...[
-                          const SizedBox(width: Spacing.sm),
-                          widget.trailing!,
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            Text(widget.label, style: PaperText.strong(fg, size: 16)),
+            if (widget.subtitle != null)
+              Text(widget.subtitle!, style: PaperText.monoStyle(fg, size: 11)),
           ],
+        ),
+        if (widget.trailing != null) ...[
+          const SizedBox(width: 8),
+          widget.trailing!,
+        ],
+      ],
+    );
+
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: GestureDetector(
+        onTapDown: enabled ? (_) => _setPressed(true) : null,
+        onTapCancel: enabled ? () => _setPressed(false) : null,
+        onTapUp: enabled
+            ? (_) {
+                _setPressed(false);
+                HapticService.instance.selectionClick();
+                AudioService.instance.playButtonClick();
+                widget.onTap?.call();
+              }
+            : null,
+        child: AnimatedScale(
+          scale: _pressed ? 0.97 : 1,
+          duration: const Duration(milliseconds: 80),
+          child: Container(
+            width: widget.fullWidth ? double.infinity : null,
+            height: widget.height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: PaperMetrics.br,
+              border: Border.all(color: edge, width: PaperMetrics.border),
+            ),
+            child: Center(
+              child: FittedBox(fit: BoxFit.scaleDown, child: content),
+            ),
+          ),
         ),
       ),
     );

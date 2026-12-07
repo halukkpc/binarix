@@ -18,9 +18,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navTutorial => 'Tuto';
 
   @override
-  String get navStatsAchievements => 'Statistiques et succès';
-
-  @override
   String get tutorialChooseKind => 'Quel tutoriel souhaitez-vous voir ?';
 
   @override
@@ -149,9 +146,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Utiliser une palette contrastée bleu/orange';
 
   @override
-  String get achievements => 'Succès';
-
-  @override
   String get dailyStreak => 'Série de jeu';
 
   @override
@@ -174,406 +168,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileSyncFailed => 'Échec de la synchronisation';
-
-  @override
-  String get achievementUnlocked => 'Succès débloqué !';
-
-  @override
-  String get achievementCategoryBasic => 'Bases';
-
-  @override
-  String get achievementCategoryPerfection => 'Perfection';
-
-  @override
-  String get achievementCategorySpeed => 'Vitesse';
-
-  @override
-  String get achievementCategoryQuantity => 'Quantité';
-
-  @override
-  String get achievementCategoryBinaryPlus => 'Binary+';
-
-  @override
-  String get achievementCategorySecret => 'Secret';
-
-  @override
-  String get achievement_1_title => 'Premier bit';
-
-  @override
-  String get achievement_1_desc => 'Résolvez votre première grille';
-
-  @override
-  String get achievement_2_title => 'Maître de la grille';
-
-  @override
-  String get achievement_2_desc => 'Terminez une grille 6×6';
-
-  @override
-  String get achievement_3_title => 'Symétrie octuple';
-
-  @override
-  String get achievement_3_desc => 'Terminez une grille 8×8';
-
-  @override
-  String get achievement_4_title => 'Dix par dix';
-
-  @override
-  String get achievement_4_desc => 'Terminez une grille 10×10';
-
-  @override
-  String get achievement_5_title => 'Maître de la douzaine';
-
-  @override
-  String get achievement_5_desc => 'Terminez une grille 12×12';
-
-  @override
-  String get achievement_8_title => 'Toutes les tailles';
-
-  @override
-  String get achievement_8_desc =>
-      'Terminez au moins une grille de chaque taille';
-
-  @override
-  String get achievement_9_title => 'Chasseur de difficultés';
-
-  @override
-  String get achievement_9_desc =>
-      'Essayez chaque niveau de difficulté au moins une fois';
-
-  @override
-  String get achievement_10_title => 'Voyage binaire';
-
-  @override
-  String get achievement_10_desc =>
-      'Résolvez vos 3 premières grilles d\'affilée';
-
-  @override
-  String get achievement_11_title => 'Sans faute';
-
-  @override
-  String get achievement_11_desc =>
-      'Résolvez une grille sans commettre d\'erreur';
-
-  @override
-  String get achievement_12_title => 'Sans indices';
-
-  @override
-  String get achievement_12_desc =>
-      'Résolvez une grille sans utiliser d\'indice';
-
-  @override
-  String get achievement_13_title => 'Logique pure';
-
-  @override
-  String get achievement_13_desc => 'Résolvez une 12×12 sans erreur ni indice';
-
-  @override
-  String get achievement_14_title => 'Série parfaite';
-
-  @override
-  String get achievement_14_desc =>
-      'Résolvez 5 grilles d\'affilée sans aucune erreur';
-
-  @override
-  String get achievement_15_title => 'Sans retour en arrière';
-
-  @override
-  String get achievement_15_desc =>
-      'Terminez une grille sans utiliser le bouton annuler';
-
-  @override
-  String get achievement_16_title => 'Esprit d\'acier';
-
-  @override
-  String get achievement_16_desc =>
-      'Résolvez une grille Expert sans erreur ni indice';
-
-  @override
-  String get achievement_17_title => 'Grille de cristal';
-
-  @override
-  String get achievement_17_desc =>
-      'Résolvez 10 grilles d\'affilée sans aucune erreur';
-
-  @override
-  String get achievement_18_title => 'Sans ombre';
-
-  @override
-  String get achievement_18_desc =>
-      'Jouez une semaine entière sans commettre d\'erreur';
-
-  @override
-  String get achievement_19_title => 'Série pure';
-
-  @override
-  String get achievement_19_desc =>
-      'Terminez 25 grilles sans utiliser d\'indice';
-
-  @override
-  String get achievement_20_title => 'Légende';
-
-  @override
-  String get achievement_20_desc =>
-      'Résolvez une grille Expert 12×12 sans erreur ni indice';
-
-  @override
-  String get achievement_21_title => 'Vitesse de la tempête';
-
-  @override
-  String get achievement_21_desc => 'Résolvez une 6×6 en moins de 2 minutes';
-
-  @override
-  String get achievement_22_title => 'Rafale de vent';
-
-  @override
-  String get achievement_22_desc => 'Résolvez une 8×8 en moins de 5 minutes';
-
-  @override
-  String get achievement_23_title => 'Kronos';
-
-  @override
-  String get achievement_23_desc => 'Résolvez une 10×10 en moins de 10 minutes';
-
-  @override
-  String get achievement_24_title => 'Doigts éclair';
-
-  @override
-  String get achievement_24_desc => 'Résolvez une 12×12 en moins de 15 minutes';
-
-  @override
-  String get achievement_25_title => 'Voleur de temps';
-
-  @override
-  String get achievement_25_desc => 'Résolvez 10 grilles en une seule journée';
-
-  @override
-  String get achievement_26_title => 'Implacable';
-
-  @override
-  String get achievement_26_desc => 'Terminez 5 grilles en 1 heure';
-
-  @override
-  String get achievement_27_title => 'Nettoyage rapide';
-
-  @override
-  String get achievement_27_desc =>
-      'Terminez n\'importe quelle grille en moins de 5 minutes';
-
-  @override
-  String get achievement_28_title => 'Chasseur de secondes';
-
-  @override
-  String get achievement_28_desc =>
-      'Battez votre record personnel pour une taille de grille 3 fois';
-
-  @override
-  String get achievement_29_title => 'Turbo bit';
-
-  @override
-  String get achievement_29_desc =>
-      'Terminez une grille facile en moins de 20 secondes';
-
-  @override
-  String get achievement_30_title => 'Vitesse de la lumière';
-
-  @override
-  String get achievement_30_desc =>
-      'Établissez un record personnel sur chaque taille de grille';
-
-  @override
-  String get achievement_31_title => 'Premiers dix';
-
-  @override
-  String get achievement_31_desc => 'Résolvez 10 grilles';
-
-  @override
-  String get achievement_32_title => 'Cinquante fois';
-
-  @override
-  String get achievement_32_desc => 'Résolvez 50 grilles';
-
-  @override
-  String get achievement_33_title => 'Centaine';
-
-  @override
-  String get achievement_33_desc => 'Résolvez 100 grilles';
-
-  @override
-  String get achievement_34_title => 'Cinq cents bits';
-
-  @override
-  String get achievement_34_desc => 'Résolvez 500 grilles';
-
-  @override
-  String get achievement_35_title => 'Maître de Binarix';
-
-  @override
-  String get achievement_35_desc => 'Résolvez 1000 grilles';
-
-  @override
-  String get achievement_36_title => 'Collectionneur de difficultés';
-
-  @override
-  String get achievement_36_desc =>
-      'Terminez chaque niveau de difficulté 10 fois';
-
-  @override
-  String get achievement_37_title => 'Joueur de la semaine';
-
-  @override
-  String get achievement_37_desc => 'Jouez 7 jours d\'affilée';
-
-  @override
-  String get achievement_38_title => 'Tout un mois';
-
-  @override
-  String get achievement_38_desc => 'Jouez 30 jours d\'affilée';
-
-  @override
-  String get achievement_39_title => 'Saisonnier';
-
-  @override
-  String get achievement_39_desc => 'Jouez 90 jours d\'affilée';
-
-  @override
-  String get achievement_40_title => 'Rythme quotidien';
-
-  @override
-  String get achievement_40_desc => 'Résolvez une grille 14 jours d\'affilée';
-
-  @override
-  String get achievement_41_title => 'Explorateur Plus';
-
-  @override
-  String get achievement_41_desc => 'Résolvez votre première grille Binary+';
-
-  @override
-  String get achievement_42_title => 'Égal ou différent';
-
-  @override
-  String get achievement_42_desc => 'Terminez 5 grilles Binary+';
-
-  @override
-  String get achievement_43_title => 'Maître des symboles';
-
-  @override
-  String get achievement_43_desc => 'Terminez une grille Binary+ sans erreur';
-
-  @override
-  String get achievement_44_title => 'Briseur de chaînes';
-
-  @override
-  String get achievement_44_desc =>
-      'Terminez une grille Binary+ sans utiliser d\'indice';
-
-  @override
-  String get achievement_45_title => 'Au-dessus des contraintes';
-
-  @override
-  String get achievement_45_desc => 'Terminez une grille Expert Binary+';
-
-  @override
-  String get achievement_46_title => '× et =';
-
-  @override
-  String get achievement_46_desc => 'Résolvez 25 grilles Binary+';
-
-  @override
-  String get achievement_47_title => 'Penseur symbolique';
-
-  @override
-  String get achievement_47_desc =>
-      'Terminez tous les niveaux de difficulté en Binary+';
-
-  @override
-  String get achievement_48_title => 'Champion Plus';
-
-  @override
-  String get achievement_48_desc => 'Résolvez 50 grilles Binary+';
-
-  @override
-  String get achievement_49_title => 'Briseur de règles';
-
-  @override
-  String get achievement_49_desc =>
-      'Terminez une grille Expert Binary+ en moins de 5 minutes';
-
-  @override
-  String get achievement_50_title => 'Formule complète';
-
-  @override
-  String get achievement_50_desc =>
-      'Résolvez une grille Binary+ 12×12 sans erreur, indice ni annulation';
-
-  @override
-  String get achievement_51_title => 'Oiseau de nuit';
-
-  @override
-  String get achievement_51_desc => 'Résolvez une grille après minuit';
-
-  @override
-  String get achievement_52_title => 'Lève-tôt';
-
-  @override
-  String get achievement_52_desc => 'Jouez avant 6 h du matin';
-
-  @override
-  String get achievement_53_title => 'Ne jamais abandonner';
-
-  @override
-  String get achievement_53_desc => 'Réinitialisez la même grille 5 fois';
-
-  @override
-  String get achievement_54_title => 'Persévérant';
-
-  @override
-  String get achievement_54_desc => 'Terminez une grille après 30 minutes';
-
-  @override
-  String get achievement_55_title => 'Grille du Nouvel An';
-
-  @override
-  String get achievement_55_desc => 'Jouez le 1er janvier';
-
-  @override
-  String get achievement_56_title => 'Bit d\'anniversaire';
-
-  @override
-  String get achievement_56_desc =>
-      'Résolvez une grille le jour de votre anniversaire';
-
-  @override
-  String get achievement_57_title => 'Sortie rapide';
-
-  @override
-  String get achievement_57_desc =>
-      'Quittez une grille en moins de 10 secondes';
-
-  @override
-  String get achievement_58_title => 'Semaine parfaite';
-
-  @override
-  String get achievement_58_desc =>
-      'Résolvez une grille chaque jour pendant 7 jours en une semaine';
-
-  @override
-  String get achievement_59_title => 'Boucle infinie';
-
-  @override
-  String get achievement_59_desc => 'Jouez la même taille de grille 50 fois';
-
-  @override
-  String get achievement_60_title => 'Esprit Logiko';
-
-  @override
-  String get achievement_60_desc => 'Débloquez tous les autres succès';
-
-  @override
-  String get achievement_61_title => 'Résolveur dévoué';
-
-  @override
-  String get achievement_61_desc =>
-      'Résolvez la grille du jour 30 jours d\'affilée';
 
   @override
   String get infoPanelTitle => 'Infos sur la grille';
@@ -648,10 +242,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get infoPanelHintBinaryPlus =>
       'Attention aux signes \'=\' — ces cases doivent se refléter.';
-
-  @override
-  String get infoPanelAchievementEncouragement =>
-      'Aucune erreur pour l\'instant — vous approchez du succès « Sans faute » !';
 
   @override
   String get infoPanelOk => 'OK';
@@ -878,17 +468,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get puzzlesUnit => 'grilles';
 
   @override
-  String get profileLevel => 'Niveau';
-
-  @override
-  String get levelUpTitle => 'Niveau supérieur !';
-
-  @override
-  String nextLevelIn(int count) {
-    return '$count grilles avant le niveau suivant';
-  }
-
-  @override
   String get shareError => 'Erreur : échec du partage.';
 
   @override
@@ -991,26 +570,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette grille n\'est pas encore disponible';
 
   @override
-  String get dailyPuzzleStartStreak => 'Lancez votre série !';
-
-  @override
-  String get dailyPuzzleKeepStreak => 'Résolvez la grille du jour !';
-
-  @override
-  String get dailyPuzzleComeBackTomorrow => 'Revenez demain';
-
-  @override
   String get dailyPuzzleDayUnit => 'jours de série';
 
   @override
   String get dailyPuzzleOpenWithId => 'Ouvrir avec un ID';
-
-  @override
-  String get dailyPuzzleOpenWithIdSubtitle =>
-      'Jouez n\'importe quelle grille en saisissant un ID';
-
-  @override
-  String get dailyPuzzleIdResumeSubtitle => 'Revenez à votre grille inachevée';
 
   @override
   String get dailyReminderDialogTitle => 'Envoyer un rappel ?';
@@ -1051,7 +614,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String streakMilestone30Body(int days) {
-    return '$days jours ! Vous avez gagné le badge « Résolveur dévoué ».';
+    return '$days jours d\'affilée ! Quelle persévérance.';
   }
 
   @override
@@ -1281,4 +844,159 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tutorialPlusFinishRule3 =>
       'Les règles classiques du Takuzu s\'appliquent toujours.';
+
+  @override
+  String get navPlay => 'Jouer';
+
+  @override
+  String get navArchive => 'Archives';
+
+  @override
+  String get todaysPuzzle => 'Grille du jour';
+
+  @override
+  String get startPuzzle => 'Commencer';
+
+  @override
+  String get solvedToday => 'Résolu';
+
+  @override
+  String get modeLabel => 'Mode';
+
+  @override
+  String archiveSolvedCount(int solved, int total) {
+    return '$solved/$total jours résolus';
+  }
+
+  @override
+  String get legendSolved => 'Résolu';
+
+  @override
+  String get legendMissed => 'Manqué';
+
+  @override
+  String get legendToday => 'Aujourd\'hui';
+
+  @override
+  String get todayShort => 'auj.';
+
+  @override
+  String get archiveMissedBody =>
+      'Vous avez manqué ce jour, pas de souci. Les grilles des archives se résolvent à tout moment.';
+
+  @override
+  String get archiveSolvedBody =>
+      'Vous avez résolu cette grille. Vous pouvez la rejouer à tout moment.';
+
+  @override
+  String get archiveTodayBody => 'La grille du jour vous attend.';
+
+  @override
+  String get archiveFutureBody => 'Cette grille n\'est pas encore parue.';
+
+  @override
+  String get solveNow => 'Résoudre';
+
+  @override
+  String get statsSolved => 'résolues';
+
+  @override
+  String get statsDayStreak => 'jours de suite';
+
+  @override
+  String get statsErrorFree => 'sans erreur';
+
+  @override
+  String statsLongestStreak(int n) {
+    return 'Votre plus longue série : $n jours.';
+  }
+
+  @override
+  String get statsKeepGoing => 'Résolvez la grille du jour pour la prolonger.';
+
+  @override
+  String get statsLast7Days => '7 derniers jours · temps de résolution';
+
+  @override
+  String minutesShort(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get statsLevelCol => 'Niveau';
+
+  @override
+  String get statsSolvedCol => 'Résolues';
+
+  @override
+  String get statsBestCol => 'Record';
+
+  @override
+  String get statsAverageCol => 'Moyenne';
+
+  @override
+  String get sectionGame => 'Jeu';
+
+  @override
+  String get sectionAppearance => 'Apparence';
+
+  @override
+  String get sectionReminder => 'Rappel';
+
+  @override
+  String get sectionMore => 'Plus';
+
+  @override
+  String get digitSize => 'Taille des chiffres';
+
+  @override
+  String get digitNormal => 'Normale';
+
+  @override
+  String get digitLarge => 'Grande';
+
+  @override
+  String get showTimerSubtitle => 'Le temps reste enregistré même masqué';
+
+  @override
+  String get soundSubtitle => 'Sons au toucher et à la fin';
+
+  @override
+  String get hapticSubtitle => 'Légère vibration à chaque coup';
+
+  @override
+  String get colorBlindSubtitle => 'Formes et graisses distinguent 0 et 1';
+
+  @override
+  String get dailyReminderTitle => 'Rappel quotidien';
+
+  @override
+  String dailyReminderSubtitle(String time) {
+    return 'Chaque jour à $time · quand une nouvelle grille sort';
+  }
+
+  @override
+  String get profileSubtitle => 'Compte et synchronisation';
+
+  @override
+  String get howToPlaySubtitle => 'Règles de Binarix et Binarix+';
+
+  @override
+  String filledCount(int filled, int total) {
+    return '$filled/$total remplies';
+  }
+
+  @override
+  String stepOf(int n, int total) {
+    return 'Étape $n/$total';
+  }
+
+  @override
+  String get nextStep => 'Suivant';
+
+  @override
+  String get prevStep => 'Retour';
+
+  @override
+  String get unfinishedGame => 'Partie en cours';
 }

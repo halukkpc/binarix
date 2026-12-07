@@ -3,7 +3,6 @@
   "appTitle": "Binarix",
   "navHome": "Inicio",
   "navTutorial": "Tutor",
-  "navStatsAchievements": "Estadísticas y logros",
   "tutorialChooseKind": "¿Qué tutorial te gustaría ver?",
   "play": "Jugar",
   "settings": "Ajustes",
@@ -46,7 +45,6 @@
   "playAgain": "Nuevo juego",
   "colorBlindMode": "Modo daltónico",
   "colorBlindModeDescription": "Usar paleta de alto contraste azul/naranja",
-  "achievements": "Logros",
   "dailyStreak": "Racha de juego",
   "profile": "Perfil",
   "profileGuest": "Invitado",
@@ -55,131 +53,6 @@
   "profileSyncNow": "Sincronizar con la nube",
   "profileSyncSuccess": "Sincronización completa",
   "profileSyncFailed": "Error de sincronización",
-  "achievementUnlocked": "¡Logro desbloqueado!",
-  "achievementCategoryBasic": "Básicos",
-  "achievementCategoryPerfection": "Perfección",
-  "achievementCategorySpeed": "Velocidad",
-  "achievementCategoryQuantity": "Cantidad",
-  "achievementCategoryBinaryPlus": "Binary+",
-  "achievementCategorySecret": "Secreto",
-  "achievement_1_title": "Primer bit",
-  "achievement_1_desc": "Resuelve tu primer puzle",
-  "achievement_2_title": "Maestro de la cuadrícula",
-  "achievement_2_desc": "Completa un puzle 6×6",
-  "achievement_3_title": "Simetría óctuple",
-  "achievement_3_desc": "Completa un puzle 8×8",
-  "achievement_4_title": "Diez por diez",
-  "achievement_4_desc": "Completa un puzle 10×10",
-  "achievement_5_title": "Maestro de la docena",
-  "achievement_5_desc": "Completa un puzle 12×12",
-  "achievement_8_title": "Todos los tamaños",
-  "achievement_8_desc": "Completa al menos un puzle de cada tamaño de cuadrícula",
-  "achievement_9_title": "Cazador de dificultades",
-  "achievement_9_desc": "Prueba cada nivel de dificultad al menos una vez",
-  "achievement_10_title": "Viaje binario",
-  "achievement_10_desc": "Resuelve tus primeros 3 puzles seguidos",
-  "achievement_11_title": "Impecable",
-  "achievement_11_desc": "Resuelve un puzle sin cometer ningún error",
-  "achievement_12_title": "Sin pistas",
-  "achievement_12_desc": "Resuelve un puzle sin usar ninguna pista",
-  "achievement_13_title": "Lógica pura",
-  "achievement_13_desc": "Resuelve un 12×12 sin errores ni pistas",
-  "achievement_14_title": "Racha perfecta",
-  "achievement_14_desc": "Resuelve 5 puzles seguidos sin ningún error",
-  "achievement_15_title": "Sin retrocesos",
-  "achievement_15_desc": "Termina un puzle sin usar el botón de deshacer",
-  "achievement_16_title": "Mente de acero",
-  "achievement_16_desc": "Resuelve un puzle experto sin errores ni pistas",
-  "achievement_17_title": "Cuadrícula de cristal",
-  "achievement_17_desc": "Resuelve 10 puzles seguidos sin ningún error",
-  "achievement_18_title": "Sin sombras",
-  "achievement_18_desc": "Juega una semana entera sin cometer un error",
-  "achievement_19_title": "Racha pura",
-  "achievement_19_desc": "Completa 25 puzles sin usar ninguna pista",
-  "achievement_20_title": "Leyenda",
-  "achievement_20_desc": "Resuelve un puzle experto 12×12 sin errores ni pistas",
-  "achievement_21_title": "Velocidad de tormenta",
-  "achievement_21_desc": "Resuelve un 6×6 en menos de 2 minutos",
-  "achievement_22_title": "Ráfaga de viento",
-  "achievement_22_desc": "Resuelve un 8×8 en menos de 5 minutos",
-  "achievement_23_title": "Kronos",
-  "achievement_23_desc": "Resuelve un 10×10 en menos de 10 minutos",
-  "achievement_24_title": "Dedos relámpago",
-  "achievement_24_desc": "Resuelve un 12×12 en menos de 15 minutos",
-  "achievement_25_title": "Ladrón de tiempo",
-  "achievement_25_desc": "Resuelve 10 puzles en un solo día",
-  "achievement_26_title": "Implacable",
-  "achievement_26_desc": "Completa 5 puzles en 1 hora",
-  "achievement_27_title": "Despeje rápido",
-  "achievement_27_desc": "Termina cualquier puzle en menos de 5 minutos",
-  "achievement_28_title": "Cazador de segundos",
-  "achievement_28_desc": "Rompe tu récord personal de un tamaño de cuadrícula 3 veces",
-  "achievement_29_title": "Turbo bit",
-  "achievement_29_desc": "Termina un puzle fácil en menos de 20 segundos",
-  "achievement_30_title": "Velocidad de la luz",
-  "achievement_30_desc": "Establece un récord personal en cada tamaño de cuadrícula",
-  "achievement_31_title": "Primeros diez",
-  "achievement_31_desc": "Resuelve 10 puzles",
-  "achievement_32_title": "Cincuenta veces",
-  "achievement_32_desc": "Resuelve 50 puzles",
-  "achievement_33_title": "Centenar",
-  "achievement_33_desc": "Resuelve 100 puzles",
-  "achievement_34_title": "Quinientos bits",
-  "achievement_34_desc": "Resuelve 500 puzles",
-  "achievement_35_title": "Maestro de Binarix",
-  "achievement_35_desc": "Resuelve 1000 puzles",
-  "achievement_36_title": "Coleccionista de dificultades",
-  "achievement_36_desc": "Completa cada nivel de dificultad 10 veces",
-  "achievement_37_title": "Jugador de la semana",
-  "achievement_37_desc": "Juega 7 días seguidos",
-  "achievement_38_title": "Todo un mes",
-  "achievement_38_desc": "Juega 30 días seguidos",
-  "achievement_39_title": "Estacional",
-  "achievement_39_desc": "Juega 90 días seguidos",
-  "achievement_40_title": "Ritmo diario",
-  "achievement_40_desc": "Resuelve un puzle 14 días seguidos",
-  "achievement_41_title": "Explorador Plus",
-  "achievement_41_desc": "Resuelve tu primer puzle Binary+",
-  "achievement_42_title": "Igual o diferente",
-  "achievement_42_desc": "Completa 5 puzles Binary+",
-  "achievement_43_title": "Maestro de símbolos",
-  "achievement_43_desc": "Completa un puzle Binary+ sin errores",
-  "achievement_44_title": "Rompecadenas",
-  "achievement_44_desc": "Termina un puzle Binary+ sin usar pistas",
-  "achievement_45_title": "Por encima de las restricciones",
-  "achievement_45_desc": "Completa un puzle experto Binary+",
-  "achievement_46_title": "× y =",
-  "achievement_46_desc": "Resuelve 25 puzles Binary+",
-  "achievement_47_title": "Pensador simbólico",
-  "achievement_47_desc": "Completa todos los niveles de dificultad en Binary+",
-  "achievement_48_title": "Campeón Plus",
-  "achievement_48_desc": "Resuelve 50 puzles Binary+",
-  "achievement_49_title": "Rompe reglas",
-  "achievement_49_desc": "Termina un puzle experto Binary+ en menos de 5 minutos",
-  "achievement_50_title": "Paquete completo",
-  "achievement_50_desc": "Resuelve un puzle Binary+ 12×12 sin errores, pistas ni deshacer",
-  "achievement_51_title": "Búho nocturno",
-  "achievement_51_desc": "Resuelve un puzle después de medianoche",
-  "achievement_52_title": "Madrugador",
-  "achievement_52_desc": "Juega antes de las 6 de la mañana",
-  "achievement_53_title": "Nunca te rindas",
-  "achievement_53_desc": "Reinicia el mismo puzle 5 veces",
-  "achievement_54_title": "Persistente",
-  "achievement_54_desc": "Completa un puzle después de 30 minutos",
-  "achievement_55_title": "Puzle de Año Nuevo",
-  "achievement_55_desc": "Juega el 1 de enero",
-  "achievement_56_title": "Bit de cumpleaños",
-  "achievement_56_desc": "Resuelve un puzle en tu cumpleaños",
-  "achievement_57_title": "Salida rápida",
-  "achievement_57_desc": "Sal de un puzle en 10 segundos",
-  "achievement_58_title": "Semana perfecta",
-  "achievement_58_desc": "Resuelve un puzle cada día durante 7 días en una semana",
-  "achievement_59_title": "Bucle infinito",
-  "achievement_59_desc": "Juega el mismo tamaño de cuadrícula 50 veces",
-  "achievement_60_title": "Espíritu Logiko",
-  "achievement_60_desc": "Desbloquea todos los demás logros",
-  "achievement_61_title": "Solucionador dedicado",
-  "achievement_61_desc": "Resuelve el puzle diario 30 días seguidos",
   "infoPanelTitle": "Información del puzle",
   "infoPanelSize": "Tamaño",
   "infoPanelDifficulty": "Dificultad",
@@ -187,11 +60,19 @@
   "infoPanelModeStandard": "Estándar",
   "infoPanelProgress": "{percent}% completado",
   "@infoPanelProgress": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelMoves": "{count} movimientos",
   "@infoPanelMoves": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "infoPanelRulesTitle": "Reglas",
   "infoPanelRule1": "No puede haber 3 o más símbolos idénticos seguidos en una fila o columna.",
@@ -206,7 +87,6 @@
   "infoPanelHintConsecutive": "Consejo clave: 3 símbolos idénticos no pueden estar juntos, ¡recuerda la regla!",
   "infoPanelHintEquality": "Comprobación de equilibrio: cada fila debe tener la misma cantidad de cada símbolo.",
   "infoPanelHintBinaryPlus": "Fíjate en los signos '=', esas celdas deben reflejarse entre sí.",
-  "infoPanelAchievementEncouragement": "Sin errores todavía, ¡estás cerca del logro 'Impecable'!",
   "infoPanelOk": "OK",
   "win_title_lightning": "¡Genio relámpago! ⚡",
   "win_title_perfect": "¡Lógica impecable! 🧠",
@@ -218,10 +98,18 @@
   "shareMessageWithImage": "¡{title}! 🏆 Resolví este desafiante puzle {gridSize} {mode} en {time} en Binarix. ¡Aquí está mi prueba! #Binarix",
   "@shareMessageWithImage": {
     "placeholders": {
-      "title":    { "type": "String" },
-      "gridSize": { "type": "String" },
-      "mode":     { "type": "String" },
-      "time":     { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "shareSuccess": "¡Compartido con éxito!",
@@ -240,28 +128,23 @@
   "settingsSectionNotifications": "NOTIFICACIONES",
   "settingsSectionPreferences": "PREFERENCIAS Y AYUDA",
   "settingsSectionAbout": "ACERCA DE",
-
   "dailyReminderToggleLabel": "Recordatorio del puzle diario",
   "dailyReminderPermissionDenied": "Permiso de notificación denegado. Puedes activarlo en los ajustes del sistema.",
   "dailyReminderTimeLabel": "Hora del recordatorio",
   "dailyReminderTimePickerTitle": "¿A qué hora quieres el recordatorio?",
   "dailyReminderBatteryWarning": "Para que el recordatorio llegue a tiempo, se recomienda desactivar la optimización de batería para esta app.",
   "dailyReminderBatteryButton": "Abrir ajustes de batería",
-
   "themeLight": "Claro",
   "themeDark": "Oscuro",
   "themeSystem": "Sistema",
-
   "settingsShareApp": "Compartir con amigos",
   "settingsRateApp": "Valorar la app",
   "settingsPrivacyPolicy": "Política de privacidad",
   "settingsVersion": "Versión",
-
   "settingsAppearance": "Apariencia",
   "settingsGameplay": "Jugabilidad",
   "settingsApp": "App",
   "about": "Acerca de",
-
   "violationConsecutive": "Infracción: ¡No se permiten tres valores idénticos consecutivos!",
   "violationImbalance": "Infracción: ¡Cada fila/columna debe tener el mismo número de 0 y 1!",
   "violationDuplicate": "Infracción: ¡No se permiten dos filas o columnas idénticas!",
@@ -270,56 +153,78 @@
   "violationConsecutiveAt": "{lineType} {index}: no se permiten tres {value} seguidos.",
   "@violationConsecutiveAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "value": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
     }
   },
   "violationImbalanceAt": "{lineType} {index}: la cantidad de 0 y 1 no es igual.",
   "@violationImbalanceAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
     }
   },
   "violationDuplicateAt": "{lineType} {index} es idéntica a {lineType} {otherIndex}.",
   "@violationDuplicateAt": {
     "placeholders": {
-      "lineType": { "type": "String" },
-      "index": { "type": "int" },
-      "otherIndex": { "type": "int" }
+      "lineType": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "otherIndex": {
+        "type": "int"
+      }
     }
   },
   "violationMoreCount": "(+{count} más)",
   "@violationMoreCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "showErrorsNoneFound": "No se encontraron infracciones de reglas.",
-
   "errorsFoundCount": "{count, plural, =1{1 error encontrado} other{{count} errores encontrados}}",
   "@errorsFoundCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "timerSemanticLabel": "Duración: {minutes} minutos {seconds} segundos",
   "@timerSemanticLabel": {
     "placeholders": {
-      "minutes": { "type": "String" },
-      "seconds": { "type": "String" }
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
     }
   },
-
   "streakDays": "racha de {streak} días",
   "@streakDays": {
     "placeholders": {
-      "streak": { "type": "int" }
+      "streak": {
+        "type": "int"
+      }
     }
   },
-
   "continueGame": "Continuar",
   "newGame": "Nuevo juego",
   "discardSavedGameTitle": "Tu juego actual se eliminará",
@@ -328,32 +233,25 @@
   "notPlayed": "No jugado",
   "consistency": "Constancia",
   "puzzlesUnit": "puzles",
-
-  "profileLevel": "Nivel",
-  "levelUpTitle": "¡Subiste de nivel!",
-  "nextLevelIn": "{count} puzles para el siguiente nivel",
-  "@nextLevelIn": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-
   "shareError": "Error: No se pudo compartir.",
   "strategyHint": "Consejo de estrategia...",
   "infoTooltip": "Información",
   "zenModeTooltip": "Modo zen",
-
   "cellEmpty": "Celda vacía",
   "cellFixedLabel": "Celda fija: {v}",
   "@cellFixedLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "cellValueLabel": "Celda: {v}",
   "@cellValueLabel": {
     "placeholders": {
-      "v": { "type": "String" }
+      "v": {
+        "type": "String"
+      }
     }
   },
   "rewardedAdFailed": "No se pudo cargar el anuncio. Inténtalo de nuevo.",
@@ -374,27 +272,23 @@
   "rewardedAdLoading": "Cargando anuncio...",
   "rewardedAdDialogCancel": "Cancelar",
   "allRightsReserved": "Todos los derechos reservados.",
-
   "dailyPuzzle": "Puzle diario",
   "dailyPuzzlesTitle": "Puzles diarios",
   "dailyPuzzleMonthProgress": "{completed}/{total} completados",
   "@dailyPuzzleMonthProgress": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "dailyPuzzleMedalsSection": "Medallas",
   "dailyPuzzleFutureLocked": "Este puzle aún no está disponible",
-
-  "dailyPuzzleStartStreak": "¡Empieza tu racha!",
-  "dailyPuzzleKeepStreak": "¡Resuelve el puzle de hoy!",
-  "dailyPuzzleComeBackTomorrow": "Vuelve mañana",
   "dailyPuzzleDayUnit": "días de racha",
   "dailyPuzzleOpenWithId": "Abrir con ID",
-  "dailyPuzzleOpenWithIdSubtitle": "Juega cualquier puzle introduciendo un ID",
-  "dailyPuzzleIdResumeSubtitle": "Vuelve a tu puzle sin terminar",
-
   "dailyReminderDialogTitle": "¿Enviar un recordatorio?",
   "dailyReminderDialogMessage": "¿Quieres un recordatorio para el puzle de mañana?",
   "dailyReminderYes": "Sí",
@@ -403,32 +297,49 @@
   "dailyReminderNotificationBody": "¿Ya resolviste el puzle de hoy? 🔥 ¡No pierdas tu racha!",
   "dailyReminderNotificationBodyStreak": "Tienes una racha de {days} días — ¡juega hoy o la perderás! 🔥",
   "@dailyReminderNotificationBodyStreak": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "dailyReminderNotificationBodyBroken": "Tu racha se rompió, ¡pero no te preocupes! Empieza ahora y comienza una nueva hoy. 🔥",
-
   "streakMilestoneTitle": "¡Felicidades! 🎉",
   "streakMilestone7Body": "¡Resolviste el puzle diario {days} días seguidos! Recompensa: +3 pistas.",
   "@streakMilestone7Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
-  "streakMilestone30Body": "¡{days} días! Ganaste la insignia \"Solucionador dedicado\".",
+  "streakMilestone30Body": "¡{days} días seguidos! Eso es auténtica constancia.",
   "@streakMilestone30Body": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "streakMilestoneButton": "¡Genial!",
-
   "socialComparisonFasterThan": "¡Fuiste más rápido que el {percent}% de los jugadores de hoy!",
   "@socialComparisonFasterThan": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
-
   "weeklyGoal": "Meta semanal",
   "weeklyGoalProgress": "{count} / {goal} puzles",
   "@weeklyGoalProgress": {
     "placeholders": {
-      "count": { "type": "int" },
-      "goal":  { "type": "int" }
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "weeklyGoalDone": "¡Completada!",
@@ -462,8 +373,12 @@
   "tutorialRule1ErrorCount": "Ahora mismo hay {zeros}×0 y {ones}×1 — cada valor necesita exactamente 2.",
   "@tutorialRule1ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule1ErrorConsecutive": "Tres dígitos idénticos seguidos rompen las reglas — prueba otra combinación.",
@@ -475,8 +390,12 @@
   "tutorialRule3ErrorCount": "La segunda fila tiene {zeros}×0 y {ones}×1 — cada valor necesita 2.",
   "@tutorialRule3ErrorCount": {
     "placeholders": {
-      "zeros": { "type": "int" },
-      "ones": { "type": "int" }
+      "zeros": {
+        "type": "int"
+      },
+      "ones": {
+        "type": "int"
+      }
     }
   },
   "tutorialRule3ErrorConsecutive": "La segunda fila tiene tres dígitos idénticos seguidos — eso no está permitido.",
@@ -503,5 +422,52 @@
   "tutorialPlusFinishTitle": "¡Estás listo para Binarix+!",
   "tutorialPlusFinishRule1": "Las celdas unidas por '=' deben tener el mismo valor.",
   "tutorialPlusFinishRule2": "Las celdas unidas por '×' deben tener valores diferentes.",
-  "tutorialPlusFinishRule3": "Las reglas clásicas de Takuzu siguen aplicándose."
+  "tutorialPlusFinishRule3": "Las reglas clásicas de Takuzu siguen aplicándose.",
+  "navPlay": "Jugar",
+  "navArchive": "Archivo",
+  "todaysPuzzle": "Puzzle del día",
+  "startPuzzle": "Empezar",
+  "solvedToday": "Resuelto",
+  "modeLabel": "Modo",
+  "archiveSolvedCount": "{solved}/{total} días resueltos",
+  "legendSolved": "Resuelto",
+  "legendMissed": "Perdido",
+  "legendToday": "Hoy",
+  "todayShort": "hoy",
+  "archiveMissedBody": "Te perdiste este día, no pasa nada. Los puzzles del archivo se pueden resolver cuando quieras.",
+  "archiveSolvedBody": "Ya resolviste este puzzle. Puedes volver a jugarlo cuando quieras.",
+  "archiveTodayBody": "El puzzle de hoy te está esperando.",
+  "archiveFutureBody": "Este puzzle aún no se ha publicado.",
+  "solveNow": "Resolver ahora",
+  "statsSolved": "resueltos",
+  "statsDayStreak": "días seguidos",
+  "statsErrorFree": "sin errores",
+  "statsLongestStreak": "Tu racha más larga es de {n} días.",
+  "statsKeepGoing": "Resuelve el puzzle diario para mantenerla.",
+  "statsLast7Days": "Últimos 7 días · tiempo de resolución",
+  "minutesShort": "{n} min",
+  "statsLevelCol": "Nivel",
+  "statsSolvedCol": "Resueltos",
+  "statsBestCol": "Mejor",
+  "statsAverageCol": "Media",
+  "sectionGame": "Juego",
+  "sectionAppearance": "Apariencia",
+  "sectionReminder": "Recordatorio",
+  "sectionMore": "Más",
+  "digitSize": "Tamaño de los dígitos",
+  "digitNormal": "Normal",
+  "digitLarge": "Grande",
+  "showTimerSubtitle": "El tiempo se sigue registrando aunque esté oculto",
+  "soundSubtitle": "Sonidos al tocar y al completar",
+  "hapticSubtitle": "Vibración suave en cada jugada",
+  "colorBlindSubtitle": "Formas y grosores distinguen el 0 del 1",
+  "dailyReminderTitle": "Recordatorio diario",
+  "dailyReminderSubtitle": "Cada día a las {time} · cuando sale un puzzle nuevo",
+  "profileSubtitle": "Cuenta y sincronización",
+  "howToPlaySubtitle": "Reglas de Binarix y Binarix+",
+  "filledCount": "{filled}/{total} rellenas",
+  "stepOf": "Paso {n}/{total}",
+  "nextStep": "Siguiente",
+  "prevStep": "Atrás",
+  "unfinishedGame": "Partida a medias"
 }

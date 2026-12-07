@@ -1,189 +1,199 @@
 import 'package:flutter/material.dart';
 
 import 'package:binarix/core/theme/color_tokens.dart';
-import 'package:binarix/core/theme/spacing.dart';
+import 'package:binarix/core/theme/paper.dart';
 import 'package:binarix/core/theme/text_styles.dart';
 
-/// Uygulama tema fabrikası — ColorTokens + AppTextStyles + Spacing birleşimi.
+/// Uygulama tema fabrikası — "gazete kâğıdı" tasarımı.
 ///
-/// Kullanım:
-/// ```dart
-/// MaterialApp(
-///   theme:      AppCoreTheme.lightTheme(),
-///   darkTheme:  AppCoreTheme.darkTheme(),
-///   themeMode:  ThemeMode.system,
-/// )
-/// ```
+/// Zemin sabit adaçayı yeşilidir; tüm bileşen renkleri [PaperPalette] tema uzantısı üzerinden okunur.
 abstract final class AppCoreTheme {
-  // ── Light Theme ───────────────────────────────────────────────────────────
-
   static ThemeData lightTheme() {
-    const cs = ColorScheme(
+    const p = PaperPalette.light;
+    final cs = ColorScheme(
       brightness: Brightness.light,
-      primary: ColorTokens.primary,
-      onPrimary: ColorTokens.onPrimary,
-      primaryContainer: ColorTokens.primaryLight,
-      onPrimaryContainer: ColorTokens.onSurface,
-      secondary: ColorTokens.primaryDark,
-      onSecondary: ColorTokens.onPrimary,
-      secondaryContainer: ColorTokens.errorContainer,
-      onSecondaryContainer: ColorTokens.onSurface,
-      error: ColorTokens.error,
-      onError: ColorTokens.onPrimary,
+      primary: p.ink,
+      onPrimary: p.onInk,
+      primaryContainer: p.highlight,
+      onPrimaryContainer: p.ink,
+      secondary: p.ink,
+      onSecondary: p.onInk,
+      secondaryContainer: p.highlight,
+      onSecondaryContainer: p.ink,
+      error: p.red,
+      onError: Colors.white,
       errorContainer: ColorTokens.errorContainer,
-      onErrorContainer: ColorTokens.onSurface,
-      surface: ColorTokens.surface,
-      onSurface: ColorTokens.onSurface,
-      onSurfaceVariant: ColorTokens.onSurfaceVariant,
-      outline: ColorTokens.outline,
-      outlineVariant: ColorTokens.outline,
+      onErrorContainer: p.ink,
+      surface: p.cell,
+      onSurface: p.ink,
+      onSurfaceVariant: p.muted,
+      outline: p.line,
+      outlineVariant: p.ink,
       shadow: Colors.black,
       scrim: Colors.black,
-      inverseSurface: ColorTokens.onSurface,
-      onInverseSurface: ColorTokens.surface,
-      inversePrimary: ColorTokens.primaryLight,
+      inverseSurface: p.ink,
+      onInverseSurface: p.onInk,
+      inversePrimary: p.highlight,
     );
-
-    // Şeffaf: gerçek arka plan [SoftBubbleBackground] tarafından
-    // MaterialApp.builder seviyesinde, tüm ekranların altında çizilir.
-    return _buildTheme(cs, Colors.transparent);
+    return _buildTheme(cs, p);
   }
-
-  // ── Dark Theme ────────────────────────────────────────────────────────────
 
   static ThemeData darkTheme() {
-    const cs = ColorScheme(
+    const p = PaperPalette.dark;
+    final cs = ColorScheme(
       brightness: Brightness.dark,
-      primary: ColorTokens.primaryDk,
-      onPrimary: ColorTokens.onPrimaryDk,
-      primaryContainer: ColorTokens.primaryLightDk,
-      onPrimaryContainer: ColorTokens.onSurfaceDk,
-      secondary: ColorTokens.primaryDarkDk,
-      onSecondary: ColorTokens.onPrimaryDk,
-      secondaryContainer: ColorTokens.errorContainerDk,
-      onSecondaryContainer: ColorTokens.onSurfaceDk,
-      error: ColorTokens.errorDk,
-      onError: ColorTokens.onPrimaryDk,
+      primary: p.ink,
+      onPrimary: p.onInk,
+      primaryContainer: p.highlight,
+      onPrimaryContainer: p.ink,
+      secondary: p.ink,
+      onSecondary: p.onInk,
+      secondaryContainer: p.highlight,
+      onSecondaryContainer: p.ink,
+      error: p.red,
+      onError: Colors.white,
       errorContainer: ColorTokens.errorContainerDk,
-      onErrorContainer: ColorTokens.onSurfaceDk,
-      surface: ColorTokens.surfaceDk,
-      onSurface: ColorTokens.onSurfaceDk,
-      onSurfaceVariant: ColorTokens.onSurfaceVariantDk,
-      outline: ColorTokens.outlineDk,
-      outlineVariant: ColorTokens.outlineDk,
+      onErrorContainer: p.ink,
+      surface: p.cell,
+      onSurface: p.ink,
+      onSurfaceVariant: p.muted,
+      outline: p.line,
+      outlineVariant: p.ink,
       shadow: Colors.black,
       scrim: Colors.black,
-      inverseSurface: ColorTokens.onSurfaceDk,
-      onInverseSurface: ColorTokens.surfaceDk,
-      inversePrimary: ColorTokens.primaryLightDk,
+      inverseSurface: p.ink,
+      onInverseSurface: p.onInk,
+      inversePrimary: p.highlight,
     );
-
-    return _buildTheme(cs, ColorTokens.backgroundDk);
+    return _buildTheme(cs, p);
   }
 
-  // ── Ortak ThemeData inşası ────────────────────────────────────────────────
+  static ThemeData _buildTheme(ColorScheme cs, PaperPalette p) {
+    const shape = RoundedRectangleBorder(borderRadius: PaperMetrics.br);
+    final inkBorder = BorderSide(color: p.ink, width: PaperMetrics.border);
 
-  static ThemeData _buildTheme(ColorScheme cs, Color scaffoldBg) {
     return ThemeData(
       useMaterial3: true,
       colorScheme: cs,
+      fontFamily: PaperText.body,
       textTheme: _buildTextTheme(cs),
-      scaffoldBackgroundColor: scaffoldBg,
+      scaffoldBackgroundColor: p.bg,
+      canvasColor: p.bg,
+      extensions: [p],
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: p.ink.withValues(alpha: 0.06),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: _FadeTransitionsBuilder(),
           TargetPlatform.iOS:     _FadeTransitionsBuilder(),
         },
       ),
-
-      // AppBar — transparent, elevation 0
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
-        foregroundColor: cs.onSurface,
-        titleTextStyle: AppTextStyles.titleLarge.copyWith(color: cs.onSurface),
+        foregroundColor: p.ink,
+        titleTextStyle: PaperText.headline(p.ink, size: 26),
       ),
-
-      // Card — surface rengi, cömert radius (büyük kart köşeleri)
       cardTheme: CardThemeData(
         elevation: 0,
-        color: cs.surface,
+        color: p.cell,
         shadowColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: Spacing.brXl),
-      ),
-
-      // ElevatedButton — Steel Blue, border radius 12dp
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: cs.primary,
-          foregroundColor: cs.onPrimary,
-          minimumSize: const Size(120, 48),
-          shape: const RoundedRectangleBorder(borderRadius: Spacing.brMd),
-          textStyle: AppTextStyles.labelLarge,
-          elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: PaperMetrics.br,
+          side: inkBorder,
         ),
       ),
-
-      // FilledButton
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(120, 48),
-          shape: const RoundedRectangleBorder(borderRadius: Spacing.brMd),
-          textStyle: AppTextStyles.labelLarge,
+      dividerTheme: DividerThemeData(color: p.ink, thickness: 1.5, space: 1.5),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.bg,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: PaperMetrics.br, side: inkBorder),
+        titleTextStyle: PaperText.headline(p.ink, size: 28),
+        contentTextStyle: PaperText.text(p.ink, size: 16),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.bg,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(PaperMetrics.radius)),
+          side: inkBorder,
         ),
       ),
-
-      // OutlinedButton
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(120, 48),
-          shape: const RoundedRectangleBorder(borderRadius: Spacing.brMd),
-          textStyle: AppTextStyles.labelLarge,
-          side: BorderSide(color: cs.outline),
-        ),
-      ),
-
-      // TextButton
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          textStyle: AppTextStyles.labelLarge,
-          shape: const RoundedRectangleBorder(borderRadius: Spacing.brMd),
-        ),
-      ),
-
-      // NavigationBar — custom bottom bar
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: cs.surface,
-        indicatorColor: cs.primary.withAlpha(30), // ~%12 opacity
-        labelTextStyle: WidgetStateProperty.all(AppTextStyles.labelSmall),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: p.ink,
+        contentTextStyle: PaperText.monoStyle(p.onInk, size: 14),
+        shape: shape,
         elevation: 0,
       ),
-
-      // InputDecoration
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? p.onInk : p.ink,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? p.ink : p.cell,
+        ),
+        trackOutlineColor: WidgetStatePropertyAll(p.ink),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.ink),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: p.ink,
+          foregroundColor: p.onInk,
+          minimumSize: const Size(120, 52),
+          shape: shape,
+          textStyle: PaperText.strong(p.onInk, size: 17),
+          elevation: 0,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: p.ink,
+          foregroundColor: p.onInk,
+          minimumSize: const Size(100, 48),
+          shape: shape,
+          textStyle: PaperText.strong(p.onInk, size: 16),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.ink,
+          minimumSize: const Size(100, 48),
+          shape: shape,
+          textStyle: PaperText.strong(p.ink, size: 16),
+          side: inkBorder,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: p.ink,
+          textStyle: PaperText.strong(p.ink, size: 16),
+          shape: shape,
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(
-          borderRadius: Spacing.brMd,
-          borderSide: BorderSide(color: cs.outline),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: Spacing.sm,
-        ),
+        filled: true,
+        fillColor: p.cell,
+        hintStyle: PaperText.monoStyle(p.muted),
+        border: OutlineInputBorder(borderRadius: PaperMetrics.br, borderSide: inkBorder),
+        enabledBorder: OutlineInputBorder(borderRadius: PaperMetrics.br, borderSide: inkBorder),
+        focusedBorder: OutlineInputBorder(borderRadius: PaperMetrics.br, borderSide: inkBorder),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
 
-  /// TextTheme oluştur — AppTextStyles kullanarak
   static TextTheme _buildTextTheme(ColorScheme cs) {
     return TextTheme(
       displayLarge: AppTextStyles.displayLarge.copyWith(color: cs.onSurface),
       displayMedium: AppTextStyles.displayMedium.copyWith(color: cs.onSurface),
       displaySmall: AppTextStyles.displaySmall.copyWith(color: cs.onSurface),
-      headlineLarge: AppTextStyles.headlineLarge.copyWith(color: cs.onSurface),
-      headlineMedium: AppTextStyles.headlineMedium.copyWith(color: cs.onSurface),
-      headlineSmall: AppTextStyles.headlineSmall.copyWith(color: cs.onSurface),
+      headlineLarge: PaperText.headline(cs.onSurface, size: 32),
+      headlineMedium: PaperText.headline(cs.onSurface, size: 28),
+      headlineSmall: PaperText.headline(cs.onSurface, size: 24),
       titleLarge: AppTextStyles.titleLarge.copyWith(color: cs.onSurface),
       titleMedium: AppTextStyles.titleMedium.copyWith(color: cs.onSurface),
       titleSmall: AppTextStyles.titleSmall.copyWith(color: cs.onSurface),

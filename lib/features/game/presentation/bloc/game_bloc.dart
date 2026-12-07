@@ -19,7 +19,7 @@ import 'package:binarix/features/game/presentation/bloc/game_state.dart';
 
 /// Oyun BLoC — iş mantığı yok; yalnızca use case çağırır.
 ///
-/// Her hücreye dokunulduğunda sıradaki değer döngüsü: boş → 1 → 0 → boş.
+/// Her hücreye dokunulduğunda sıradaki değer döngüsü: boş → 0 → 1 → boş.
 class GameBloc extends Bloc<GameEvent, GameState> {
   final GeneratePuzzle   _generatePuzzle;
   final ValidateMove     _validateMove;
@@ -114,10 +114,10 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     final cell    = session.board.cellAt(event.row, event.col);
     if (cell.isGiven) return;
 
-    // Döngü: boş → 1 → 0 → boş
-    final nextValue = switch (cell.value) {
-      null => 1,
-      1    => 0,
+    // Döngü: boş → 0 → 1 → boş
+    final int? nextValue = switch (cell.value) {
+      null => 0,
+      0    => 1,
       _    => null,
     };
 

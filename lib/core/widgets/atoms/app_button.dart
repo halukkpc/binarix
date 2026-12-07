@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:binarix/core/services/audio_service.dart';
 import 'package:binarix/core/services/haptic_service.dart';
-import 'package:binarix/core/theme/color_tokens.dart';
+import 'package:binarix/core/theme/paper.dart';
 import 'package:binarix/core/theme/spacing.dart';
-import 'package:binarix/core/theme/text_styles.dart';
 
 /// Buton boyutu.
 enum ButtonSize {
@@ -78,44 +77,15 @@ class _AppButtonState extends State<AppButton>
   }
   void _onTapCancel() => _pressCtrl.reverse();
 
-  Color get _bgColor =>
-      widget.color ??
-      (widget.isActive ? ColorTokens.buttonActive : ColorTokens.buttonInactive);
-
-  Color get _textColor => widget.isActive
-      ? ColorTokens.buttonTextActive
-      : ColorTokens.buttonTextInactive;
-
-  double get _height => widget.size == ButtonSize.large ? 56.0 : 48.0;
-
-  List<BoxShadow> get _shadows => widget.isActive
-      ? [
-          // Neon Glow — geniş dış hale
-          BoxShadow(
-            color: ColorTokens.buttonActive.withValues(alpha: 0.60),
-            blurRadius: 18,
-            spreadRadius: 4,
-            offset: Offset.zero,
-          ),
-          // Neon Glow — yakın parlak çekirdek
-          BoxShadow(
-            color: ColorTokens.primaryLight.withValues(alpha: 0.45),
-            blurRadius: 6,
-            spreadRadius: 1,
-            offset: Offset.zero,
-          ),
-        ]
-      : [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ];
+  double get _height => widget.size == ButtonSize.large ? 54.0 : 46.0;
 
   @override
   Widget build(BuildContext context) {
     final isLarge = widget.size == ButtonSize.large;
+    final p       = PaperPalette.of(context);
+    final filled  = widget.isActive;
+    final bg      = widget.color ?? (filled ? p.ink : Colors.transparent);
+    final fg      = filled ? p.onInk : p.ink;
 
     return GestureDetector(
       onTapDown:   _onTapDown,
@@ -128,9 +98,9 @@ class _AppButtonState extends State<AppButton>
           height: _height,
           width:  isLarge ? double.infinity : null,
           decoration: BoxDecoration(
-            color:        _bgColor,
-            borderRadius: Spacing.brMd,
-            boxShadow:    _shadows,
+            color:        bg,
+            borderRadius: PaperMetrics.br,
+            border:       Border.all(color: filled ? bg : p.ink, width: PaperMetrics.border),
           ),
           child: Center(
             child: Padding(
@@ -141,9 +111,7 @@ class _AppButtonState extends State<AppButton>
                 fit: BoxFit.scaleDown,
                 child: Text(
                   widget.label,
-                  style: AppTextStyles.labelLarge.copyWith(
-                    color: _textColor,
-                  ),
+                  style: PaperText.strong(fg, size: 15),
                 ),
               ),
             ),
